@@ -94,8 +94,6 @@ jobs:
         run: BROWSER_ENGINE=firefox npm run test:pages
       - name: Comprobar navegación en WebKit (motor Safari)
         run: BROWSER_ENGINE=webkit npm run test:pages
-      - name: Instalar axe-core temporalmente para revisión WCAG
-        run: npm install --no-save --no-package-lock --ignore-scripts axe-core@4.10.3
       - name: Analizar accesibilidad estática (WCAG 2.2 A/AA)
         run: node scripts/audit-accessibility.mjs
 

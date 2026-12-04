@@ -1,7 +1,9 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit, expect } from "@playwright/test";
-const prefix = "/descubriendovenezuela/";
+const staged = process.env.PAGES_TEST_ARTIFACT === "1";
+const prefix = staged ? "/" + (process.env.GITHUB_REPOSITORY || "medinacaj/descubriendo-vzla").split("/")[1] + "/" : "/descubriendovenezuela/";
+const contentRoot = staged ? "work/pages/" : "docs/";
 const allPlaces = JSON.parse(await readFile("content/places.json", "utf8"));
 const newsCount=JSON.parse(await readFile("content/editorial-highlights.json","utf8")).news.length;
 const stateCount = new Set(allPlaces.map(p => p.region)).size;
@@ -14,7 +16,7 @@ const server = createServer(async (req, res) => {
     if (!/^(index\.html|(explorar|mapa|posadas|contribuir|privacidad|politica-editorial|estados)\/index\.html|lugares\/[a-z0-9-]+\/index\.html|regiones\/[a-z0-9-]+\/index\.html|media\/[a-z0-9-]+\.webp|sw\.js|base\.css|js\/(?:script-[a-z0-9]+-[0-9]+|cinematic-hero|editorial-highlights|explore-experiences|trip-planner)\.js|layout-balance\.css|states\.css|cinematic-hero\.css|editorial-highlights\.css|icon\.svg|manifest\.webmanifest|sitemap\.xml|robots\.txt)$/.test(name)) {
       res.writeHead(404); res.end(); return;
     }
-    const bytes = await readFile("docs/" + name);
+    const bytes = await readFile(contentRoot + name);
     res.setHeader("Content-Type", name.endsWith(".webp") ? "image/webp" : name.endsWith(".svg") ? "image/svg+xml" : name.endsWith(".css") ? "text/css; charset=utf-8" : name.endsWith(".js") ? "text/javascript" : name.endsWith(".webmanifest") ? "application/manifest+json" : name.endsWith(".xml") ? "application/xml" : "text/html; charset=utf-8");
     res.end(bytes);
   } catch { res.writeHead(404); res.end(); }

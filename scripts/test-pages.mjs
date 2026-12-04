@@ -358,8 +358,22 @@ try {
     await page.getByRole("button",{name:"Playas",exact:true}).click();
     await expect(page.locator('[data-experience="playas"]')).toHaveAttribute("aria-pressed","false");
     await expect(page.locator("#results .place-card:visible")).toHaveCount(30);
-    await page.getByRole("button",{name:"Mostrar más lugares"}).click();
+    const showMore=page.getByRole("button",{name:"Mostrar más lugares"});
+    await showMore.focus();
+    await page.keyboard.press("Enter");
     await expect(page.locator("#results .place-card:visible")).toHaveCount(60);
+    await expect(page.locator("#results .place-card:visible").nth(30).locator("a.card-main")).toBeFocused();
+    if(width===390){
+      while(await showMore.isVisible()){
+        const previous=await page.locator("#results .place-card:visible").count();
+        await showMore.focus();
+        await page.keyboard.press("Enter");
+        await expect(page.locator("#results .place-card:visible").nth(previous).locator("a.card-main")).toBeFocused();
+      }
+      await expect(page.locator("#results .place-card:visible")).toHaveCount(allPlaces.length);
+      await page.reload();
+      await showMore.click();
+    }
     await page.getByRole("button",{name:"Lista",exact:true}).click();
     await expect(page.locator("#results")).toHaveAttribute("data-view","lista");
     const listHeights=await page.locator('#results .place-card:visible').evaluateAll(cards=>cards.map(card=>card.getBoundingClientRect().height));
@@ -397,6 +411,20 @@ try {
       await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","false");
       await page.getByRole("link",{name:"Ver destinos guardados"}).click();
       await expect(page.locator("#count")).toHaveText("0 lugares");
+
+      // En Solo guardados, retirar el resultado enfocado debe continuar en el
+      // siguiente destino o devolver al filtro cuando ya no queda ninguno.
+      await page.evaluate(ids=>localStorage.setItem("venezuela-en-el-mapa.guardados.v1",JSON.stringify(ids)),allPlaces.slice(0,2).map(place=>place.id));
+      await page.reload();
+      const savedCards=page.locator("#results .place-card:visible");
+      await expect(savedCards).toHaveCount(2);
+      await savedCards.first().locator(".place-favorite").focus();
+      await page.keyboard.press("Enter");
+      await expect(savedCards).toHaveCount(1);
+      await expect(savedCards.first().locator(".place-favorite")).toBeFocused();
+      await page.keyboard.press("Enter");
+      await expect(savedCards).toHaveCount(0);
+      await expect(page.getByRole("button",{name:/Solo guardados/})).toBeFocused();
     }
 
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))

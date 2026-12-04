@@ -1,12 +1,14 @@
 # Sitio estático en GitHub Pages
 
-Repositorio: medinacaj/descubriendovenezuela.
+Repositorio: medinacaj/descubriendo-vzla.
 
 El proyecto genera `docs/index.html`, `docs/explorar/index.html`, `docs/lugares/<id>/index.html`, `docs/regiones/<region>/index.html` y `docs/sitemap.xml` desde `content/places.json`. Las fichas se enlazan sin depender exclusivamente de rutas hash; el explorador original permanece como vista ligera.
 
 Configurar GitHub Pages en **Settings → Pages → Build and deployment → Source: GitHub Actions**. El flujo de CI publica el artefacto únicamente después de superar las comprobaciones. La configuración antigua «Deploy from a branch → main → /docs» debe sustituirse para aplicar este bloqueo de publicación.
 
-URL prevista: https://medinacaj.github.io/descubriendovenezuela/
+URL pública: https://medinacaj.github.io/descubriendo-vzla/
+
+El armado del artefacto adapta enlaces de raíz, metadatos y caché PWA al nombre del repositorio. La CI ejecuta la navegación también sobre `work/pages/`, no solo sobre `docs/`.
 
 Comandos: `npm ci`, `npm run build:pages`, `npm run test:pages`. Las nuevas pruebas de rutas se ejecutan también con `npm test`. El flujo de GitHub Actions ejecuta pruebas de aplicación, base y generación; para publicar solo deben integrarse cambios validados.
 

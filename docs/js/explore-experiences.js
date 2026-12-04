@@ -78,7 +78,14 @@
   button.addEventListener("click",()=>{
    if(saved.has(entry.id))saved.delete(entry.id);
    else saved.add(entry.id);
+   const hadFocus=document.activeElement===button;
    persist();render();
+   if(hadFocus&&entry.card.hidden){
+    const index=cards.indexOf(entry.card);
+    const neighbor=cards.slice(index+1).find(card=>!card.hidden)||
+     cards.slice(0,index).reverse().find(card=>!card.hidden);
+    (neighbor?.querySelector(".place-favorite")||savedToggle).focus();
+   }
   });
  }
  const sortCards=()=>{
@@ -143,7 +150,12 @@
  views.forEach(b=>b.addEventListener("click",()=>{
   view=b.dataset.viewSwitch;setView();render();
  }));
- more.addEventListener("click",()=>{limit+=batchSize;render(false);});
+ more.addEventListener("click",()=>{
+  const hadFocus=document.activeElement===more;
+  const visibleBefore=cards.filter(card=>!card.hidden).length;
+  limit+=batchSize;render(false);
+  if(hadFocus)cards.filter(card=>!card.hidden)[visibleBefore]?.querySelector("a.card-main")?.focus();
+ });
  form.addEventListener("submit",e=>{e.preventDefault();limit=batchSize;render();});
  q.addEventListener("input",()=>{limit=batchSize;render();});
  [category,region,image].forEach(el=>el.addEventListener("change",()=>{limit=batchSize;render();}));

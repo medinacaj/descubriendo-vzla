@@ -1,3 +1,4 @@
+import { alignPublicPaths, artifactPrefix, docsPrefix } from "./pages-paths.mjs";
 import { validateEditorial } from "../content/editorial-schema.mjs";
 import { readFile, writeFile, mkdir, stat } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -66,8 +67,9 @@ files["docs/sw.js"] = files["docs/sw.js"]
   .replace(/CACHE="([^"]+)"/, (_full, name) => `CACHE="${name}-ed${edition}"`);
 files["docs/vista-demo.html"] = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url=/descubriendovenezuela/"><link rel="canonical" href="https://medinacaj.github.io/descubriendovenezuela/"><title>Venezuela en el Mapa</title></head><body><a href="/descubriendovenezuela/">Abrir el directorio actualizado</a></body></html>';
 const outputRoot = process.env.PAGES_OUTPUT_DIR || "docs";
+const prefix = process.env.PAGES_OUTPUT_DIR ? artifactPrefix(process.env.GITHUB_REPOSITORY) : docsPrefix;
 for (const [path,content] of Object.entries(files)) {
   const destination = path.replace(/^docs(?=\/)/, outputRoot);
-  await mkdir(dirname(destination),{recursive:true}); await writeFile(destination,content);
+  await mkdir(dirname(destination),{recursive:true}); await writeFile(destination,alignPublicPaths(content,prefix));
 }
 console.log("Catálogo generado desde una sola fuente: "+places.length+" fichas, "+Object.keys(files).length+" archivos.");

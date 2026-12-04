@@ -2,7 +2,7 @@
 (() => {
   const hero = document.querySelector(".cinematic-hero");
   if (!hero) return;
-  const base = "/descubriendovenezuela/";
+  const base = "/descubriendo-vzla/";
   const slides = [
     {
       name:"Cayo Sombrero", kicker:"DESCUBRIENDO VENEZUELA",

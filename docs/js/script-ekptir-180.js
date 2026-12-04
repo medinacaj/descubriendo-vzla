@@ -1,4 +1,4 @@
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/descubriendovenezuela/sw.js",{scope:"/descubriendovenezuela/"}).catch(()=>{}))
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/descubriendo-vzla/sw.js",{scope:"/descubriendo-vzla/"}).catch(()=>{}))
 // Mejora progresiva para fichas documentales: guardados compartidos con el explorador.
 // Se anexa al script común generado por el sitio estático.
 ;(()=>{
@@ -19,11 +19,11 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
   button.type="button";button.className="place-save-button";
   const link=document.createElement("a");
   link.className="place-save-link";
-  link.href="/descubriendovenezuela/explorar/?guardados=1";
+  link.href="/descubriendo-vzla/explorar/?guardados=1";
   link.textContent="Ver destinos guardados";
   const planLink=document.createElement("a");
   planLink.className="place-plan-link";
-  planLink.href="/descubriendovenezuela/explorar/?guardados=1&plan=1";
+  planLink.href="/descubriendo-vzla/explorar/?guardados=1&plan=1";
   planLink.textContent="Organizar mi plan";
   const message=document.createElement("span");
   message.className="place-save-note";message.setAttribute("role","status");

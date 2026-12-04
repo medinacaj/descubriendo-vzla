@@ -9,7 +9,7 @@
   exportArea=document.getElementById("trip-planner-export"),
   results=document.getElementById("results");
  if(!toggle||!panel||!groups||!count||!copy||!message||!exportArea||!results)return;
- const base="/descubriendovenezuela/";
+ const base="/descubriendo-vzla/";
  const savedKey="venezuela-en-el-mapa.guardados.v1";
  const planKey="venezuela-en-el-mapa.plan.v1";
  const checklistKey="venezuela-en-el-mapa.verificaciones.v1";

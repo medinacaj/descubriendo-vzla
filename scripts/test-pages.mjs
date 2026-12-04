@@ -1,8 +1,9 @@
+import { artifactPrefix, docsPrefix } from "./pages-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit, expect } from "@playwright/test";
 const staged = process.env.PAGES_TEST_ARTIFACT === "1";
-const prefix = staged ? "/" + (process.env.GITHUB_REPOSITORY || "medinacaj/descubriendo-vzla").split("/")[1] + "/" : "/descubriendovenezuela/";
+const prefix = staged ? artifactPrefix(process.env.GITHUB_REPOSITORY) : docsPrefix;
 const contentRoot = staged ? "work/pages/" : "docs/";
 const allPlaces = JSON.parse(await readFile("content/places.json", "utf8"));
 const newsCount=JSON.parse(await readFile("content/editorial-highlights.json","utf8")).news.length;

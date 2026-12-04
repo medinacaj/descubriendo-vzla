@@ -28,7 +28,20 @@ it("el artefacto incluye todas las fichas y excluye datos privados y documentaci
     expect(
       (await stat(`work/pages/lugares/${place.id}/index.html`)).size,
     ).toBeGreaterThan(1000);
-  expect(await readFile("work/pages/robots.txt", "utf8")).toBe(
-    await readFile("docs/robots.txt", "utf8"),
-  );
+  const repoName = (process.env.GITHUB_REPOSITORY || "medinacaj/descubriendo-vzla").split("/")[1];
+  const prefix = "/" + repoName + "/";
+  const sitemap = "https://medinacaj.github.io" + prefix + "sitemap.xml";
+  const robots = await readFile("work/pages/robots.txt", "utf8");
+  expect(robots.split("\n")).toContain("Allow: " + prefix);
+  expect(robots.split("\n")).toContain("Sitemap: " + sitemap);
+  const html = await readFile("work/pages/explorar/index.html", "utf8");
+  expect(html).toContain('src="' + prefix + 'js/explore-experiences.js"');
+  const manifest = JSON.parse(await readFile("work/pages/manifest.webmanifest", "utf8"));
+  expect(manifest.start_url).toBe(prefix);
+  expect(manifest.scope).toBe(prefix);
+  expect((await stat("work/pages/js/explore-experiences.js")).size).toBeGreaterThan(1000);
+  if (repoName !== "descubriendovenezuela") {
+    expect(html).not.toContain('src="/descubriendovenezuela/');
+    expect(robots).not.toContain("/descubriendovenezuela/");
+  }
 });

@@ -630,7 +630,7 @@ label,.filter-bar label,.search-bar label,
 .territory-map__canvas p a {color:#9f3e1c;}
 .territory-map__sidebar {background:#fffdf9;border-color:#e6d7c9;}
 .territory-map__sidebar h2 {color:#102d4d;}
-.territory-map__sidebar #mapCount {color:#6a7887;}
+.territory-map__sidebar #mapCount {color:#4e6070;}
 .map-state-link {
   background:#fffdf9;color:#1d3b56;border:1px solid #eadccf;border-radius:9px;
 }
@@ -638,7 +638,7 @@ label,.filter-bar label,.search-bar label,
 .map-state-link:hover,.map-state-link:focus-visible {
   background:#ffe6d2;color:#8c2e16;border-color:#ed9f75;
 }
-.map-state-link small {color:#667585;}
+.map-state-link small {color:#4e6070;}
 .territory-map-promo {background:#fff0e0;border-top:1px solid #ead8c5;}
 .territory-map-promo h2 {color:#123050;}
 .territory-map-promo p {color:#566b7c;}

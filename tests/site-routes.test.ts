@@ -2,7 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import rawPlaces from "../content/places.json";
 const places: Array<{id:string; name:string; sourceUrls:string[]; region?:string}> = rawPlaces;
-const base="https://medinacaj.github.io/descubriendovenezuela/";
+const base="https://medinacaj.github.io/descubriendo-vzla/";
 const slug=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 describe("Pages con URLs permanentes",()=>{
  it("jerarquía por estados con protagonismo de atractivos reales",async()=>{
@@ -12,25 +12,25 @@ describe("Pages con URLs permanentes",()=>{
   expect(home).toContain('class="cinematic-hero"');
   expect(home).toContain("cinematic-hero.css");
   expect(home).toContain("js/cinematic-hero.js");
-  expect(home).toContain("/descubriendovenezuela/estados/");
+  expect(home).toContain("/descubriendo-vzla/estados/");
   expect(home).toContain("Destinos destacados");
   expect(index).toContain("Estados de Venezuela y Distrito Capital");
   expect(index).toContain("state-query");
-  expect(index).toContain('href="/descubriendovenezuela/regiones/falcon/"');
+  expect(index).toContain('href="/descubriendo-vzla/regiones/falcon/"');
   expect(index).toContain("Foto de");
   const region=await readFile("docs/regiones/falcon/index.html","utf8");
   expect(region).toContain('data-featured-id="parque-nacional-morrocoy"');
   expect(region).toContain("Otros sitios documentados");
   expect(region).toContain("og:image");
   expect(region).toContain("foto-parque-nacional-morrocoy.webp");
-  expect(region).toContain('href="/descubriendovenezuela/lugares/cayo-sombrero/"');
+  expect(region).toContain('href="/descubriendo-vzla/lugares/cayo-sombrero/"');
   expect(region).not.toContain('data-featured-id="caracas-ciudad"');
   const city=await readFile("docs/regiones/merida/index.html","utf8");
   expect(city).toContain('data-featured-id="parque-nacional-sierra-nevada"');
   expect(city).toContain("og:image");
   expect(city).toContain("Otros sitios documentados");
   const detail=await readFile("docs/lugares/parque-nacional-morrocoy/index.html","utf8");
-  expect(detail).toContain('href="/descubriendovenezuela/regiones/falcon/"');
+  expect(detail).toContain('href="/descubriendo-vzla/regiones/falcon/"');
   expect(detail).toContain("Más lugares en Falcón");
   const map=await readFile("docs/sitemap.xml","utf8");
   expect(map).toContain(base+"estados/");
@@ -53,11 +53,11 @@ describe("Pages con URLs permanentes",()=>{
    expect(guide).toContain("sin reservas ni disponibilidad asumida"); 
    expect(guide).toContain("verificables");
    expect(home).toContain("Escapadas para compartir");
-   expect(home).toContain('href="/descubriendovenezuela/posadas/"');
+   expect(home).toContain('href="/descubriendo-vzla/posadas/"');
    expect(sitemap).toContain(base+"posadas/");
    for(const id of ids){
-     expect(guide).toContain("/descubriendovenezuela/lugares/"+id+"/");
-     expect(catalog).toContain("/descubriendovenezuela/lugares/"+id+"/");
+     expect(guide).toContain("/descubriendo-vzla/lugares/"+id+"/");
+     expect(catalog).toContain("/descubriendo-vzla/lugares/"+id+"/");
      expect((await stat("docs/lugares/"+id+"/index.html")).size).toBeGreaterThan(1000);
    }
  });
@@ -69,8 +69,8 @@ describe("Pages con URLs permanentes",()=>{
   expect(states).toContain('rel="canonical" href="'+base+'estados/"');
   for(const p of places) {
     const regional=await readFile("docs/regiones/"+slug(p.region!)+"/index.html","utf8");
-    expect(regional).toContain("/descubriendovenezuela/lugares/"+p.id+"/");
-    expect(states).toContain("/descubriendovenezuela/regiones/"+slug(p.region!)+"/");
+    expect(regional).toContain("/descubriendo-vzla/lugares/"+p.id+"/");
+    expect(states).toContain("/descubriendo-vzla/regiones/"+slug(p.region!)+"/");
   }
  });
  it("cada ficha enlaza fuentes sin precios inventados",async()=>{
@@ -95,17 +95,17 @@ describe("Pages con URLs permanentes",()=>{
    expect(html).toContain('<option value="pendiente">Sin fotografía propia</option>');
    expect(html).toContain('data-experience="playas"');
    expect(html).toContain('name="imagen"');
-   expect(html).toContain('src="/descubriendovenezuela/js/explore-experiences.js"');
+   expect(html).toContain('src="/descubriendo-vzla/js/explore-experiences.js"');
    expect((html.match(/data-experiences="/g)||[]).length).toBe(places.length);
    for(const p of places){
      const detail=await readFile("docs/lugares/"+p.id+"/index.html","utf8");
      expect(detail).toContain('class="place-cover place-cover--');
-     expect(detail).toContain('src="/descubriendovenezuela/js/script-ekptir-180.js"');
+     expect(detail).toContain('src="/descubriendo-vzla/js/script-ekptir-180.js"');
      expect(detail).not.toContain('data-image-scope="referencia"');
      const sources=(p as any).photos as Array<{src:string;kind:string}>;
      if(sources.length){
        expect(detail).toContain('data-image-scope="propia"');
-       expect(detail).toContain('src="/descubriendovenezuela/media/'+sources[0].src.split("/").pop());
+       expect(detail).toContain('src="/descubriendo-vzla/media/'+sources[0].src.split("/").pop());
      } else {
        expect(detail).toContain('class="place-cover place-cover--pending"');
        expect(detail).toContain('Fotografía del lugar pendiente');
@@ -132,7 +132,7 @@ describe("Pages con URLs permanentes",()=>{
   expect(html).toContain("Mapa de Venezuela por estados");
   expect((html.match(/class="map-area"/g)||[]).length).toBe(new Set(places.map(p=>p.region)).size);
   expect(html).toContain("Natural Earth");
-  for(const r of new Set(places.map(p=>p.region)))expect(html).toContain('/descubriendovenezuela/regiones/'+slug(r!)+'/');
+  for(const r of new Set(places.map(p=>p.region)))expect(html).toContain('/descubriendo-vzla/regiones/'+slug(r!)+'/');
   expect(await readFile("docs/sitemap.xml","utf8")).toContain(base+"mapa/");
  });
  it("CSP y scripts autoalojados sin JavaScript inline",async()=>{
@@ -141,12 +141,12 @@ describe("Pages con URLs permanentes",()=>{
     expect(html).toContain('http-equiv="Content-Security-Policy"');
     expect(html).toContain("script-src 'self'");
     expect(html).not.toContain("<script>");
-    const tags=[...html.matchAll(/src="\/descubriendovenezuela\/js\/(script-[a-z0-9]+-[0-9]+\.js)"/g)];
+    const tags=[...html.matchAll(/src="\/descubriendo-vzla\/js\/(script-[a-z0-9]+-[0-9]+\.js)"/g)];
     expect(tags.length).toBeGreaterThan(0);
     for(const tag of tags)expect((await stat("docs/js/"+tag[1])).size).toBeGreaterThan(15);
   }
   const explore=await readFile("docs/explorar/index.html","utf8");
-  expect(explore).toContain(' srcset="/descubriendovenezuela/media/foto-');
+  expect(explore).toContain(' srcset="/descubriendo-vzla/media/foto-');
   expect(explore).toContain(' sizes="(max-width:');
  });
  it("noticias y carrusel de creadores mantienen enlaces, fechas, CSS y controles locales",async()=>{
@@ -174,14 +174,14 @@ describe("Pages con URLs permanentes",()=>{
     expect(html).toContain(item.title);
     expect(html).toContain(item.url);
     expect(html).toContain(`href="${item.url}" target="_blank" rel="noopener noreferrer" aria-label="Leer noticia original: ${item.title}"`);
-    expect(html).toContain(`src="/descubriendovenezuela/${item.image.src}"`);
+    expect(html).toContain(`src="/descubriendo-vzla/${item.image.src}"`);
     expect(html).toContain(item.image.sourceUrl);
     expect((await stat("docs/"+item.image.src)).size).toBeGreaterThan(1000);
   }
   for(const person of editorial.creators) {
     expect(html).toContain(person.name);
     expect(html).toContain(person.url);
-    expect(html).toContain(`src="/descubriendovenezuela/${person.image.src}"`);
+    expect(html).toContain(`src="/descubriendo-vzla/${person.image.src}"`);
     expect(html).toContain(person.image.licenseUrl);
     expect((await stat("docs/"+person.image.src)).size).toBeGreaterThan(1000);
   }
@@ -221,13 +221,13 @@ describe("Pages con URLs permanentes",()=>{
   it("SEO estático y hojas de estilo cacheables",async()=>{
   const home=await readFile("docs/index.html","utf8");
   const explore=await readFile("docs/explorar/index.html","utf8");
-  expect(home).toContain('href="/descubriendovenezuela/base.css"');
+  expect(home).toContain('href="/descubriendo-vzla/base.css"');
   expect(home).not.toContain("<style>");
   expect(explore).toContain('id="show-more"');
 
   expect(explore).toContain('id="trip-planner-toggle"');
   expect(explore).toContain('id="trip-planner"');
-  expect(explore).toContain('src="/descubriendovenezuela/js/trip-planner.js"');
+  expect(explore).toContain('src="/descubriendo-vzla/js/trip-planner.js"');
   expect(explore).toContain("sin una ruta calculada".replace("sin una ruta calculada","no una ruta calculada"));
   const planner=await readFile("docs/js/trip-planner.js","utf8");
   expect(planner).toContain("venezuela-en-el-mapa.guardados.v1");
@@ -262,7 +262,7 @@ describe("Pages con URLs permanentes",()=>{
   expect(home).toContain("Más allá de los destinos conocidos");
   expect((await stat("docs/base.css")).size).toBeGreaterThan(10000);
   const robots=await readFile("docs/robots.txt","utf8");
-  expect(robots).toContain("Sitemap: https://medinacaj.github.io/descubriendovenezuela/sitemap.xml");
+  expect(robots).toContain("Sitemap: https://medinacaj.github.io/descubriendo-vzla/sitemap.xml");
  });
  it("sitemap, páginas regionales y caché",async()=>{
   const map=await readFile("docs/sitemap.xml","utf8");
@@ -270,7 +270,7 @@ describe("Pages con URLs permanentes",()=>{
   for(const region of new Set(places.map(p=>p.region).filter((x):x is string=>!!x))){
    expect((await stat("docs/regiones/"+slug(region)+"/index.html")).size).toBeGreaterThan(1000);
   }
-  expect((await readFile("docs/manifest.webmanifest","utf8"))).toContain("/descubriendovenezuela/");
+  expect((await readFile("docs/manifest.webmanifest","utf8"))).toContain("/descubriendo-vzla/");
   const sw=await readFile("docs/sw.js","utf8");
   expect(sw).toContain("caches.open");
   expect(sw).toContain('BASE+"states.css"');

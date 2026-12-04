@@ -6,7 +6,7 @@
 import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
 import {chromium} from "@playwright/test";
-const base="/descubriendovenezuela/";
+import {docsPrefix as base} from "./pages-paths.mjs";
 const axe=await readFile("node_modules/axe-core/axe.min.js","utf8");
 const server=createServer(async(req,res)=>{
  try{

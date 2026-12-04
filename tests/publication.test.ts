@@ -4,7 +4,7 @@ it("robots se genera con líneas reales para que los buscadores lean sitemap y r
   const robots = await readFile("docs/robots.txt", "utf8");
   expect(robots.split("\n")).toContain("User-agent: *");
   expect(robots.split("\n")).toContain(
-    "Sitemap: https://medinacaj.github.io/descubriendovenezuela/sitemap.xml",
+    "Sitemap: https://medinacaj.github.io/descubriendo-vzla/sitemap.xml",
   );
   expect(robots).not.toContain("\\n");
 });
@@ -44,4 +44,25 @@ it("el artefacto incluye todas las fichas y excluye datos privados y documentaci
     expect(html).not.toContain('src="/descubriendovenezuela/');
     expect(robots).not.toContain("/descubriendovenezuela/");
   }
+});
+
+it("la rama /docs y el artefacto de Actions sirven las mismas rutas del repositorio vigente", async () => {
+  const { execFileSync } = await import("node:child_process");
+  const { readdir } = await import("node:fs/promises");
+  const configuredRepo = process.env.GITHUB_REPOSITORY || "medinacaj/descubriendo-vzla";
+  if (configuredRepo !== "medinacaj/descubriendo-vzla") return;
+  execFileSync(process.execPath, ["scripts/stage-pages.mjs"], {stdio:"pipe"});
+  const files = (await readdir("work/pages", {recursive:true, withFileTypes:true}))
+    .filter(entry => entry.isFile() && !entry.parentPath.startsWith("work/pages/media"))
+    .map(entry => entry.parentPath.slice("work/pages".length) + "/" + entry.name);
+  expect(files.length).toBeGreaterThan(350);
+  for (const file of files) {
+    const branchAsset = await readFile("docs" + file, "utf8");
+    const actionAsset = await readFile("work/pages" + file, "utf8");
+    expect(branchAsset, file).toBe(actionAsset);
+  }
+  const map = await readFile("docs/mapa/index.html", "utf8");
+  expect(map).toContain('rel="canonical" href="https://medinacaj.github.io/descubriendo-vzla/mapa/"');
+  expect(map).toContain('src="/descubriendo-vzla/js/');
+  expect(await readFile("docs/sw.js", "utf8")).toContain('BASE="/descubriendo-vzla/"');
 });

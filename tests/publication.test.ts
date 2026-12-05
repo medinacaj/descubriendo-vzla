@@ -66,3 +66,25 @@ it("la rama /docs y el artefacto de Actions sirven las mismas rutas del reposito
   expect(map).toContain('src="/descubriendo-vzla/js/');
   expect(await readFile("docs/sw.js", "utf8")).toContain('BASE="/descubriendo-vzla/"');
 });
+
+it("la revisión offline incluye cada ficha y los bytes finales del JS compartido", async () => {
+  const { createHash } = await import("node:crypto");
+  const { readdir } = await import("node:fs/promises");
+  const { execFileSync } = await import("node:child_process");
+  execFileSync(process.execPath, ["scripts/stage-pages.mjs"], {stdio: "pipe"});
+  const root = "work/pages";
+  const assets = (await readdir(root, {recursive: true, withFileTypes: true}))
+    .filter(entry => entry.isFile() && !entry.parentPath.startsWith(root + "/media") && entry.name !== ".nojekyll")
+    .map(entry => entry.parentPath.slice(root.length) + "/" + entry.name)
+    .sort();
+  expect(assets.some(path => /^\/js\/script-.*\.js$/.test(path))).toBe(true);
+  const revision = createHash("sha256");
+  for (const path of assets) {
+    const source = await readFile(root + path, "utf8");
+    const contents = path === "/sw.js" ? source.replace(/CACHE="[^"]+"/, 'CACHE=""') : source;
+    revision.update(JSON.stringify(["docs" + path, contents]) + "\n");
+  }
+  const worker = await readFile(root + "/sw.js", "utf8");
+  expect(worker).toContain('CACHE="vzla-' + revision.digest("hex").slice(0, 24) + '"');
+  expect(worker).toContain('new Request(path,{cache:"reload"})');
+});

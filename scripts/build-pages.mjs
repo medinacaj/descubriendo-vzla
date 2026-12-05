@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { alignPublicPaths, artifactPrefix, docsPrefix } from "./pages-paths.mjs";
 import { validateEditorial } from "../content/editorial-schema.mjs";
 import { readFile, writeFile, mkdir, stat } from "node:fs/promises";
@@ -59,17 +60,25 @@ if (!files["docs/index.html"].includes("id=\"editorial-creators-title\"")) throw
 const cardsCss = await readFile("src/app/cards.css", "utf8");
 files["docs/states.css"] += "\n" + cardsCss;
 files["docs/editorial-highlights.css"] += "\n" + cardsCss;
-let editorialHash = 2166136261;
-for (const char of cardsCss + editorialRaw + files["docs/cinematic-hero.css"] + files["docs/editorial-highlights.css"] + files["docs/js/editorial-highlights.js"] + files["docs/layout-balance.css"] + files["docs/js/explore-experiences.js"] + files["docs/js/trip-planner.js"] + files["docs/index.html"] + files["docs/explorar/index.html"] + files["docs/base.css"]) editorialHash = Math.imul(editorialHash ^ char.charCodeAt(0), 16777619);
-const edition = (editorialHash >>> 0).toString(16);
 files["docs/sw.js"] = files["docs/sw.js"]
   .replace('BASE+"js/cinematic-hero.js",', 'BASE+"js/cinematic-hero.js",BASE+"js/explore-experiences.js",BASE+"js/trip-planner.js",BASE+"editorial-highlights.css",BASE+"js/editorial-highlights.js",')
-  .replace(/CACHE="([^"]+)"/, (_full, name) => `CACHE="${name}-ed${edition}"`);
+  .replace(/CACHE="[^"]+"/, 'CACHE=""');
 files["docs/vista-demo.html"] = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url=/descubriendovenezuela/"><link rel="canonical" href="https://medinacaj.github.io/descubriendovenezuela/"><title>Venezuela en el Mapa</title></head><body><a href="/descubriendovenezuela/">Abrir el directorio actualizado</a></body></html>';
 const outputRoot = process.env.PAGES_OUTPUT_DIR || "docs";
 const prefix = process.env.PAGES_OUTPUT_DIR ? artifactPrefix(process.env.GITHUB_REPOSITORY) : docsPrefix;
-for (const [path,content] of Object.entries(files)) {
+// Derivar la revisión del resultado final, incluido el código que se agrega
+// al JS compartido sin cambiar su nombre. La caché instalada deja de reutilizarse
+// cuando cambia una ficha o cualquiera de los recursos generados.
+const output = Object.fromEntries(Object.entries(files)
+  .map(([path, content]) => [path, alignPublicPaths(content, prefix)]));
+const revision = createHash("sha256");
+for (const path of Object.keys(output).sort()) {
+  revision.update(JSON.stringify([path, output[path]]) + "\n");
+}
+output["docs/sw.js"] = output["docs/sw.js"].replace('CACHE=""', `CACHE="vzla-${revision.digest("hex").slice(0, 24)}"`);
+for (const [path, content] of Object.entries(output)) {
   const destination = path.replace(/^docs(?=\/)/, outputRoot);
-  await mkdir(dirname(destination),{recursive:true}); await writeFile(destination,alignPublicPaths(content,prefix));
+  await mkdir(dirname(destination), {recursive: true});
+  await writeFile(destination, content);
 }
 console.log("Catálogo generado desde una sola fuente: "+places.length+" fichas, "+Object.keys(files).length+" archivos.");

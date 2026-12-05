@@ -449,7 +449,8 @@ try {
     console.log("Proporciones verificadas a " + width + "px");
   }
   for (const width of [1440, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(origin);
@@ -516,7 +517,7 @@ try {
     console.log(
       `Pages ${width}px: imágenes locales, búsqueda sin acentos, filtros, detalle y licencia OK`,
     );
-    await page.close();
+    await context.close();
   }
 } finally {
   await browser.close();

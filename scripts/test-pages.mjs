@@ -38,7 +38,8 @@ const browser=await engine.launch({
 });
 try {
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
     await page.goto(origin);
     await expect(page.locator('link[href$="layout-balance.css"]')).toHaveCount(1);
     await expect(page.locator('link[href$="base.css"]')).toHaveCount(1);
@@ -354,6 +355,19 @@ try {
         throw Error("La ordenación alfabética no coincide con los nombres visibles");
       await expect(page).toHaveURL(/orden=nombre/);
       await page.getByLabel("Ordenar por").selectOption("destacados");
+      await page.getByRole("button",{name:"Mi plan de visitas"}).click();
+      await page.locator(".trip-planner__day-control select").focus();
+      const otherTab=await page.context().newPage();
+      try {
+        await otherTab.goto(origin + "explorar/");
+        await otherTab.evaluate(()=>localStorage.clear());
+        await expect(page.locator("#trip-planner .trip-planner__place")).toHaveCount(0);
+        await expect(page.locator("#trip-planner .trip-planner__empty")).toBeVisible();
+        await expect(page.getByRole("button",{name:"Copiar resumen del plan"})).toBeDisabled();
+        await expect(page.getByRole("button",{name:"Cerrar mi plan"})).toBeFocused();
+        await expect(page).toHaveURL(/plan=1/);
+      } finally { await otherTab.close(); }
+      await page.getByRole("button",{name:"Cerrar mi plan"}).click();
     }
     await expect(page.getByRole("button",{name:"Buscar",exact:true})).toHaveCSS("background-image",/linear-gradient/);
     await page.getByLabel("Fotografías").selectOption("foto");
@@ -445,7 +459,7 @@ try {
 
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
       throw Error("Ficha desbordada a " + width + "px");
-    await page.close();
+    await context.close();
     console.log("Proporciones verificadas a " + width + "px");
   }
   for (const width of [1440, 390]) {

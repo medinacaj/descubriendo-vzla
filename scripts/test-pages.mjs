@@ -415,15 +415,15 @@ try {
       await page.evaluate(()=>localStorage.removeItem("venezuela-en-el-mapa.guardados.v1"));
       await page.reload();
       await page.getByRole("button",{name:"Guardar destino: Mérida"}).click();
-      await expect(page.getByRole("button",{name:"Quitar de guardados: Mérida"})).toHaveAttribute("aria-pressed","true");
+      await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","true");
       await page.reload();
-      await expect(page.getByRole("button",{name:"Quitar de guardados: Mérida"})).toHaveAttribute("aria-pressed","true");
+      await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","true");
       await page.getByRole("link",{name:"Ver destinos guardados"}).click();
       await expect(page.locator("#count")).toHaveText("1 lugar");
       await expect(page.locator("#results .place-card:visible a.card-main")).toHaveAttribute("href",prefix+"lugares/merida-ciudad/");
       await page.goBack();
-      await expect(page.getByRole("button",{name:"Quitar de guardados: Mérida"})).toHaveAttribute("aria-pressed","true");
-      await page.getByRole("button",{name:"Quitar de guardados: Mérida"}).click();
+      await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","true");
+      await page.getByRole("button",{name:"Guardar destino: Mérida"}).click();
       await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","false");
       await page.getByRole("link",{name:"Ver destinos guardados"}).click();
       await expect(page.locator("#count")).toHaveText("0 lugares");
@@ -449,7 +449,8 @@ try {
     console.log("Proporciones verificadas a " + width + "px");
   }
   for (const width of [1440, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(origin);
@@ -488,6 +489,22 @@ try {
     await expect(page.locator(".place-cover img")).toHaveJSProperty("naturalWidth",900);
     await expect(page.locator(".place-intro h1")).toBeVisible();
     await expect(page.locator(".place-facts")).toBeVisible();
+    const save = page.getByRole("button", {name:"Guardar destino: Mérida", exact:true});
+    await expect(save).toHaveAttribute("aria-pressed","false");
+    await save.focus();
+    await page.keyboard.press("Space");
+    await expect(save).toHaveAttribute("aria-pressed","true");
+    await expect(save).toBeFocused();
+    const otherTab = await page.context().newPage();
+    try {
+      await otherTab.goto(page.url());
+      await expect(otherTab.getByRole("button", {name:"Guardar destino: Mérida", exact:true})).toHaveAttribute("aria-pressed","true");
+      await otherTab.evaluate(() => localStorage.clear());
+      await expect(save).toHaveAttribute("aria-pressed","false");
+      await expect(page.locator(".place-save-note")).toHaveText("Se guardan solamente en este navegador.");
+    } finally {
+      await otherTab.close();
+    }
     await expect(page.getByRole("link", {name:"Dominio público",exact:true})).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href",/lugares\/merida-ciudad\/$/);
     if (
@@ -500,7 +517,7 @@ try {
     console.log(
       `Pages ${width}px: imágenes locales, búsqueda sin acentos, filtros, detalle y licencia OK`,
     );
-    await page.close();
+    await context.close();
   }
 } finally {
   await browser.close();

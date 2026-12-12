@@ -2,7 +2,7 @@
 
 ## Servicios
 
-Ejecutar desde `/workspace/descubriendovenezuela`. `scripts/setup-demo.sh` conserva `.env`, instala con lockfile, espera PostgreSQL/PostGIS, aplica esquema idempotente y prepara cuatro ejemplos y un editor de demo. `npm run build` y `npm run start` inician la versión compilada. En desarrollo usar `npm run dev`. No crear worktrees: este entorno ya está aislado.
+Ejecutar desde la raíz del repositorio. `scripts/setup-demo.sh` conserva `.env`, instala con lockfile, espera PostgreSQL/PostGIS, aplica esquema idempotente y prepara cuatro ejemplos y un editor de demo. `npm run build` y `npm run start` inician la versión compilada. En desarrollo usar `npm run dev`. No crear worktrees: este entorno ya está aislado.
 
 PostgreSQL escucha solo en loopback; volumen `postgres_data` de Compose conserva los datos entre reinicios. No usar `docker compose down -v` salvo autorización para borrar datos. Parar únicamente servicios propios con `docker compose stop`. Sesiones y auditoría persisten en PostgreSQL. El proceso Next no sobrevive a una restauración del entorno: reiniciarlo.
 

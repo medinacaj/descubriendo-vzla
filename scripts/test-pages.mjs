@@ -1,3 +1,4 @@
+import { isPublicPath } from "./pages-inventory.mjs";
 import { artifactPrefix, docsPrefix } from "./pages-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -14,7 +15,7 @@ const server = createServer(async (req, res) => {
     if (!path.startsWith(prefix) || path.includes("..")) { res.writeHead(404); res.end(); return; }
     let name = path.slice(prefix.length);
     if (!name || name.endsWith("/")) name += "index.html";
-    if (!/^(index\.html|(explorar|mapa|posadas|contribuir|privacidad|politica-editorial|estados)\/index\.html|lugares\/[a-z0-9-]+\/index\.html|regiones\/[a-z0-9-]+\/index\.html|media\/[a-z0-9-]+\.webp|sw\.js|base\.css|js\/(?:script-[a-z0-9]+-[0-9]+|cinematic-hero|editorial-highlights|explore-experiences|trip-planner)\.js|layout-balance\.css|states\.css|cinematic-hero\.css|editorial-highlights\.css|icon\.svg|manifest\.webmanifest|sitemap\.xml|robots\.txt)$/.test(name)) {
+    if (!isPublicPath(name)) {
       res.writeHead(404); res.end(); return;
     }
     const bytes = await readFile(contentRoot + name);
@@ -84,6 +85,7 @@ try {
     if (width === 390 || width === 1440) {
       for (const selector of [".editorial-news__card:not(.editorial-carousel__clone) .editorial-news__art img", ".editorial-creators__card:not(.editorial-carousel__clone) .editorial-creators__portrait img"]) {
         const img = page.locator(selector).first();
+        await expect(img).toHaveAttribute("srcset", /-480\.webp 1x, .*?-800\.webp 2x, .*?\.webp 3x$/);
         await img.scrollIntoViewIfNeeded();
         await expect.poll(() => img.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true);
       }

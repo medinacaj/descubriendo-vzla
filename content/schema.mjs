@@ -38,7 +38,7 @@ export const catalogSchema = z
         ]),
         country: z.literal("Venezuela"),
         description: z.string().min(40),
-        reviewedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        reviewedAt: z.iso.date(),
         verification: z.string().min(20),
         sourceUrls: z.array(https).min(1),
         sourceLabels: z.array(z.string()).optional(),

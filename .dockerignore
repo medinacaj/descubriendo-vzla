@@ -8,6 +8,7 @@ test-results
 playwright-report
 *.dump
 *.tsbuildinfo
-docs/screenshots
+manual/
+work/
 public/maplibre-gl-*.mjs
 public/maplibre-worker.js

@@ -1,8 +1,9 @@
 /**
  * Prueba automatizada WCAG con axe-core sobre páginas representativas.
  * No constituye una certificación WCAG ni sustituye pruebas manuales.
- * Se instala axe-core temporalmente en CI para no añadir dependencia de producción.
+ * Se utiliza la versión de axe-core fijada en package-lock.json.
  */
+import { isPublicPath } from "./pages-inventory.mjs";
 import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
 import {chromium} from "@playwright/test";
@@ -14,7 +15,7 @@ const server=createServer(async(req,res)=>{
   if(!path.startsWith(base)||path.includes("..")){res.writeHead(404);res.end();return;}
   let file=path.slice(base.length);
   if(!file||file.endsWith("/"))file+="index.html";
-  if(!/^(index\.html|(estados|explorar|mapa|posadas|contribuir|politica-editorial|privacidad)\/index\.html|regiones\/[a-z0-9-]+\/index\.html|lugares\/[a-z0-9-]+\/index\.html|js\/(?:script-[a-z0-9]+-[0-9]+|cinematic-hero|explore-experiences|trip-planner)\.js|media\/[a-z0-9-]+\.webp|base\.css|layout-balance\.css|states\.css|cinematic-hero\.css|sw\.js|icon\.svg|manifest\.webmanifest)$/.test(file)){res.writeHead(404);res.end();return;}
+  if (!isPublicPath(file)) {res.writeHead(404);res.end();return;}
   const bytes=await readFile("docs/"+file);
   res.setHeader("Content-Type",file.endsWith(".css")?"text/css":file.endsWith(".js")?"application/javascript":file.endsWith(".webp")?"image/webp":file.endsWith(".svg")?"image/svg+xml":file.endsWith(".webmanifest")?"application/manifest+json":"text/html; charset=utf-8");
   res.end(bytes);
@@ -37,10 +38,15 @@ try{
   }
   // La CSP productiva se comprueba por separado; aquí axe necesita inyección temporal.
   // CSP se omite solo en este contexto de auditoría, no en la web pública.
+  const missing=[];
+  page.on("response", res=>{
+   if(res.url().startsWith(origin) && res.status()>=400)missing.push(res.url());
+  });
   const response=await page.goto(origin+url);
   if(!response?.ok())throw Error("No se cargó "+label);
   if(label==="mapa filtrado")await page.getByLabel("Buscar territorio").fill("merida");
   if(label==="plan")await page.locator("#trip-planner .trip-planner__place").first().waitFor();
+  if(missing.length)throw Error("Recursos sin cargar en "+label+": "+missing.join(", "));
   await page.addScriptTag({content:axe});
   const results=await page.evaluate(async()=>window.axe.run(document,{
     runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa","wcag22aa"]}

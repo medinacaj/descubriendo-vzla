@@ -30,9 +30,22 @@ Durante la convivencia de ambos mecanismos, `docs/` se genera con el prefijo
 vigente `/descubriendo-vzla/`, igual que el artefacto validado del mismo
 repositorio. La salida aislada de Actions sigue aceptando el nombre histórico
 `medinacaj/descubriendovenezuela` si se prepara explícitamente para ese
-repositorio. Una prueba compara todos los archivos de texto públicos de
-`work/pages/` con sus equivalentes en `docs/` para el destino vigente, y
-comprueba la canónica, scripts y alcance del mapa.
+repositorio. El generador reserva `docs/` para material público. Las guías, capturas e informes
+se guardan en `manual/`, fuera del árbol de publicación.
+
+Ejecutar `npm run build:pages` y después `node scripts/stage-pages.mjs`. El segundo
+comando genera `work/pages/` desde cero y copia solo los medios del catálogo y sus
+variantes de 480 y 800 px. Comprueba ambas listas de archivos, compara bytes
+para el destino vigente y rechaza enlaces simbólicos, archivos exclusivos y
+medios sin identificación. También comprueba las direcciones canónicas, los
+atributos locales `href`, `src` y `srcset`, el manifiesto y el ámbito del service
+worker. Para el nombre histórico se comprueba el prefijo correspondiente en cada
+árbol y la igualdad binaria de los medios.
+
+Si hay un script antiguo exclusivo de `docs/js/`, comprobar si sigue enlazado
+antes de retirarlo del árbol público. La preparación del artefacto nunca borra
+archivos de `docs/`. Probar el resultado con
+`PAGES_TEST_ARTIFACT=1 npm run test:pages`.
 
 Esto evita rutas distintas, pero no convierte el despliegue directo de rama
 en una publicación validada. Para retirar la duplicación de forma separada:

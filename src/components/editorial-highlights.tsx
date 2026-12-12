@@ -1,18 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import {newsKindLabel} from "../../content/editorial-labels.mjs";
+import {dateLabel, newsHeading, newsKindLabel} from "../../content/editorial-labels.mjs";
+import { editorialSrcSet } from "../../content/photo-variants.mjs";
 import highlights from "../../content/editorial-highlights.json";
 
-const dateLabel=(value:string)=>{
- const [year,month,day]=value.split("-").map(Number);
- return day+" "+["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][month-1]+" "+year;
-};
 type EditorialImage={src:string;alt:string;caption:string;author:string;sourceUrl:string;license:string;licenseUrl:string};
 function EditorialVisual({image,kind,initials}:{image:EditorialImage;kind:"news"|"creators";initials?:string}){
  const prefix=kind==="news"?"editorial-news":"editorial-creators";
  return <figure className={prefix+"__visual"}>
   <div className={kind==="news"?"editorial-news__art":"editorial-creators__portrait"}>
-   <img src={"/"+image.src} alt={image.alt} loading="lazy" decoding="async" width={900} height={600}/>
+   <img src={"/"+image.src} srcSet={editorialSrcSet("/" + image.src)} alt={image.alt} loading="lazy" decoding="async" width={900} height={600}/>
    {kind==="creators"&&initials?<span className="editorial-creators__monogram" aria-hidden="true">{initials}</span>:null}
   </div>
   <figcaption className="editorial-image__credit">{image.caption} · Foto: <a href={image.sourceUrl} target="_blank" rel="noopener noreferrer">{image.author}</a>{" · "}<a href={image.licenseUrl} target="_blank" rel="noopener noreferrer">{image.license}</a>{" · Encuadre adaptado"}</figcaption>
@@ -171,12 +168,13 @@ function useSlidingTrack(){
  return {track,state,sync,move,paused,toggle};
 }
 export default function EditorialHighlights(){
+ const heading=newsHeading(highlights);
  const news=useSlidingTrack(),creators=useSlidingTrack();
  return <div className="editorial-highlights">
   <section className="editorial-news section page-width" id="noticias" aria-labelledby="editorial-news-title">
    <div className="section-head editorial-highlight-head">
-    <div><span className="eyebrow">ACTUALIDAD QUE INVITA A EXPLORAR</span><h2 id="editorial-news-title">Noticias de nuestra Venezuela.</h2></div>
-    <div className="editorial-news__aside"><p>Turismo, cultura y comunidades, con fuentes y fecha de publicación.</p>
+    <div><span className="eyebrow">{heading.eyebrow}</span><h2 id="editorial-news-title">Noticias de nuestra Venezuela.</h2></div>
+    <div className="editorial-news__aside"><p>{heading.description}</p>
      <div className="editorial-news__controls" aria-label="Controles del carrusel de noticias">
       <button type="button" onClick={()=>news.move(-1)} disabled={!news.state.prev} aria-label="Noticias anteriores">←</button>
       <span aria-live="polite" aria-atomic="true">{news.state.index+1} / {highlights.news.length}</span>
@@ -193,13 +191,13 @@ export default function EditorialHighlights(){
      <EditorialVisual image={item.image} kind="news"/>
      <div className="editorial-news__body">
       <p className="editorial-news__meta"><time dateTime={item.date}>{dateLabel(item.date)}</time><span>· {item.source}</span></p>
-      <p className="editorial-news__kind">{newsKindLabel(item.kind)}</p>
+      <p className="editorial-news__kind">{newsKindLabel(item, heading.archivedOn)}</p>
       <h3><a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={"Leer noticia original: "+item.title}>{item.title}</a></h3>
       <p>{item.summary}</p>
      </div>
     </article>)}
    </div>
-   <p className="editorial-highlights__note">Selección editorial revisada el {dateLabel(highlights.reviewedOn)}. Las fotos son ilustrativas y no documentan los eventos citados. Los resúmenes son propios y enlazan a las publicaciones consultadas. Las agendas requieren confirmar programación y acceso con el organizador.</p>
+   <p className="editorial-highlights__note">Selección editorial revisada el {dateLabel(highlights.reviewedOn)}. Las fotos son ilustrativas y no documentan los eventos citados. Los resúmenes son propios y enlazan a las publicaciones consultadas. Las agendas recogen lo anunciado por los organizadores. La realización de cada actividad requiere verificación independiente.</p>
   </section>
   <section className="editorial-creators section page-width" id="creadores" aria-labelledby="editorial-creators-title">
    <div className="section-head editorial-highlight-head">

@@ -1,5 +1,12 @@
-import { expect, it } from "vitest";
-import { readFile } from "node:fs/promises";
+import { beforeAll, expect, it } from "vitest";
+import { execFileSync } from "node:child_process";
+import { readFile, readdir, stat } from "node:fs/promises";
+
+beforeAll(() => {
+  execFileSync(process.execPath, ["scripts/stage-pages.mjs"], { stdio: "pipe" });
+});
+
+
 it("robots se genera con líneas reales para que los buscadores lean sitemap y reglas", async () => {
   const robots = await readFile("docs/robots.txt", "utf8");
   expect(robots.split("\n")).toContain("User-agent: *");
@@ -9,11 +16,6 @@ it("robots se genera con líneas reales para que los buscadores lean sitemap y r
   expect(robots).not.toContain("\\n");
 });
 it("el artefacto incluye todas las fichas y excluye datos privados y documentación operativa", async () => {
-  const { execFileSync } = await import("node:child_process");
-  const { readdir, stat } = await import("node:fs/promises");
-  execFileSync(process.execPath, ["scripts/stage-pages.mjs"], {
-    stdio: "pipe",
-  });
   const entries = await readdir("work/pages");
   for (const privateName of [
     ".env",
@@ -47,19 +49,20 @@ it("el artefacto incluye todas las fichas y excluye datos privados y documentaci
 });
 
 it("la rama /docs y el artefacto de Actions sirven las mismas rutas del repositorio vigente", async () => {
-  const { execFileSync } = await import("node:child_process");
-  const { readdir } = await import("node:fs/promises");
   const configuredRepo = process.env.GITHUB_REPOSITORY || "medinacaj/descubriendo-vzla";
   if (configuredRepo !== "medinacaj/descubriendo-vzla") return;
-  execFileSync(process.execPath, ["scripts/stage-pages.mjs"], {stdio:"pipe"});
-  const files = (await readdir("work/pages", {recursive:true, withFileTypes:true}))
-    .filter(entry => entry.isFile() && !entry.parentPath.startsWith("work/pages/media"))
-    .map(entry => entry.parentPath.slice("work/pages".length) + "/" + entry.name);
+  const inventory = async (root: string) =>
+    (await readdir(root, { recursive: true, withFileTypes: true }))
+      .filter(entry => entry.isFile())
+      .map(entry => entry.parentPath.slice(root.length) + "/" + entry.name)
+      .sort();
+  const files = await inventory("work/pages");
   expect(files.length).toBeGreaterThan(350);
+  expect(await inventory("docs")).toEqual(files);
   for (const file of files) {
-    const branchAsset = await readFile("docs" + file, "utf8");
-    const actionAsset = await readFile("work/pages" + file, "utf8");
-    expect(branchAsset, file).toBe(actionAsset);
+    const branchAsset = await readFile("docs" + file);
+    const actionAsset = await readFile("work/pages" + file);
+    expect(branchAsset.equals(actionAsset), file).toBe(true);
   }
   const map = await readFile("docs/mapa/index.html", "utf8");
   expect(map).toContain('rel="canonical" href="https://medinacaj.github.io/descubriendo-vzla/mapa/"');
@@ -69,9 +72,6 @@ it("la rama /docs y el artefacto de Actions sirven las mismas rutas del reposito
 
 it("la revisión offline incluye cada ficha y los bytes finales del JS compartido", async () => {
   const { createHash } = await import("node:crypto");
-  const { readdir } = await import("node:fs/promises");
-  const { execFileSync } = await import("node:child_process");
-  execFileSync(process.execPath, ["scripts/stage-pages.mjs"], {stdio: "pipe"});
   const root = "work/pages";
   const assets = (await readdir(root, {recursive: true, withFileTypes: true}))
     .filter(entry => entry.isFile() && !entry.parentPath.startsWith(root + "/media") && entry.name !== ".nojekyll")

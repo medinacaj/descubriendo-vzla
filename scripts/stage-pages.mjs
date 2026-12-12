@@ -1,21 +1,34 @@
-import { rm, mkdir, cp, writeFile, readFile } from "node:fs/promises";
+import { rm, mkdir, copyFile, writeFile, readFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
+import { catalogSchema } from "../content/schema.mjs";
 import { artifactPrefix } from "./pages-paths.mjs";
-// Only this disposable artifact is cleaned. Never remove the checked-in docs or data.
+import {
+  catalogMedia,
+  publicFiles,
+  verifyPagesParity,
+} from "./pages-inventory.mjs";
+
 const destination = "work/pages";
 const prefix = artifactPrefix(process.env.GITHUB_REPOSITORY);
-const publicOrigin = "https://medinacaj.github.io";
+const media = catalogMedia(
+  catalogSchema.parse(
+    JSON.parse(await readFile("content/places.json", "utf8")),
+  ),
+);
 
+// Solo se limpia el artefacto desechable. Revisar docs antes de leer o copiar medios.
 await rm(destination, { recursive: true, force: true });
-await mkdir(destination, { recursive: true });
+await publicFiles("docs", media);
+await mkdir(destination + "/media", { recursive: true });
 execFileSync(process.execPath, ["scripts/build-pages.mjs"], {
   stdio: "inherit",
   env: { ...process.env, PAGES_OUTPUT_DIR: destination },
 });
-const explorer = await readFile(destination + "/explorar/index.html", "utf8");
-const worker = await readFile(destination + "/sw.js", "utf8");
-if (!explorer.includes('rel="canonical" href="' + publicOrigin + prefix + 'explorar/"') ||
-    !explorer.includes('src="' + prefix + 'js/explore-experiences.js"') ||
-    !worker.includes('BASE="' + prefix + '"')) throw new Error("Prefijo público inconsistente");
-await cp("docs/media", destination + "/media", { recursive: true });
+for (const file of media)
+  await copyFile("docs/" + file, destination + "/" + file);
 await writeFile(destination + "/.nojekyll", "");
+
+const count = await verifyPagesParity("docs", destination, media, prefix);
+console.log(
+  "Inventario público validado para " + prefix + " (" + count + " archivos).",
+);

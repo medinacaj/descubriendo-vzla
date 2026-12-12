@@ -88,3 +88,17 @@ it("la revisión offline incluye cada ficha y los bytes finales del JS compartid
   expect(worker).toContain('CACHE="vzla-' + revision.digest("hex").slice(0, 24) + '"');
   expect(worker).toContain('new Request(path,{cache:"reload"})');
 });
+
+it("las aportaciones llegan al correo editorial sin pasar por incidencias públicas", async () => {
+  const contribution = await readFile("work/pages/contribuir/index.html", "utf8");
+  expect(contribution).toContain('href="mailto:medinacaj@gmail.com"');
+  expect(contribution).toContain('<form id="contribution-form"');
+  expect(contribution).not.toContain("github.com/");
+  expect(contribution).not.toContain("GitHub");
+  expect(contribution).toContain("form-action 'self'");
+  for (const page of ["privacidad", "politica-editorial"]) {
+    const html = await readFile("work/pages/" + page + "/index.html", "utf8");
+    expect(html).not.toMatch(/GitHub Issues|\/issues\/new/);
+    expect(html).toContain('/contribuir/"');
+  }
+});

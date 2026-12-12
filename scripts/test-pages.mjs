@@ -586,6 +586,9 @@ try {
     await page.evaluate(() => { delete navigator.clipboard.writeText; });
     await page.getByRole("button", {name: "Copiar mensaje"}).click();
     await expect(page.getByLabel("Mensaje para copiar")).toHaveValue(body);
+    await page.getByLabel("Tu mensaje").fill("ñ".repeat(950));
+    await openMail.click();
+    await expect(page.getByLabel("Mensaje para copiar")).toHaveValue(/ñ{950}/);
     await expect(page).toHaveURL(origin + "contribuir/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     if (errors.length) throw Error(errors.join(";"));
@@ -594,6 +597,11 @@ try {
     );
     await context.close();
   }
+  const plain = await browser.newPage({javaScriptEnabled: false});
+  await plain.goto(origin + "contribuir/");
+  await expect(plain.locator("#contribution-form")).toBeHidden();
+  await expect(plain.getByRole("link", {name: "medinacaj@gmail.com"})).toBeVisible();
+  await plain.close();
 } finally {
   await browser.close();
   server.close();

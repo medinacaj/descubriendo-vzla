@@ -1,6 +1,5 @@
 (() => {
   const form = document.getElementById("contribution-form");
-  const inbox = document.getElementById("editorial-email").getAttribute("href");
   const type = document.getElementById("contribution-type");
   const place = document.getElementById("contribution-place");
   const region = document.getElementById("contribution-region");
@@ -34,7 +33,6 @@
     }
     if (!form.reportValidity()) return;
 
-    const subject = [type.value, place.value.trim(), "Venezuela en el Mapa"].join(" · ");
     const body = [
       type.value,
       [place.value.trim(), region.value.trim()].filter(Boolean).join(" · "),
@@ -43,31 +41,13 @@
       ...(source.value ? ["", "Fuente", source.value] : []),
     ].join("\n");
 
-    if (event.submitter?.id === "copy-contribution") {
-      try {
-        await navigator.clipboard.writeText(body);
-        status.textContent = "Mensaje copiado. Pégalo en un correo dirigido a " + inbox.slice(7) + ".";
-      } catch {
-        showText(body, "Copia el texto seleccionado y pégalo en tu correo.");
-      }
-      return;
+    try {
+      await navigator.clipboard.writeText(body);
+      status.textContent = "Borrador copiado al portapapeles. No se ha enviado.";
+    } catch {
+      showText(body, "Copia el texto seleccionado para conservar tu borrador.");
     }
-
-    // El destinatario es fijo. Los campos solo forman parte del asunto y del cuerpo.
-    const link = document.createElement("a");
-    link.href = inbox + "?subject=" + encodeURIComponent(subject) +
-      "&body=" + encodeURIComponent(body.replace(/\n/g, "\r\n"));
-    // Algunos clientes recortan los enlaces largos. Conservar el texto completo.
-    if (link.href.length > 2000) {
-      showText(body, "El mensaje es largo. Copia el texto completo en un correo para " + inbox.slice(7) + ".");
-      return;
-    }
-    status.textContent = "Completa el envío en tu correo. Si no se abrió, usa Copiar mensaje.";
-    link.hidden = true;
-    form.append(link);
-    link.click();
-    link.remove();
   });
-  // Sin JavaScript el enlace de correo directo sigue disponible.
+
   form.hidden = false;
 })();

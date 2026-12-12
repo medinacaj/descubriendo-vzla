@@ -31,18 +31,17 @@
   text-wrap: balance;
   margin-bottom: 18px;
 }
-.contribution-email, .contribution-privacy {
+.contribution-privacy {
   color: #004eb7;
   text-decoration: underline;
   text-underline-offset: 4px;
   font-weight: bold;
 }
-.contribution-email {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  margin-bottom: 12px;
+#contribution-notice {
+  padding: 14px 16px;
+  border-left: 4px solid #ed9a11;
+  background: #fff0d8;
+  font-size: 15px;
 }
 .contribution-hint, .contribution-privacy, #contribution-status {
   font-size: 14px;
@@ -85,8 +84,6 @@
 }
 .contribution-actions .button, header .nav-cta { background: #b73b15; border-color: #b73b15; }
 .contribution-actions .button:hover, header .nav-cta:hover { background: #943011; border-color: #943011; }
-#copy-contribution { background: white; border: 1px solid #0058d9; color: #004eb7; }
-#copy-contribution:hover { background: #edf5ff; }
 .contribution :focus-visible { outline: 3px solid #0058d9; outline-offset: 3px; }
 #contribution-status { margin: 0; overflow-wrap: anywhere; }
 #contribution-status:not(:empty) { margin-top: 16px; }
@@ -94,7 +91,6 @@
 @media (max-width: 940px) {
   .contribution { grid-template-columns: minmax(0, 1fr); max-width: 650px; gap: 22px; }
   .contribution-intro { padding: 0; font-size: 16px; }
-  .contribution-email { margin-bottom: 4px; }
   .contribution-intro p { margin-bottom: 8px; }
 }
 @media (max-width: 620px) {

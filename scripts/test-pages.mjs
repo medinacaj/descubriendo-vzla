@@ -550,44 +550,33 @@ try {
       await expect(page.locator("#count")).toHaveText("0 lugares");
     }
     await page.goto(origin + "contribuir/");
-    await expect(page.locator("#editorial-email")).toHaveAttribute("href", "mailto:medinacaj@gmail.com");
-    await expect(page.locator('a[href*="github.com"]')).toHaveCount(0);
-    // Capturar el enlace sin abrir el correo real ni acceder al portapapeles del equipo.
+    await expect(page.locator('a[href^="mailto:"], a[href*="github.com"]')).toHaveCount(0);
+    await expect(page.locator("#contribution-notice")).toContainText("desactivado");
+    // Probar la copia sin modificar el portapapeles real.
     await page.evaluate(() => {
-      document.addEventListener("click", (event) => {
-        const link = event.target.closest('a[href^="mailto:"]');
-        if (!link) return;
-        event.preventDefault();
-        window.draft = link.href;
-      }, true);
       Object.defineProperty(navigator, "clipboard", { configurable: true,
         value: { writeText: async (text) => { window.copied = text; } },
       });
     });
-    const openMail = page.getByRole("button", {name: "Abrir mi correo"});
-    await openMail.click();
+    const copyDraft = page.getByRole("button", {name: "Copiar borrador"});
+    await copyDraft.click();
     await expect(page.locator("#contribution-place:invalid")).toHaveCount(1);
     await page.getByLabel("Tipo de aporte").selectOption({label: "Corregir información"});
     await page.getByLabel("Nombre del lugar").fill("Mérida & Cía. #1");
     await page.getByLabel("Estado o localidad").fill("Mérida");
     await page.getByLabel("Tu mensaje").fill("Horario actualizado\nSábados y domingos.");
     await page.getByLabel("Enlace a una fuente").fill("https://example.org/?q=café&otra=1");
-    await openMail.click();
-    const draft = new URL(await page.evaluate(() => window.draft));
-    expect(draft.protocol).toBe("mailto:");
-    expect(draft.pathname).toBe("medinacaj@gmail.com");
-    expect([...draft.searchParams.keys()]).toEqual(["subject", "body"]);
-    expect(draft.searchParams.get("subject")).toContain("Corregir información · Mérida & Cía. #1");
-    const body = draft.searchParams.get("body").replaceAll("\r\n", "\n");
+    await copyDraft.click();
+    const body = await page.evaluate(() => window.copied);
+    expect(body).toContain("Corregir información");
+    expect(body).toContain("Mérida & Cía. #1");
     expect(body).toContain("Horario actualizado\nSábados y domingos.");
     expect(body).toContain("https://example.org/?q=café&otra=1");
-    await page.getByRole("button", {name: "Copiar mensaje"}).click();
-    expect(await page.evaluate(() => window.copied)).toBe(body);
     await page.evaluate(() => { delete navigator.clipboard.writeText; });
-    await page.getByRole("button", {name: "Copiar mensaje"}).click();
+    await copyDraft.click();
     await expect(page.getByLabel("Mensaje para copiar")).toHaveValue(body);
     await page.getByLabel("Tu mensaje").fill("ñ".repeat(950));
-    await openMail.click();
+    await copyDraft.click();
     await expect(page.getByLabel("Mensaje para copiar")).toHaveValue(/ñ{950}/);
     await expect(page).toHaveURL(origin + "contribuir/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
@@ -600,7 +589,8 @@ try {
   const plain = await browser.newPage({javaScriptEnabled: false});
   await plain.goto(origin + "contribuir/");
   await expect(plain.locator("#contribution-form")).toBeHidden();
-  await expect(plain.getByRole("link", {name: "medinacaj@gmail.com"})).toBeVisible();
+  await expect(plain.locator("#contribution-notice")).toBeVisible();
+  await expect(plain.locator('a[href^="mailto:"]')).toHaveCount(0);
   await plain.close();
 } finally {
   await browser.close();

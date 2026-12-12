@@ -9,4 +9,4 @@ La [instrucción de noviembre](history/CONTINUIDAD_NUEVA_SESION-2026-11-26.md) c
 
 Para la entrega de diciembre, revisar la rama `entrega/catalogo-y-continuidad` basada en `15c9659`. Verificar en la web que la búsqueda del museo devuelve una ficha y que su enlace anterior lleva a la ficha canónica. Seguir la [guía de publicación](PUBLICACION.md) para la URL anterior, los permisos y las comprobaciones externas.
 
-Para los aportes, partir del [PR #53](https://github.com/medinacaj/descubriendo-vzla/pull/53) integrado en `7b75ae8` y comprobar el estado de `mejora/aportes-por-correo`. La dirección pública se configura en `scripts/contribution-page.mjs`. Al modificar el formulario, regenerar Pages y verificar en `/contribuir/` el destinatario, el texto copiado y el acceso sin JavaScript. Mantener las pruebas sin envíos reales.
+Para los aportes, la corrección sobre `d635468` mantiene el destinatario privado. Comprobar el código generado, la caché actualizada y la ausencia de direcciones en el formulario. No activar envíos hasta verificar el canal privado.

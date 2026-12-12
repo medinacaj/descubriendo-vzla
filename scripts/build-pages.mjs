@@ -39,6 +39,8 @@ if (sharedCandidates.length !== 1) throw new Error("No se encontró un único sc
 files[sharedCandidates[0]] += "\n" + await withAliases("scripts/detail-favorites.js");
 
 files["docs/layout-balance.css"] = await readFile("src/app/layout-balance.css", "utf8");
+files["docs/contribute.css"] = await readFile("src/app/contribute.css", "utf8");
+files["docs/js/contribute.js"] = await readFile("scripts/contribute.js", "utf8");
 files["docs/states.css"] = await readFile("src/app/states.css", "utf8");
 files["docs/cinematic-hero.css"] = await readFile("src/app/cinematic-hero.css", "utf8");
 files["docs/js/cinematic-hero.js"] = await readFile("scripts/hero-carousel.js", "utf8");

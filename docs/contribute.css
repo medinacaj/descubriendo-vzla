@@ -1,0 +1,104 @@
+.contribution {
+  width: min(1140px, calc(100% - 2 * var(--layout-gutter)));
+  margin: clamp(32px, 5vw, 74px) auto;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(530px, 3fr);
+  gap: clamp(28px, 6vw, 86px);
+  align-items: start;
+}
+.contribution-intro {
+  padding-top: 18px;
+  font-size: 17px;
+}
+.contribution-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  letter-spacing: .13em;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #004eb7;
+}
+.contribution-kicker::before {
+  content: "";
+  width: 36px;
+  height: 5px;
+  background: #ffd000;
+}
+.contribution h1 {
+  font-size: clamp(38px, 4.2vw, 58px);
+  text-wrap: balance;
+  margin-bottom: 18px;
+}
+.contribution-email, .contribution-privacy {
+  color: #004eb7;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: bold;
+}
+.contribution-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-bottom: 12px;
+}
+.contribution-hint, .contribution-privacy, #contribution-status {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.contribution-hint { color: #425971; }
+#contribution-form {
+  padding: clamp(20px, 3vw, 36px);
+  min-width: 0;
+  background: white;
+  border: 1px solid #e2dcd4;
+  border-radius: 16px;
+  box-shadow: 0 10px 34px rgb(16 39 70 / 6%);
+}
+.contribution-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+  margin-bottom: 18px;
+}
+.contribution label { margin-bottom: 6px; font-size: 14px; }
+.contribution label span { color: #425971; font-weight: normal; }
+.contribution :is(input, select, textarea) {
+  font-size: 16px;
+  border-color: #79899a;
+  padding: 10px;
+  border-radius: 7px;
+  min-height: 48px;
+}
+.contribution ::placeholder { color: #596b7d; opacity: 1; }
+.contribution textarea { display: block; resize: vertical; margin-bottom: 16px; }
+.contribution-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.contribution-actions button {
+  font-size: 15px;
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: bold;
+  justify-content: center;
+}
+.contribution-actions .button, header .nav-cta { background: #b73b15; border-color: #b73b15; }
+.contribution-actions .button:hover, header .nav-cta:hover { background: #943011; border-color: #943011; }
+#copy-contribution { background: white; border: 1px solid #0058d9; color: #004eb7; }
+#copy-contribution:hover { background: #edf5ff; }
+.contribution :focus-visible { outline: 3px solid #0058d9; outline-offset: 3px; }
+#contribution-status { margin: 0; overflow-wrap: anywhere; }
+#contribution-status:not(:empty) { margin-top: 16px; }
+#contribution-manual { margin-top: 12px; }
+@media (max-width: 940px) {
+  .contribution { grid-template-columns: minmax(0, 1fr); max-width: 650px; gap: 22px; }
+  .contribution-intro { padding: 0; font-size: 16px; }
+  .contribution-email { margin-bottom: 4px; }
+  .contribution-intro p { margin-bottom: 8px; }
+}
+@media (max-width: 620px) {
+  .contribution-fields { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .contribution-actions button { width: 100%; }
+  #contribution-form { padding: 18px 15px; }
+}

@@ -44,6 +44,6 @@ describe("indexación segura para contenido editorial y administrador", () => {
     expect(admin).toMatch(/robots:\s*\{index:false,follow:false\}/);
     expect(admin).toContain('action="/api/admin/login" method="post"');
     const published = await readFile("docs/robots.txt", "utf8");
-    expect(published).toContain("Sitemap: https://medinacaj.github.io/descubriendovenezuela/sitemap.xml");
+    expect(published).toContain("Sitemap: https://medinacaj.github.io/descubriendo-vzla/sitemap.xml");
   });
 });

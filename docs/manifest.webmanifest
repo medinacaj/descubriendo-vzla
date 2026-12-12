@@ -2,14 +2,14 @@
   "name": "Venezuela en el Mapa",
   "short_name": "Venezuela",
   "lang": "es-VE",
-  "start_url": "/descubriendovenezuela/",
-  "scope": "/descubriendovenezuela/",
+  "start_url": "/descubriendo-vzla/",
+  "scope": "/descubriendo-vzla/",
   "display": "standalone",
   "background_color": "#f9faf7",
   "theme_color": "#183f35",
   "icons": [
     {
-      "src": "/descubriendovenezuela/icon.svg",
+      "src": "/descubriendo-vzla/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

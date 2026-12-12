@@ -8,7 +8,11 @@ const data = validateEditorial(
   JSON.parse(await readFile("content/places.json", "utf8")),
 );
 const freshness = editorialFreshness(data);
-const summary = `Noticias: ${data.news.length}; perfiles: ${data.creators.length}. Revisión documental: ${data.reviewedOn}. Antigüedad: ${freshness.ageDays} días. ${freshness.stale ? "Revisión editorial requerida." : "Selección dentro del intervalo de revisión."}`;
+const summary =
+  (data.newsArchivedOn
+    ? "Noticias en archivo desde " + data.newsArchivedOn + ". "
+    : "") +
+  `Noticias: ${data.news.length}; perfiles: ${data.creators.length}. Revisión documental: ${data.reviewedOn}. Antigüedad: ${freshness.ageDays} días. ${freshness.stale ? "Revisión editorial requerida." : "Selección dentro del intervalo de revisión."}`;
 console.log(summary);
 if (freshness.staleEntries.length)
   console.log(

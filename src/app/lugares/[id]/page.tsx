@@ -21,9 +21,10 @@ export default async function Detail({ params }: Route) {
   if (!p) notFound();
   if (p.catalogId && id !== p.catalogId) permanentRedirect(placePath(p));
   const credits = Array.isArray(p.mediaCredits) ? p.mediaCredits as Credit[] : [];
-  const hasOwnMedia = credits.some(credit =>
+  const visibleCredits = credits.filter(credit =>
     (credit.src.startsWith("media/foto-") || credit.src.startsWith("media/mapa-")) &&
     credit.src.endsWith(".webp"));
+  const mapOnly = visibleCredits.length > 0 && visibleCredits.every(credit => credit.kind === "map");
 
   return (
     <article className="detail section">
@@ -39,7 +40,7 @@ export default async function Detail({ params }: Route) {
           {!p.demo && p.catalogId && <div className="notice">
             Ficha documental. No confirma horarios, accesos, calidad, disponibilidad ni visita de campo.
           </div>}
-          {credits.map((credit) => ((credit.src.startsWith("media/foto-") || credit.src.startsWith("media/mapa-")) && credit.src.endsWith(".webp")) ? (
+          {visibleCredits.map((credit, index) => (
             <figure className="detail-photo" key={credit.src}>
               <img src={"/" + credit.src} alt={credit.alt} loading="lazy" width={900} height={600}/>
               <figcaption>
@@ -47,10 +48,11 @@ export default async function Detail({ params }: Route) {
                 <a href={credit.licenseUrl} rel="noopener noreferrer" target="_blank">{credit.license}</a>.{" "}
                 <a href={credit.sourceUrl} rel="noopener noreferrer" target="_blank">Fuente y atribución</a>.
                 <small>{credit.changes}</small>
+                {mapOnly && index === 0 && <small>Sin fotografía acreditada. El mapa es una referencia geográfica, no una indicación de acceso.</small>}
               </figcaption>
             </figure>
-          ) : null)}
-          {!hasOwnMedia && <div className="place-cover place-cover--pending" role="note" data-image-scope="pendiente">
+          ))}
+          {visibleCredits.length === 0 && <div className="place-cover place-cover--pending" role="note" data-image-scope="pendiente">
             <div>
               <span aria-hidden="true">◇</span>
               <h2>Fotografía del lugar pendiente</h2>

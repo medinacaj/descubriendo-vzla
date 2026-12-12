@@ -56,6 +56,7 @@ const news = z
 const schema = z
   .object({
     reviewedOn: date,
+    newsArchivedOn: date.optional(),
     news: z.array(news).min(3),
     creators: z
       .array(
@@ -74,6 +75,20 @@ const schema = z
       .min(1),
   })
   .superRefine((data, ctx) => {
+    const archived = data.newsArchivedOn;
+    if (
+      archived &&
+      (archived < data.reviewedOn ||
+        data.news.some(
+          (item) =>
+            item.kind === "agenda" && item.endsOn && item.endsOn >= archived,
+        ))
+    )
+      ctx.addIssue({
+        code: "custom",
+        message:
+          "El archivo debe ser posterior a la última agenda y respetar la revisión",
+      });
     for (const items of [data.news, data.creators])
       if (new Set(items.map((i) => i.id)).size !== items.length)
         ctx.addIssue({ code: "custom", message: "IDs editoriales duplicados" });
@@ -129,6 +144,10 @@ export function editorialFreshness(
     ageDays,
     staleEntries,
     expiredAgendas,
-    stale: ageDays > 14 || staleEntries.length > 0 || expiredAgendas.length > 0,
+    stale:
+      Boolean(data.newsArchivedOn) ||
+      ageDays > 14 ||
+      staleEntries.length > 0 ||
+      expiredAgendas.length > 0,
   };
 }

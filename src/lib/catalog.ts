@@ -1,3 +1,5 @@
+import { validCalendarDate } from "./domain";
+
 /**
  * Transformaciones puras del catálogo documental compartido por Pages y Next.
  * No interpretar un registro de localidad como un negocio activo.
@@ -36,8 +38,7 @@ export function normaliseCatalogEntry(entry: CuratedEntry) {
     throw Error("Categoría no admitida: " + entry.category);
   if (!entry.sourceUrls.length || !entry.sourceUrls.every(url => url.startsWith("https://")))
     throw Error("Sin fuente HTTPS para " + entry.id);
-  if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(entry.reviewedAt) ||
-      Number.isNaN(Date.parse(entry.reviewedAt)))
+  if (!validCalendarDate(entry.reviewedAt))
     throw Error("Fecha documental inválida: " + entry.id);
   if (entry.demo !== false) throw Error("No se importan registros demo");
   if (!entry.verification.trim()) throw Error("Falta alcance de revisión");

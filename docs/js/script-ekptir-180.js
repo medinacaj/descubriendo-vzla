@@ -1,4 +1,4 @@
-if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/descubriendovenezuela/sw.js",{scope:"/descubriendovenezuela/"}).catch(()=>{}))
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/descubriendo-vzla/sw.js",{scope:"/descubriendo-vzla/"}).catch(()=>{}))
 // Mejora progresiva para fichas documentales: guardados compartidos con el explorador.
 // Se anexa al script común generado por el sitio estático.
 ;(()=>{
@@ -17,13 +17,14 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
   actions.className="place-intro__actions";
   const button=document.createElement("button");
   button.type="button";button.className="place-save-button";
+  button.setAttribute("aria-label","Guardar destino: "+name);
   const link=document.createElement("a");
   link.className="place-save-link";
-  link.href="/descubriendovenezuela/explorar/?guardados=1";
+  link.href="/descubriendo-vzla/explorar/?guardados=1";
   link.textContent="Ver destinos guardados";
   const planLink=document.createElement("a");
   planLink.className="place-plan-link";
-  planLink.href="/descubriendovenezuela/explorar/?guardados=1&plan=1";
+  planLink.href="/descubriendo-vzla/explorar/?guardados=1&plan=1";
   planLink.textContent="Organizar mi plan";
   const message=document.createElement("span");
   message.className="place-save-note";message.setAttribute("role","status");
@@ -31,8 +32,7 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
   const update=()=>{
     const selected=read().has(id);
     button.setAttribute("aria-pressed",String(selected));
-    button.textContent=selected?"♥ Guardado":"♡ Guardar destino";
-    button.setAttribute("aria-label",(selected?"Quitar de guardados: ":"Guardar destino: ")+name);
+    button.textContent=(selected?"♥ ":"♡ ")+"Guardar destino";
     button.title=selected?"Quitar destino guardado":"Guardar en este navegador";
   };
   button.addEventListener("click",()=>{
@@ -49,6 +49,13 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
   actions.append(button,link,planLink,message);
   intro.appendChild(actions);
   window.addEventListener("pageshow",update);
-  window.addEventListener("storage",event=>{if(event.key===storageKey)update();});
+  window.addEventListener("storage",event=>{
+    if(event.key!==storageKey&&event.key!==null)return;
+    const wasSelected=button.getAttribute("aria-pressed")==="true";
+    update();
+    if(wasSelected!==(button.getAttribute("aria-pressed")==="true")){
+      message.textContent="Se guardan solamente en este navegador.";
+    }
+  });
   update();
 })();

@@ -1,8 +1,10 @@
+import { isPublicPath } from "./pages-inventory.mjs";
+import { artifactPrefix, docsPrefix } from "./pages-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit, expect } from "@playwright/test";
 const staged = process.env.PAGES_TEST_ARTIFACT === "1";
-const prefix = staged ? "/" + (process.env.GITHUB_REPOSITORY || "medinacaj/descubriendo-vzla").split("/")[1] + "/" : "/descubriendovenezuela/";
+const prefix = staged ? artifactPrefix(process.env.GITHUB_REPOSITORY) : docsPrefix;
 const contentRoot = staged ? "work/pages/" : "docs/";
 const allPlaces = JSON.parse(await readFile("content/places.json", "utf8"));
 const newsCount=JSON.parse(await readFile("content/editorial-highlights.json","utf8")).news.length;
@@ -13,7 +15,7 @@ const server = createServer(async (req, res) => {
     if (!path.startsWith(prefix) || path.includes("..")) { res.writeHead(404); res.end(); return; }
     let name = path.slice(prefix.length);
     if (!name || name.endsWith("/")) name += "index.html";
-    if (!/^(index\.html|(explorar|mapa|posadas|contribuir|privacidad|politica-editorial|estados)\/index\.html|lugares\/[a-z0-9-]+\/index\.html|regiones\/[a-z0-9-]+\/index\.html|media\/[a-z0-9-]+\.webp|sw\.js|base\.css|js\/(?:script-[a-z0-9]+-[0-9]+|cinematic-hero|editorial-highlights|explore-experiences|trip-planner)\.js|layout-balance\.css|states\.css|cinematic-hero\.css|editorial-highlights\.css|icon\.svg|manifest\.webmanifest|sitemap\.xml|robots\.txt)$/.test(name)) {
+    if (!isPublicPath(name)) {
       res.writeHead(404); res.end(); return;
     }
     const bytes = await readFile(contentRoot + name);
@@ -37,7 +39,8 @@ const browser=await engine.launch({
 });
 try {
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
     await page.goto(origin);
     await expect(page.locator('link[href$="layout-balance.css"]')).toHaveCount(1);
     await expect(page.locator('link[href$="base.css"]')).toHaveCount(1);
@@ -82,6 +85,7 @@ try {
     if (width === 390 || width === 1440) {
       for (const selector of [".editorial-news__card:not(.editorial-carousel__clone) .editorial-news__art img", ".editorial-creators__card:not(.editorial-carousel__clone) .editorial-creators__portrait img"]) {
         const img = page.locator(selector).first();
+        await expect(img).toHaveAttribute("srcset", /-480\.webp 1x, .*?-800\.webp 2x, .*?\.webp 3x$/);
         await img.scrollIntoViewIfNeeded();
         await expect.poll(() => img.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true);
       }
@@ -353,6 +357,19 @@ try {
         throw Error("La ordenación alfabética no coincide con los nombres visibles");
       await expect(page).toHaveURL(/orden=nombre/);
       await page.getByLabel("Ordenar por").selectOption("destacados");
+      await page.getByRole("button",{name:"Mi plan de visitas"}).click();
+      await page.locator(".trip-planner__day-control select").focus();
+      const otherTab=await page.context().newPage();
+      try {
+        await otherTab.goto(origin + "explorar/");
+        await otherTab.evaluate(()=>localStorage.clear());
+        await expect(page.locator("#trip-planner .trip-planner__place")).toHaveCount(0);
+        await expect(page.locator("#trip-planner .trip-planner__empty")).toBeVisible();
+        await expect(page.getByRole("button",{name:"Copiar resumen del plan"})).toBeDisabled();
+        await expect(page.getByRole("button",{name:"Cerrar mi plan"})).toBeFocused();
+        await expect(page).toHaveURL(/plan=1/);
+      } finally { await otherTab.close(); }
+      await page.getByRole("button",{name:"Cerrar mi plan"}).click();
     }
     await expect(page.getByRole("button",{name:"Buscar",exact:true})).toHaveCSS("background-image",/linear-gradient/);
     await page.getByLabel("Fotografías").selectOption("foto");
@@ -414,15 +431,15 @@ try {
       await page.evaluate(()=>localStorage.removeItem("venezuela-en-el-mapa.guardados.v1"));
       await page.reload();
       await page.getByRole("button",{name:"Guardar destino: Mérida"}).click();
-      await expect(page.getByRole("button",{name:"Quitar de guardados: Mérida"})).toHaveAttribute("aria-pressed","true");
+      await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","true");
       await page.reload();
-      await expect(page.getByRole("button",{name:"Quitar de guardados: Mérida"})).toHaveAttribute("aria-pressed","true");
+      await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","true");
       await page.getByRole("link",{name:"Ver destinos guardados"}).click();
       await expect(page.locator("#count")).toHaveText("1 lugar");
       await expect(page.locator("#results .place-card:visible a.card-main")).toHaveAttribute("href",prefix+"lugares/merida-ciudad/");
       await page.goBack();
-      await expect(page.getByRole("button",{name:"Quitar de guardados: Mérida"})).toHaveAttribute("aria-pressed","true");
-      await page.getByRole("button",{name:"Quitar de guardados: Mérida"}).click();
+      await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","true");
+      await page.getByRole("button",{name:"Guardar destino: Mérida"}).click();
       await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","false");
       await page.getByRole("link",{name:"Ver destinos guardados"}).click();
       await expect(page.locator("#count")).toHaveText("0 lugares");
@@ -444,11 +461,12 @@ try {
 
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
       throw Error("Ficha desbordada a " + width + "px");
-    await page.close();
+    await context.close();
     console.log("Proporciones verificadas a " + width + "px");
   }
   for (const width of [1440, 390]) {
-    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    const context = await browser.newContext({ viewport: { width, height: 900 } });
+    const page = await context.newPage();
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(origin);
@@ -483,9 +501,26 @@ try {
     await page.locator('a[href$="/lugares/merida-ciudad/"]').click();
     await expect(page.getByRole("heading", {name:"Mérida",exact:true})).toBeVisible();
     await expect(page.getByText("Mapa documental:", {exact:false})).toBeVisible();
+    await expect(page.getByText("Sin fotografía acreditada. El mapa es una referencia geográfica, no una indicación de acceso.", {exact:true})).toBeVisible();
     await expect(page.locator(".place-cover img")).toHaveJSProperty("naturalWidth",900);
     await expect(page.locator(".place-intro h1")).toBeVisible();
     await expect(page.locator(".place-facts")).toBeVisible();
+    const save = page.getByRole("button", {name:"Guardar destino: Mérida", exact:true});
+    await expect(save).toHaveAttribute("aria-pressed","false");
+    await save.focus();
+    await page.keyboard.press("Space");
+    await expect(save).toHaveAttribute("aria-pressed","true");
+    await expect(save).toBeFocused();
+    const otherTab = await page.context().newPage();
+    try {
+      await otherTab.goto(page.url());
+      await expect(otherTab.getByRole("button", {name:"Guardar destino: Mérida", exact:true})).toHaveAttribute("aria-pressed","true");
+      await otherTab.evaluate(() => localStorage.clear());
+      await expect(save).toHaveAttribute("aria-pressed","false");
+      await expect(page.locator(".place-save-note")).toHaveText("Se guardan solamente en este navegador.");
+    } finally {
+      await otherTab.close();
+    }
     await expect(page.getByRole("link", {name:"Dominio público",exact:true})).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href",/lugares\/merida-ciudad\/$/);
     if (
@@ -498,7 +533,7 @@ try {
     console.log(
       `Pages ${width}px: imágenes locales, búsqueda sin acentos, filtros, detalle y licencia OK`,
     );
-    await page.close();
+    await context.close();
   }
 } finally {
   await browser.close();

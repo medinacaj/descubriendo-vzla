@@ -37,3 +37,15 @@ describe("puente del catálogo documental", () => {
     expect(item.mediaCredits[0].sourceUrl).toContain("commons.wikimedia.org");
   });
 });
+
+it("el catálogo de Pages y la importación de Next exigen fechas de calendario", async () => {
+  const { catalogSchema } = await import("../content/schema.mjs");
+  for (const reviewedAt of ["2026-02-29", "2026-04-31"]) {
+    const entry = { ...catalog[0], reviewedAt } as CuratedEntry;
+    expect(catalogSchema.safeParse([entry]).success).toBe(false);
+    expect(() => normaliseCatalogEntry(entry)).toThrow(/Fecha/);
+  }
+  const leapDay = { ...catalog[0], reviewedAt: "2024-02-29" } as CuratedEntry;
+  expect(catalogSchema.safeParse([leapDay]).success).toBe(true);
+  expect(normaliseCatalogEntry(leapDay).reviewedAt).toBe("2024-02-29");
+});

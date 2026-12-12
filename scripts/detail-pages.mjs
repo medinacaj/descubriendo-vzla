@@ -5,7 +5,7 @@ export function renderDetailedPlace(p,{h,url,slug,area,visualFor}){
   const hero=lead
     ?`<figure class="place-cover place-cover--${lead.kind==="map"?"map":"photo"}" data-image-scope="propia">
        <img src="${url(lead.src)}" alt="${h(lead.alt)}" decoding="async" fetchpriority="high" width="1200" height="800">
-       <figcaption><b>${lead.kind==="photograph"?"Fotografía auténtica del lugar":"Mapa documental"}:</b> ${h(lead.author)} · <a href="${h(lead.licenseUrl)}" target="_blank" rel="noopener noreferrer">${h(lead.license)}</a> · <a href="${h(lead.sourceUrl)}" target="_blank" rel="noopener noreferrer">Ver archivo original</a>${lead.changes?`<small>${h(lead.changes)}</small>`:""}</figcaption>
+       <figcaption><b>${lead.kind==="photograph"?"Fotografía auténtica del lugar":"Mapa documental"}:</b> ${h(lead.author)} · <a href="${h(lead.licenseUrl)}" target="_blank" rel="noopener noreferrer">${h(lead.license)}</a> · <a href="${h(lead.sourceUrl)}" target="_blank" rel="noopener noreferrer">Ver archivo original</a>${lead.changes?`<small>${h(lead.changes)}</small>`:""}${lead.kind==="map"?`<small>Sin fotografía acreditada. El mapa es una referencia geográfica, no una indicación de acceso.</small>`:""}</figcaption>
       </figure>`
     :`<div class="place-cover place-cover--pending" role="note" data-image-scope="pendiente"><div>
        <span aria-hidden="true">◇</span><h2>Fotografía del lugar pendiente</h2>

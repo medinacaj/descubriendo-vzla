@@ -1,13 +1,14 @@
 {
   "reviewedOn": "2026-11-09",
+  "newsArchivedOn": "2026-12-12",
   "news": [
     {
       "id": "filven-caracas-2026",
       "category": "LIBROS Y FAMILIAS",
       "date": "2026-11-09",
       "source": "Ministerio de Cultura",
-      "title": "Filven anuncia su edición de noviembre en Caracas",
-      "summary": "La convocatoria oficial sitúa la feria del 13 al 23 de noviembre en la Galería de Arte Nacional y la Plaza de la Juventud, con libros, talleres y actividades para familias. Consulta la programación del organizador antes de asistir.",
+      "title": "La convocatoria de Filven en Caracas para noviembre de 2026",
+      "summary": "El Ministerio de Cultura anunció actividades del 13 al 23 de noviembre en la Galería de Arte Nacional y la Plaza de la Juventud. El programa incluía libros, talleres y encuentros para familias.",
       "url": "https://www.mincultura.gob.ve/noticias/con-el-lema-leer-es-renacer-la-22-a-filven-se-celebrara-en-caracas-del-13-al-23-de-noviembre/",
       "image": {
         "src": "media/foto-plaza-venezuela.webp",
@@ -95,8 +96,8 @@
       "category": "ARTE EN LAS REGIONES",
       "date": "2026-11-03",
       "source": "Radio América",
-      "title": "Valencia abre una exposición sobre arte y tradición local",
-      "summary": "Radio América recoge información de la Alcaldía sobre una exposición en el Centro de Artes Vivas Alexis Mujica. La nota anuncia obras de Pedro Márquez y otras colecciones durante noviembre; verifica las condiciones actuales con la institución.",
+      "title": "Valencia anunció una exposición de arte y tradición local para noviembre",
+      "summary": "Radio América recogió el anuncio de la Alcaldía sobre una muestra en el Centro de Artes Vivas Alexis Mujica. El programa de noviembre incluía obras de Pedro Márquez y otras colecciones.",
       "url": "https://radioamerica.com.ve/inaugurada-exposicion-valencia-a-los-pies-de-su-patrona/",
       "image": {
         "src": "media/foto-parque-nacional-san-esteban.webp",
@@ -116,8 +117,8 @@
       "category": "ARTES E INCLUSIÓN",
       "date": "2026-10-27",
       "source": "Delegación de la Unión Europea en Venezuela",
-      "title": "DiverFest anuncia actividades de artes e inclusión en Caracas",
-      "summary": "La programación anunciada abarca del 2 al 21 de noviembre y contempla una fase presencial del 11 al 15, además de actividades híbridas. El festival propone danza, teatro y formación vinculados con discapacidad; consulta al organizador sobre accesibilidad y asistencia.",
+      "title": "DiverFest anunció un programa de artes e inclusión en Caracas",
+      "summary": "La convocatoria para el 2 al 21 de noviembre incluía danza, teatro y formación sobre discapacidad. El programa contemplaba encuentros presenciales del 11 al 15 y actividades híbridas.",
       "url": "https://www.eeas.europa.eu/delegations/venezuela/el-diverfest-2026-el-festival-internacional-de-artes-y-discapacidad-de-venezuela-regresa-con-un_und_sq",
       "image": {
         "src": "media/foto-plaza-venezuela.webp",

@@ -235,8 +235,14 @@
   }
  });
  window.addEventListener("storage",event=>{
-  if(event.key===savedKey||event.key===planKey||event.key===checklistKey){
-   assignments=readAssignments();checks=readChecks();if(open)render();
+  if(event.storageArea!==localStorage)return;
+  const cleared=event.key===null;
+  if(cleared||event.key===savedKey||event.key===planKey||event.key===checklistKey){
+   const restoreFocus=cleared&&open&&panel.contains(document.activeElement);
+   assignments=readAssignments();checks=readChecks();
+   if(cleared)message.textContent="";
+   if(open)render();
+   if(restoreFocus)toggle.focus();
   }
  });
  window.addEventListener("pageshow",event=>{

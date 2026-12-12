@@ -32,14 +32,13 @@
  const ids=new Map(entries.map(entry=>[entry.card,entry.id]));
  const validIds=new Set(entries.map(entry=>entry.id).filter(Boolean));
  const storageKey="venezuela-en-el-mapa.guardados.v1";
- let saved=new Set();
- try{
+ const readSaved=()=>{
   const stored=JSON.parse(localStorage.getItem(storageKey)||"[]");
-  if(Array.isArray(stored))saved=new Set(stored.filter(id=>typeof id==="string"&&validIds.has(id)));
- }catch{}
- const persist=()=>{
-  try{localStorage.setItem(storageKey,JSON.stringify([...saved]));}catch{}
+  return new Set(Array.isArray(stored)?stored.filter(id=>typeof id==="string"&&/^[a-z0-9-]+$/.test(id)):[]);
  };
+ const visibleSaved=value=>new Set([...value].filter(id=>validIds.has(id)));
+ let saved=new Set();
+ try{saved=visibleSaved(readSaved());}catch{}
  const collator=new Intl.Collator("es",{sensitivity:"base",numeric:true});
  const toolbar=document.querySelector(".explorer .catalog-toolbar");
  const preferences=document.createElement("div");preferences.className="explorer-preferences";
@@ -58,6 +57,18 @@
  savedToggle.title="Tus destinos se guardan únicamente en este navegador.";
  preferences.append(sortWrap,savedToggle);
  if(toolbar)toolbar.insertBefore(preferences,toolbar.querySelector(".view-switch"));
+ const saveStatus=document.createElement("p");
+ saveStatus.className="explorer-saved-status";saveStatus.setAttribute("role","status");
+ saveStatus.hidden=true;
+ (toolbar||form).after(saveStatus);
+ const showSaveError=(message="")=>{saveStatus.textContent=message;saveStatus.hidden=!message;};
+ const restoreResultFocus=(card,selector)=>{
+  if(!card||!card.hidden)return;
+  const index=cards.indexOf(card);
+  const neighbor=cards.slice(index+1).find(item=>!item.hidden)||
+   cards.slice(0,index).reverse().find(item=>!item.hidden);
+  (neighbor?.querySelector(selector)||savedToggle).focus();
+ };
  const updateSaved=()=>{
   savedToggle.textContent="♡ Solo guardados ("+saved.size+")";
   savedToggle.setAttribute("aria-pressed",String(onlySaved));
@@ -76,16 +87,19 @@
   button.type="button";button.className="place-favorite";
   entry.button=button;entry.card.appendChild(button);
   button.addEventListener("click",()=>{
-   if(saved.has(entry.id))saved.delete(entry.id);
-   else saved.add(entry.id);
    const hadFocus=document.activeElement===button;
-   persist();render();
-   if(hadFocus&&entry.card.hidden){
-    const index=cards.indexOf(entry.card);
-    const neighbor=cards.slice(index+1).find(card=>!card.hidden)||
-     cards.slice(0,index).reverse().find(card=>!card.hidden);
-    (neighbor?.querySelector(".place-favorite")||savedToggle).focus();
+   try{
+    const current=readSaved();
+    if(current.has(entry.id))current.delete(entry.id);
+    else current.add(entry.id);
+    localStorage.setItem(storageKey,JSON.stringify([...current]));
+    saved=visibleSaved(current);
+   }catch{
+    showSaveError("No se pudo actualizar el destino guardado. Revisa el almacenamiento del navegador.");
+    return;
    }
+   showSaveError();render(false);
+   if(hadFocus)restoreResultFocus(entry.card,".place-favorite");
   });
  }
  const sortCards=()=>{
@@ -162,13 +176,14 @@
  window.addEventListener("popstate",()=>location.reload());
  // Al volver desde una ficha (incluido bfcache), reflejar guardados nuevos sin recargar.
  const refreshSaved=()=>{
-  try{
-   const stored=JSON.parse(localStorage.getItem(storageKey)||"[]");
-   if(Array.isArray(stored))saved=new Set(stored.filter(id=>typeof id==="string"&&validIds.has(id)));
-  }catch{}
-  render(false);
+  const active=document.activeElement;
+  const card=active?.closest(".place-card");
+  const selector=active?.matches(".place-favorite")?".place-favorite":"a.card-main";
+  try{saved=visibleSaved(readSaved());}catch{return;}
+  showSaveError();render(false);
+  restoreResultFocus(card,selector);
  };
  window.addEventListener("pageshow",event=>{if(event.persisted)refreshSaved();});
- window.addEventListener("storage",event=>{if(event.key===storageKey)refreshSaved();});
+ window.addEventListener("storage",event=>{if(event.key===storageKey||event.key===null)refreshSaved();});
  render(false);
 })();

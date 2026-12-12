@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextResponse } from "next/server";
+import { photoVariants } from "../../../../content/photo-variants.mjs";
 import licensedPhotos from "../../../../content/licensed-photographs.json";
 
 // Lista cerrada de mapas y fotografías auditadas. Sin rutas arbitrarias.
@@ -8,7 +9,7 @@ const allowed = new Set([
   "mapa-caracas-ciudad.webp", "mapa-ciudad-bolivar.webp",
   "mapa-cumana-ciudad.webp", "mapa-merida-ciudad.webp",
   "mapa-porlamar.webp", "mapa-san-cristobal.webp",
-  ...licensedPhotos.map(photo => photo.output),
+  ...licensedPhotos.flatMap(photo => [photo.output, ...photoVariants(photo.output)]),
 ]);
 
 export async function GET(

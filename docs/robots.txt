@@ -1,4 +1,4 @@
 User-agent: *
-Allow: /descubriendovenezuela/
-Disallow: /descubriendovenezuela/404.html
-Sitemap: https://medinacaj.github.io/descubriendovenezuela/sitemap.xml
+Allow: /descubriendo-vzla/
+Disallow: /descubriendo-vzla/404.html
+Sitemap: https://medinacaj.github.io/descubriendo-vzla/sitemap.xml

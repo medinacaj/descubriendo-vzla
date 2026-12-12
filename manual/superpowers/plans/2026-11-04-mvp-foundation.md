@@ -8,7 +8,7 @@
 
 **Tech Stack:** TypeScript, Next.js, Tailwind, PostgreSQL/PostGIS, Docker Compose, MapLibre, Vitest y Playwright; versiones estables fijadas al instalar.
 
-**Spec:** `docs/architecture.md`, basada en la especificación maestra del usuario.
+**Spec:** `manual/architecture.md`, basada en la especificación maestra del usuario.
 
 ## Global Constraints
 
@@ -65,7 +65,7 @@
 
 ### Task 4: Operación y entrega verificable
 
-**Files:** `README.md`, `docs/operations.md`, `docs/editorial-policy.md`, `docs/api.md`, `docs/roadmap.md`, `scripts/backup.sh`, `scripts/restore-test.sh`, `playwright.config.ts`, configuración CI.
+**Files:** `README.md`, `manual/operations.md`, `manual/editorial-policy.md`, `manual/api.md`, `docs/roadmap.md`, `scripts/backup.sh`, `scripts/restore-test.sh`, `playwright.config.ts`, configuración CI.
 
 **Interfaces:** Usa comandos de instalación, migración, pruebas y arranque de tareas anteriores. Produce instrucciones reproducibles con límites de proveedores y matriz terminado/pendiente/bloqueado.
 

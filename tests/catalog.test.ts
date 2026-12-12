@@ -49,3 +49,14 @@ it("el catálogo de Pages y la importación de Next exigen fechas de calendario"
   expect(catalogSchema.safeParse([leapDay]).success).toBe(true);
   expect(normaliseCatalogEntry(leapDay).reviewedAt).toBe("2024-02-29");
 });
+
+it("la ficha única del museo conserva las dos rutas y todas sus fuentes", async () => {
+  const { validateAliases } = await import("../content/catalog-aliases.mjs");
+  expect(catalog.filter(p => p.name === "Museo de los Niños de Caracas" && p.region === "Distrito Capital")).toHaveLength(1);
+  const museum = catalog.find(p => p.id === "museo-de-los-ninos-caracas")!;
+  expect(museum.sourceUrls).toContain("https://www.venezuelatuya.com/caracas/museos_de_caracas.htm");
+  expect(museum.sourceUrls).toContain("https://maravillosarealidad.com/");
+  expect(museum.photos[0].kind).toBe("photograph");
+  expect(() => validateAliases(catalog)).not.toThrow();
+  expect(() => validateAliases(catalog.filter(p => p !== museum))).toThrow();
+});

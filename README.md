@@ -1,12 +1,14 @@
 # Venezuela en el Mapa
 
-Guía documental de Venezuela con **314 fichas en 25 territorios**, fuentes visibles y fotografías con licencia. El catálogo estático de GitHub Pages y la aplicación Next.js/PostgreSQL comparten IDs públicos y datos versionados. No hay pagos ni reservas ni se acredita operación actual de negocios.
+Guía documental de Venezuela con **313 fichas en 25 territorios**, fuentes visibles y fotografías con licencia. El catálogo estático de GitHub Pages y la aplicación Next.js/PostgreSQL comparten IDs públicos y datos versionados. No hay pagos ni reservas ni se acredita operación actual de negocios.
 
-## Candidato local · 12 de diciembre de 2026
+## Catálogo · 12 de diciembre de 2026
 
-[Revisión de la auditoría #36](manual/REVISION-36.md) con pruebas, límites y pendientes. La versión publicada se comprueba por separado.
+[Abrir la guía](https://medinacaj.github.io/descubriendo-vzla/) · [Publicación y pendientes](manual/PUBLICACION.md) · [Revisión inicial de la auditoría #36](manual/REVISION-36.md)
 
-- **113 fichas con fotografía del lugar, 5 solo con mapa y 196 sin imagen propia.** Las fichas pendientes muestran una ausencia explícita; no usan imágenes de otros destinos como fotografías del sitio.
+El Museo de los Niños de Caracas tiene una sola ficha. Los dos identificadores anteriores se mantienen disponibles y los favoritos y planes se reúnen en la ficha con fotografía.
+
+- **113 fichas con fotografía del lugar, 5 solo con mapa y 195 sin imagen propia.** Las fichas pendientes muestran una ausencia explícita; no usan imágenes de otros destinos como fotografías del sitio.
 - **6 publicaciones de archivo** revisadas por última vez el 9 de noviembre. Las dos agendas muestran sus fechas pasadas. La nueva selección sigue pendiente. Las fotos de noticias son ilustrativas y no documentan los eventos. Las noticias anteriores se conservan en `content/editorial-news-archive.json`.
 - **12 perfiles de creadores**, selección independiente sin afiliación ni respaldo implícitos; las imágenes son de destinos, no retratos de esas personas.
 - Tarjetas, lista y fichas; búsqueda, filtros, favoritos y plan personal guardados solo en este navegador. Las comprobaciones del plan son del visitante, no de la plataforma.
@@ -53,7 +55,7 @@ Next requiere Node y PostgreSQL/PostGIS; GitHub Pages publica el catálogo está
 
 ## Evidencia que requiere trabajo externo
 
-Faltan fotografías acreditadas para 201 fichas, incluidas las cinco que solo tienen mapa. Los contactos, precios, accesos y condiciones de visita requieren fuentes actuales y autorización cuando corresponda. Las métricas de campo y la certificación formal WCAG requieren tráfico real y evaluación especializada; las pruebas automáticas son controles técnicos, no certificaciones. Estos límites se muestran públicamente y no se sustituyen por datos inventados.
+Faltan fotografías acreditadas para [200 fichas](manual/FOTOS-PENDIENTES.md), incluidas las cinco que solo tienen mapa. Los contactos, precios, accesos y condiciones de visita requieren fuentes actuales y autorización cuando corresponda. Las métricas de campo y la certificación formal WCAG requieren tráfico real y evaluación especializada; las pruebas automáticas son controles técnicos, no certificaciones. Estos límites se muestran públicamente y no se sustituyen por datos inventados.
 
 ## Referencias de operación
 

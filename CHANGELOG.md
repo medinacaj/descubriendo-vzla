@@ -2,6 +2,11 @@
 
 La versión del paquete sigue siendo **0.1.0**. No se identificaron releases publicadas en GitHub al consultar el 26/11/2026; no se inventa una nueva versión.
 
+## Catálogo y publicación del 12 de diciembre de 2026
+
+- #52 integró #46–51 sobre Pages. Se separaron documentación y archivos públicos, se ajustaron contraste e imágenes adaptables y se identificaron las noticias de archivo.
+- El seguimiento de #22, #40 y #42 conserva la continuidad documental y las etiquetas compactas. Se unifican las dos entradas del museo, se prueba el inventario del sitemap y se preparan redirecciones para el sitio de usuario. Consultar [los pendientes de administración](manual/PUBLICACION.md).
+
 ## Respaldo documental del 26 de noviembre de 2026
 
 Rama docs/readme-continuidad-20261121, PR #40. Consolida identidad del repositorio renombrado, memoria operativa, decisiones, reglas de agentes, instrucción de nueva sesión, evidencia de CI y pendientes. Conserva la ampliación del README del 21/11. No cambia datos, código funcional, licencias, infraestructura ni despliega.
@@ -14,4 +19,4 @@ Rama docs/readme-continuidad-20261121, PR #40. Consolida identidad del repositor
 - 10/11/2026, PR #35, commit 9c6c6b1f813cea1cfc611ed04b0f740a8489dfd0: altura uniforme de tarjetas en todas las filas y comprobaciones de navegador.
 - 09–10/11/2026, PR #34, commit ba88aa5ba780a3e322a4c47095bdf559c80a6d29: catálogo compartido/SEO, noticias con fuentes, tarjetas, pruebas y publicación condicionada.
 
-Etapas anteriores: docs/progress.md, docs/ESTADO-2026-11-09.md y docs/history/README-before-2026-11-09.md. Los hechos integrados en GitHub no acreditan por sí solos operación de producción.
+Etapas anteriores: manual/progress.md, manual/ESTADO-2026-11-09.md y manual/history/README-before-2026-11-09.md. Los hechos integrados en GitHub no acreditan por sí solos operación de producción.

@@ -6,3 +6,5 @@
 4. Probar con cuentas y bases desechables. Consultar el [README](../README.md) antes de ejecutar pruebas editoriales.
 
 La [instrucción de noviembre](history/CONTINUIDAD_NUEVA_SESION-2026-11-26.md) corresponde a una sesión anterior.
+
+Para la entrega de diciembre, revisar la rama `entrega/catalogo-y-continuidad` basada en `15c9659`. Verificar en la web que la búsqueda del museo devuelve una ficha y que su enlace anterior lleva a la ficha canónica. Seguir la [guía de publicación](PUBLICACION.md) para la URL anterior, los permisos y las comprobaciones externas.

@@ -5,3 +5,5 @@
 - Conservar como archivo la selección del 9 de noviembre hasta poder revisar nuevas fuentes. Las fotos ilustrativas llevan créditos y las de cada destino requieren evidencia de correspondencia.
 - El encargo del 12 de diciembre incluye publicar la revisión técnica tras las pruebas. El permiso de esta entrega no habilita cambios futuros de infraestructura ni contrataciones de pago.
 - Las [decisiones del 26 de noviembre](history/DECISIONES-2026-11-26.md) registran el alcance y los límites del respaldo de esa fecha.
+- Mantener como canónica la ficha del museo con fotografía. [Conservar las dos originales](../content/history/museo-de-los-ninos-2026-11.json) y retirar la anterior de la búsqueda pública solo si la de destino está publicada. No eliminar los UUID históricos.
+- Omitir fechas de modificación del sitemap cuando no exista evidencia de una fecha real por página. Preparar el traslado de enlaces antiguos por separado en el sitio de usuario, para mantener operativos los remotos Git del proyecto.

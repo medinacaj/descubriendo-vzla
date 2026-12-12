@@ -1,5 +1,7 @@
 // Exploración por experiencias, filtros combinables y resultados compartibles.
 (()=>{
+  const aliases=new Map();
+  const canonicalId=id=>aliases.get(id)??id;
  const form=document.getElementById("filters"),results=document.getElementById("results");
  if(!form||!results)return;
  const q=document.getElementById("q"),category=document.getElementById("category"),
@@ -34,7 +36,7 @@
  const storageKey="venezuela-en-el-mapa.guardados.v1";
  const readSaved=()=>{
   const stored=JSON.parse(localStorage.getItem(storageKey)||"[]");
-  return new Set(Array.isArray(stored)?stored.filter(id=>typeof id==="string"&&/^[a-z0-9-]+$/.test(id)):[]);
+  return new Set(Array.isArray(stored)?stored.filter(id=>typeof id==="string"&&/^[a-z0-9-]+$/.test(id)).map(canonicalId):[]);
  };
  const visibleSaved=value=>new Set([...value].filter(id=>validIds.has(id)));
  let saved=new Set();

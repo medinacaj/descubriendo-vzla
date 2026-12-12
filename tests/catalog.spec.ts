@@ -77,3 +77,9 @@ test("Next sirve las variantes editoriales con crédito en el catálogo", async 
   const unknown = await request.get("/media/foto-sin-ficha-480.webp");
   expect(unknown.status()).toBe(404);
 });
+
+test("el enlace histórico del museo redirige a su ficha publicada", async ({ request }) => {
+  const res = await request.get("/lugares/museo-de-los-ninos-de-caracas", { maxRedirects: 0 });
+  expect(res.status()).toBe(308);
+  expect(res.headers().location).toBe("/lugares/museo-de-los-ninos-caracas");
+});

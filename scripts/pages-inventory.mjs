@@ -1,3 +1,4 @@
+import { catalogAliases } from "../content/catalog-aliases.mjs";
 import { photoVariants } from "../content/photo-variants.mjs";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { docsPrefix } from "./pages-paths.mjs";
@@ -70,7 +71,13 @@ export function checkPageScope(file, text, prefix, files) {
       file === "vista-demo.html"
         ? ""
         : file.replace(/(^|\/)index\.html$/, "$1");
-    const expected = origin + prefix + route;
+    const id = route.match(/^lugares\/([a-z0-9-]+)\/$/)?.[1];
+    const target = catalogAliases.get(id);
+    const canonical = target ? "lugares/" + target + "/" : route;
+    const expected = origin + prefix + canonical;
+    if (target && !text.includes('http-equiv="refresh" content="0;url=' + prefix + canonical + '"')) {
+      throw Error("Redirección incorrecta: " + file);
+    }
     const urls = [...text.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
     if (urls.length !== 1 || urls[0][1] !== expected)
       throw Error("Canónica incorrecta: " + file);

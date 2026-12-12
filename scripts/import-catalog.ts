@@ -10,12 +10,15 @@ try {
 } catch (error) {
   if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
 }
+const { catalogAliases, validateAliases } = await import("../content/catalog-aliases.mjs");
 const { readFile } = await import("node:fs/promises");
 const { pool } = await import("../src/lib/db");
 const { normaliseCatalogEntry } = await import("../src/lib/catalog");
 const { catalogSchema } = await import("../content/schema.mjs");
 const raw = JSON.parse(await readFile("content/places.json", "utf8"));
-const entries = catalogSchema.parse(raw).map(normaliseCatalogEntry);
+const places = catalogSchema.parse(raw);
+validateAliases(places);
+const entries = places.map(normaliseCatalogEntry);
 const client = await pool.connect();
 try {
   await client.query("BEGIN");
@@ -72,6 +75,18 @@ try {
     );
     if (!result.rowCount) throw Error("No se pudo sincronizar " + entry.catalogId);
     synced++;
+  }
+  // Mantener el UUID y el historial de cada ficha anterior. Solo se retira
+  // cuando su destino ya está publicado dentro de la misma transacción.
+  for (const [legacy, target] of catalogAliases) {
+    const visible = await client.query(
+      "SELECT 1 FROM places WHERE catalog_id=$1 AND published AND NOT demo", [target],
+    );
+    if (!visible.rowCount) throw Error("Destino de redirección sin publicar: " + target);
+    await client.query(
+      "UPDATE places SET published=false, updated_at=now() WHERE catalog_id=$1 AND published AND NOT demo",
+      [legacy],
+    );
   }
   await client.query("COMMIT");
   console.log(`Catálogo documental sincronizado: ${synced} fichas versionadas; no se modificaron fichas editoriales independientes.`);

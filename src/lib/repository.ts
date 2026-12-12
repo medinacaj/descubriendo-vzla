@@ -1,3 +1,4 @@
+import { catalogAliases } from "../../content/catalog-aliases.mjs";
 import { pool } from "./db";
 import { Place, PlaceInput, publicPlace, validatePlace } from "./domain";
 const projection = `p.id,p.catalog_id AS "catalogId",p.verification_note AS "verificationNote",p.media_credits AS "mediaCredits",
@@ -50,8 +51,21 @@ export async function searchPlaces(
   return { items: rows, total: count, page, pages: Math.ceil(count / 12) };
 }
 export async function getPlace(id: string, admin = false) {
-  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  let uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
   if ((!uuid && admin) || (!uuid && !/^[a-z0-9-]{1,160}$/.test(id))) return null;
+  if (!admin) {
+    const previous = uuid
+      ? (await pool.query(
+          "SELECT catalog_id FROM places WHERE id=$1 AND catalog_id = ANY($2::text[]) AND NOT demo",
+          [id, [...catalogAliases.keys()]],
+        )).rows[0]?.catalog_id
+      : id;
+    const target = catalogAliases.get(previous);
+    if (target) {
+      id = target;
+      uuid = false;
+    }
+  }
   const row = (
     await pool.query(
       `SELECT ${admin ? adminProjection : projection} ${join} WHERE ${uuid ? "p.id" : "p.catalog_id"}=$1 ${admin ? "" : "AND p.published=true"}`,

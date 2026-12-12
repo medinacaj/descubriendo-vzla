@@ -529,6 +529,26 @@ try {
       )
     )
       throw Error("Desbordamiento horizontal");
+    if(width===390){
+      const previous="museo-de-los-ninos-de-caracas", current="museo-de-los-ninos-caracas";
+      await page.evaluate(({previous,current})=>{
+        localStorage.setItem("venezuela-en-el-mapa.guardados.v1", JSON.stringify([previous,current]));
+        localStorage.setItem("venezuela-en-el-mapa.plan.v1", JSON.stringify({[previous]:3}));
+        localStorage.setItem("venezuela-en-el-mapa.verificaciones.v1",
+          JSON.stringify({[previous]:{access:true},[current]:{transport:true}}));
+      }, {previous,current});
+      await page.goto(origin+"lugares/"+previous+"/");
+      await expect(page).toHaveURL(origin+"lugares/"+current+"/");
+      await expect(page.locator(".place-save-button")).toHaveAttribute("aria-pressed","true");
+      await page.goto(origin+"explorar/?guardados=1&plan=1");
+      await expect(page.locator("#results .place-card:visible")).toHaveCount(1);
+      await expect(page.locator(".trip-planner__day-control select")).toHaveValue("3");
+      await page.locator(".trip-planner__review summary").click();
+      await expect(page.locator(".trip-planner__review input:checked")).toHaveCount(2);
+      await page.locator("#results .place-card:visible .place-favorite").click();
+      await page.reload();
+      await expect(page.locator("#count")).toHaveText("0 lugares");
+    }
     if (errors.length) throw Error(errors.join(";"));
     console.log(
       `Pages ${width}px: imágenes locales, búsqueda sin acentos, filtros, detalle y licencia OK`,

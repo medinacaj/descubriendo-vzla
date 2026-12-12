@@ -1,6 +1,8 @@
 // Mejora progresiva para fichas documentales: guardados compartidos con el explorador.
 // Se anexa al script común generado por el sitio estático.
 ;(()=>{
+  const aliases=new Map();
+  const canonicalId=id=>aliases.get(id)??id;
   const intro=document.querySelector(".place-detail .place-intro");
   const match=location.pathname.match(/\/lugares\/([a-z0-9-]+)\/?$/);
   if(!intro||!match)return;
@@ -9,7 +11,7 @@
   const read=()=>{
     try{
       const list=JSON.parse(localStorage.getItem(storageKey)||"[]");
-      return new Set(Array.isArray(list)?list.filter(value=>typeof value==="string"):[]);
+      return new Set(Array.isArray(list)?list.filter(value=>typeof value==="string").map(canonicalId):[]);
     }catch{return new Set();}
   };
   const actions=document.createElement("div");

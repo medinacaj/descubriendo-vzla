@@ -1,0 +1,62 @@
+[
+  {
+    "id": "museo-de-los-ninos-de-caracas",
+    "name": "Museo de los Niños de Caracas",
+    "category": "Cultura",
+    "country": "Venezuela",
+    "region": "Distrito Capital",
+    "description": "Institución cultural y educativa de carácter interactivo en Caracas. La ficha recoge su identificación en Distrito Capital, Venezuela, sin acreditar servicios, accesos u horarios vigentes.",
+    "reviewedAt": "2026-11-06",
+    "verification": "Identificación y localización general respaldadas por la fuente documental consultada el 6 de noviembre de 2026. No constituye comprobación presencial ni certifica apertura, precios, autorizaciones, movilidad o seguridad actuales.",
+    "sourceUrls": [
+      "https://www.venezuelatuya.com/caracas/museos_de_caracas.htm"
+    ],
+    "sourceLabels": [
+      "Fuente de referencia documental"
+    ],
+    "primaryUrl": "https://www.venezuelatuya.com/caracas/museos_de_caracas.htm",
+    "primaryConsulted": true,
+    "lat": null,
+    "lon": null,
+    "price": null,
+    "photos": [],
+    "demo": false
+  },
+  {
+    "id": "museo-de-los-ninos-caracas",
+    "name": "Museo de los Niños de Caracas",
+    "category": "Cultura",
+    "country": "Venezuela",
+    "description": "Museo interactivo de Caracas concebido para acercar la ciencia, la tecnología y otros conocimientos a los niños por medio del juego. Es un punto de interés para actividades educativas en familia, previa confirmación de entradas, horarios y condiciones actuales.",
+    "reviewedAt": "2026-11-07",
+    "verification": "Existencia histórica, concepto y localización general contrastados con fuentes públicas consultadas el 7 de noviembre de 2026. No se comprobaron presencialmente accesos, boletería, programación, horarios, seguridad, actividades o condiciones actuales de visita.",
+    "primaryUrl": "https://maravillosarealidad.com/",
+    "primaryConsulted": true,
+    "sourceUrls": [
+      "https://maravillosarealidad.com/",
+      "https://www.mincultura.gob.ve/eventos/inauguracion-del-museo-de-los-ninos-de-caracas/"
+    ],
+    "sourceLabels": [
+      "Sitio oficial · Museo de los Niños",
+      "Ministerio para la Cultura · referencia institucional"
+    ],
+    "lat": null,
+    "lon": null,
+    "price": null,
+    "photos": [
+      {
+        "kind": "photograph",
+        "src": "media/foto-museo-de-los-ninos-caracas.webp",
+        "alt": "Fachada del Museo de los Niños de Caracas, en el complejo Parque Central",
+        "author": "Guillermo Ramos Flamerich",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Museo_de_los_ni%C3%B1os_CCS.JPG",
+        "license": "CC BY-SA 3.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+        "changes": "Copia técnica convertida a WebP y redimensionada (máximo 1200 px); sin retoques de contenido."
+      }
+    ],
+    "demo": false,
+    "region": "Distrito Capital",
+    "locality": "Caracas"
+  }
+]

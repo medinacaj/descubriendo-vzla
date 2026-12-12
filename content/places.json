@@ -4056,29 +4056,6 @@
     "demo": false
   },
   {
-    "id": "museo-de-los-ninos-de-caracas",
-    "name": "Museo de los Niños de Caracas",
-    "category": "Cultura",
-    "country": "Venezuela",
-    "region": "Distrito Capital",
-    "description": "Institución cultural y educativa de carácter interactivo en Caracas. La ficha recoge su identificación en Distrito Capital, Venezuela, sin acreditar servicios, accesos u horarios vigentes.",
-    "reviewedAt": "2026-11-06",
-    "verification": "Identificación y localización general respaldadas por la fuente documental consultada el 6 de noviembre de 2026. No constituye comprobación presencial ni certifica apertura, precios, autorizaciones, movilidad o seguridad actuales.",
-    "sourceUrls": [
-      "https://www.venezuelatuya.com/caracas/museos_de_caracas.htm"
-    ],
-    "sourceLabels": [
-      "Fuente de referencia documental"
-    ],
-    "primaryUrl": "https://www.venezuelatuya.com/caracas/museos_de_caracas.htm",
-    "primaryConsulted": true,
-    "lat": null,
-    "lon": null,
-    "price": null,
-    "photos": [],
-    "demo": false
-  },
-  {
     "id": "museo-de-arte-colonial-quinta-de-anauco",
     "name": "Museo de Arte Colonial Quinta de Anauco",
     "category": "Cultura",
@@ -8616,11 +8593,13 @@
     "primaryConsulted": true,
     "sourceUrls": [
       "https://maravillosarealidad.com/",
-      "https://www.mincultura.gob.ve/eventos/inauguracion-del-museo-de-los-ninos-de-caracas/"
+      "https://www.mincultura.gob.ve/eventos/inauguracion-del-museo-de-los-ninos-de-caracas/",
+      "https://www.venezuelatuya.com/caracas/museos_de_caracas.htm"
     ],
     "sourceLabels": [
       "Sitio oficial · Museo de los Niños",
-      "Ministerio para la Cultura · referencia institucional"
+      "Ministerio para la Cultura · referencia institucional",
+      "Venezuela Tuya · referencia consultada el 6 de noviembre de 2026"
     ],
     "lat": null,
     "lon": null,

@@ -1,3 +1,5 @@
+> Consultar [memoria operativa](MEMORIA_OPERATIVA.md) y [decisiones](DECISIONES.md) para el estado actual y los límites de los documentos históricos.
+
 # Sitio estático en GitHub Pages
 
 Repositorio: medinacaj/descubriendo-vzla.

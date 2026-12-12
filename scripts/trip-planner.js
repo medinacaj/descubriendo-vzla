@@ -1,5 +1,7 @@
 // Plan personal de visitas. Jornadas elegidas por la persona, sin rutas ni horarios inferidos.
 (()=>{
+  const aliases=new Map();
+  const canonicalId=id=>aliases.get(id)??id;
  const toggle=document.getElementById("trip-planner-toggle"),
   panel=document.getElementById("trip-planner"),
   groups=document.getElementById("trip-planner-groups"),
@@ -31,7 +33,7 @@
  const readSaved=()=>{
   try{
    const value=JSON.parse(localStorage.getItem(savedKey)||"[]");
-   return Array.isArray(value)?[...new Set(value.filter(id=>typeof id==="string"&&catalog.has(id)))]:[];
+   return Array.isArray(value)?[...new Set(value.map(canonicalId).filter(id=>typeof id==="string"&&catalog.has(id)))]:[];
   }catch{return [];}
  };
  const readAssignments=()=>{
@@ -39,7 +41,9 @@
   try{
    const value=JSON.parse(localStorage.getItem(planKey)||"{}");
    if(value&&typeof value==="object"&&!Array.isArray(value)){
-    for(const [id,day] of Object.entries(value)){
+    for(const [key,day] of Object.entries(value)){
+     const id=canonicalId(key);
+     if(key!==id&&data[id]!==undefined)continue;
      if(catalog.has(id)&&Number.isInteger(day)&&day>=1&&day<=7)data[id]=day;
     }
    }
@@ -51,9 +55,10 @@
   try{
    const parsed=JSON.parse(localStorage.getItem(checklistKey)||"{}");
    if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)){
-    for(const [id,flags] of Object.entries(parsed)){
+    for(const [rawId,flags] of Object.entries(parsed)){
+     const id=canonicalId(rawId);
      if(!catalog.has(id)||!flags||typeof flags!=="object"||Array.isArray(flags))continue;
-     const selected=Object.create(null);
+     const selected=data[id]??Object.create(null);
      for(const [key] of reviewOptions)if(flags[key]===true)selected[key]=true;
      if(Object.keys(selected).length)data[id]=selected;
     }

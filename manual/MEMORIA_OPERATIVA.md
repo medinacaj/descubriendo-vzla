@@ -1,0 +1,9 @@
+# Memoria operativa · 12 de diciembre de 2026
+
+La guía [Venezuela en el Mapa](https://medinacaj.github.io/descubriendo-vzla/) se genera desde `content/places.json`. El repositorio oficial es [medinacaj/descubriendo-vzla](https://github.com/medinacaj/descubriendo-vzla), ID 1445188413. La aplicación Next/PostGIS y el sitio estático comparten los identificadores públicos. El panel de administración requiere servidor y base de datos.
+
+El [PR #52](https://github.com/medinacaj/descubriendo-vzla/pull/52) reunió #46–51. La [validación](https://github.com/medinacaj/descubriendo-vzla/actions/runs/48910909564) incluyó Firefox y WebKit. La portada pública coincidió con la generada tras publicar `15c9659` en `main`. La API indicaba Pages desde `main/docs`. La [revisión local](REVISION-36.md) refleja el estado anterior a esa publicación.
+
+La dirección antigua de Pages devuelve 404. No reutilizar el nombre antiguo del repositorio, porque GitHub aún redirige sus enlaces Git. La creación del sitio de usuario independiente necesita permisos adicionales. Se mantiene pendiente la [auditoría #36](https://github.com/medinacaj/descubriendo-vzla/issues/36).
+
+El respaldo del [PR #40](https://github.com/medinacaj/descubriendo-vzla/pull/40) se conserva en el [archivo del 26 de noviembre](history/MEMORIA_OPERATIVA-2026-11-26.md). Para las limitaciones de esa sesión se puede consultar el [README histórico](history/README-continuidad-2026-11-26.md).

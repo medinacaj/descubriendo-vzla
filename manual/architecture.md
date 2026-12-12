@@ -1,3 +1,5 @@
+> Consultar [memoria operativa](MEMORIA_OPERATIVA.md) y [decisiones](DECISIONES.md) para el estado actual y los límites de los documentos históricos.
+
 # Venezuela en el Mapa: diseño de la primera entrega
 
 Fecha: 4 de noviembre de 2026. Estado: propuesta técnica para implementación; no describe una plataforma ya construida.

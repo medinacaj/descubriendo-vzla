@@ -60,3 +60,7 @@ Faltan fotografías acreditadas para 201 fichas, incluidas las cinco que solo ti
 - [API](manual/api.md), [política editorial](manual/editorial-policy.md) y [privacidad de la demo](manual/demo-status.md).
 - [Arquitectura](manual/architecture.md), [respaldos y operación](manual/operations.md), [procedencia cartográfica](public/maps/README.md).
 - [Estado consolidado y pendientes con evidencia](manual/ESTADO-2026-11-09.md).
+
+## Continuidad del equipo
+
+Consulta primero la [memoria operativa](manual/MEMORIA_OPERATIVA.md), las [decisiones](manual/DECISIONES.md) y la [guía para retomar el trabajo](manual/CONTINUIDAD_NUEVA_SESION.md). El [historial](CHANGELOG.md) y las [reglas del proyecto](AGENTS.md) ayudan a distinguir versiones y comprobar el entorno de cada prueba.

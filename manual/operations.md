@@ -1,3 +1,5 @@
+> Consultar [memoria operativa](MEMORIA_OPERATIVA.md) y [decisiones](DECISIONES.md) para el estado actual y los límites de los documentos históricos.
+
 # Operación local, respaldo y costos
 
 ## Servicios

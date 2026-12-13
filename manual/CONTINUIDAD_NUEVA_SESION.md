@@ -10,3 +10,5 @@ La [instrucción de noviembre](history/CONTINUIDAD_NUEVA_SESION-2026-11-26.md) c
 Para la entrega de diciembre, revisar la rama `entrega/catalogo-y-continuidad` basada en `15c9659`. Verificar en la web que la búsqueda del museo devuelve una ficha y que su enlace anterior lleva a la ficha canónica. Seguir la [guía de publicación](PUBLICACION.md) para la URL anterior, los permisos y las comprobaciones externas.
 
 Para los aportes, la corrección sobre `d635468` mantiene el destinatario privado. Comprobar el código generado, la caché actualizada y la ausencia de direcciones en el formulario. No activar envíos hasta verificar el canal privado.
+
+Para continuar la rama `mejora/canal-privado-aportes`, basada en `e60bee1`, comprobar en GitHub su integración y leer [Aportes](APORTES.md). Verificar la URL pública y los permisos del proveedor antes de activar `responseUrl`. La simulación del enlace no confirma entrega de avisos.

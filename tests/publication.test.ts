@@ -1,3 +1,5 @@
+import contactSettings from "../content/contribution-channel.json";
+import { contributionChannel } from "../scripts/contribution-page.mjs";
 import { beforeAll, expect, it } from "vitest";
 import { execFileSync } from "node:child_process";
 import { readFile, readdir, stat } from "node:fs/promises";
@@ -95,13 +97,22 @@ it("las aportaciones no exponen direcciones ni abren incidencias públicas", asy
     expect(text).not.toMatch(/mailto:|[a-z0-9._%+-]+(?:@|%40|&#64;)[a-z0-9.-]+\.[a-z]{2,}/i);
   }
   const contribution = await readFile("work/pages/contribuir/index.html", "utf8");
-  expect(contribution).toContain("El envío está temporalmente desactivado");
+  const channel = contributionChannel(contactSettings);
+  if (channel) {
+    expect(contribution).toContain('href="' + channel.url + '"');
+    expect(contribution).not.toContain("temporalmente desactivado");
+    expect(contribution).not.toContain("<iframe");
+  } else {
+    expect(contribution).toContain("El envío está temporalmente desactivado");
+    expect(contribution).not.toContain('id="contribution-link"');
+  }
   expect(contribution).toContain('<form id="contribution-form"');
   expect(contribution).not.toContain("github.com/");
   expect(contribution).not.toContain("GitHub");
   expect(contribution).toContain("form-action 'self'");
   for (const page of ["privacidad", "politica-editorial"]) {
     const html = await readFile("work/pages/" + page + "/index.html", "utf8");
+    if (channel) expect(html).toContain(channel.provider);
     expect(html).not.toMatch(/GitHub Issues|\/issues\/new/);
     expect(html).toContain('/contribuir/"');
   }

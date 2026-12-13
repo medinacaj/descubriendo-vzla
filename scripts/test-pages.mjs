@@ -1,8 +1,11 @@
+import contactSettings from "../content/contribution-channel.json" with { type: "json" };
+import { contributionChannel } from "./contribution-page.mjs";
 import { isPublicPath } from "./pages-inventory.mjs";
 import { artifactPrefix, docsPrefix } from "./pages-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit, expect } from "@playwright/test";
+const channel = contributionChannel(contactSettings);
 const staged = process.env.PAGES_TEST_ARTIFACT === "1";
 const prefix = staged ? artifactPrefix(process.env.GITHUB_REPOSITORY) : docsPrefix;
 const contentRoot = staged ? "work/pages/" : "docs/";
@@ -551,7 +554,17 @@ try {
     }
     await page.goto(origin + "contribuir/");
     await expect(page.locator('a[href^="mailto:"], a[href*="github.com"]')).toHaveCount(0);
-    await expect(page.locator("#contribution-notice")).toContainText("desactivado");
+    const link = page.locator("#contribution-link");
+    if (channel) {
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("href", channel.url);
+      await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+      await expect(link).toHaveAttribute("referrerpolicy", "no-referrer");
+      await expect(link).toContainText(channel.provider);
+    } else {
+      await expect(link).toHaveCount(0);
+      await expect(page.locator("#contribution-notice")).toContainText("desactivado");
+    }
     // Probar la copia sin modificar el portapapeles real.
     await page.evaluate(() => {
       Object.defineProperty(navigator, "clipboard", { configurable: true,
@@ -578,6 +591,7 @@ try {
     await page.getByLabel("Tu mensaje").fill("ñ".repeat(950));
     await copyDraft.click();
     await expect(page.getByLabel("Mensaje para copiar")).toHaveValue(/ñ{950}/);
+    if (channel) await expect(link).toHaveAttribute("href", channel.url);
     await expect(page).toHaveURL(origin + "contribuir/");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     if (errors.length) throw Error(errors.join(";"));
@@ -590,6 +604,7 @@ try {
   await plain.goto(origin + "contribuir/");
   await expect(plain.locator("#contribution-form")).toBeHidden();
   await expect(plain.locator("#contribution-notice")).toBeVisible();
+  if (channel) await expect(plain.locator("#contribution-link")).toBeVisible();
   await expect(plain.locator('a[href^="mailto:"]')).toHaveCount(0);
   await plain.close();
 } finally {

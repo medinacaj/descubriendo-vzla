@@ -1,5 +1,7 @@
 # Cómo retomar el proyecto
 
+**14 de diciembre de 2026.** #59 ya está integrado. La página de aportes de PulsoVE seguía en modo borrador. Antes de instalar, contrastar una copia privada del servidor con la distribución original según [Hosting](HOSTING.md). Verificar después los nueve archivos y la entrega privada con autorización. Mantener #57 separado.
+
 1. Confirmar el ID de repositorio 1445188413, el SHA de main, las ramas, los PR abiertos y los resultados de Actions. Revisar el estado local antes de integrar cambios.
 2. Leer [memoria](MEMORIA_OPERATIVA.md), [decisiones](DECISIONES.md), [reglas](../AGENTS.md) y [operación de Pages](GITHUB-PAGES.md).
 3. Revisar los pendientes de la [auditoría #36](https://github.com/medinacaj/descubriendo-vzla/issues/36). Contrastar la versión pública con el artefacto del SHA publicado. Verificar por separado redirecciones, fuentes y vigencia.

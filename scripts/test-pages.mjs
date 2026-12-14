@@ -1,14 +1,16 @@
 import contactSettings from "../content/contribution-channel.json" with { type: "json" };
 import { contributionChannel } from "./contribution-page.mjs";
 import { isPublicPath } from "./pages-inventory.mjs";
+import { hostingTarget } from "./hosting.mjs";
 import { artifactPrefix, docsPrefix } from "./pages-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { chromium, firefox, webkit, expect } from "@playwright/test";
 const channel = contributionChannel(contactSettings);
+const hosting = process.env.HOSTING_TEST_URL;
 const staged = process.env.PAGES_TEST_ARTIFACT === "1";
-const prefix = staged ? artifactPrefix(process.env.GITHUB_REPOSITORY) : docsPrefix;
-const contentRoot = staged ? "work/pages/" : "docs/";
+const prefix = hosting ? hostingTarget(hosting).prefix : staged ? artifactPrefix(process.env.GITHUB_REPOSITORY) : docsPrefix;
+const contentRoot = hosting ? "work/hosting/" : staged ? "work/pages/" : "docs/";
 const allPlaces = JSON.parse(await readFile("content/places.json", "utf8"));
 const newsCount=JSON.parse(await readFile("content/editorial-highlights.json","utf8")).news.length;
 const stateCount = new Set(allPlaces.map(p => p.region)).size;
@@ -607,6 +609,42 @@ try {
   if (channel) await expect(plain.locator("#contribution-link")).toBeVisible();
   await expect(plain.locator('a[href^="mailto:"]')).toHaveCount(0);
   await plain.close();
+  if (hosting && engineName === "chromium") {
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    const place = origin + "lugares/museo-de-los-ninos-caracas/";
+    try {
+      await page.goto(origin);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", hostingTarget(hosting).base);
+      await page.waitForFunction(() => !!navigator.serviceWorker?.controller);
+      expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)).toBe(origin);
+      await page.goto(place);
+      await page.locator(".place-save-button").click();
+      await page.waitForFunction(async url => !!(await caches.match(url)), place);
+      await page.evaluate(async url => {
+        const response = await fetch(url + "privacidad/?consulta=prueba");
+        await response.text();
+      }, origin);
+      await context.setOffline(true);
+      await page.goto(origin + "mapa/");
+      await page.getByLabel("Buscar territorio").fill("merida");
+      await expect(page.locator(".map-area:visible").first()).toBeVisible();
+      await page.goto(origin + "explorar/");
+      await page.getByLabel("Buscar lugar").fill("museo de los ninos");
+      await expect(page.locator("#results .place-card:visible")).toHaveCount(1);
+      await page.goto(place);
+      await expect(page.locator(".place-save-button")).toHaveAttribute("aria-pressed", "true");
+      const cached = await page.evaluate(async () => {
+        const all = await Promise.all((await caches.keys()).map(async key => (await caches.open(key)).keys()));
+        return all.flat().map(request => request.url);
+      });
+      expect(cached).toContain(place);
+      expect(cached.some(url => url.includes("?") || url === origin + "privacidad/")).toBe(false);
+      console.log("Hosting sin conexión · mapa, búsqueda, ficha, favorito y caché sin consultas OK");
+    } finally {
+      await context.close();
+    }
+  }
 } finally {
   await browser.close();
   server.close();

@@ -16,7 +16,7 @@ export function isPublicPath(file) {
   return publicPaths.some((pattern) => pattern.test(file));
 }
 
-const origin = "https://medinacaj.github.io";
+const pagesOrigin = "https://medinacaj.github.io";
 
 export function catalogMedia(places) {
   const media = new Set();
@@ -65,7 +65,7 @@ export async function publicFiles(root, media) {
   return files;
 }
 
-export function checkPageScope(file, text, prefix, files) {
+export function checkPageScope(file, text, prefix, files, origin = pagesOrigin) {
   if (file.endsWith(".html")) {
     const route =
       file === "vista-demo.html"

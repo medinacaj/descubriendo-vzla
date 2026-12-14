@@ -1,6 +1,20 @@
 # Recepción de aportes sin publicar el buzón
 
-La guía se sirve desde GitHub Pages. La persona que visita [Aportar o corregir](https://medinacaj.github.io/descubriendo-vzla/contribuir/) puede copiar un borrador local. Para recibir respuestas se necesita un formulario publicado y controlado por el responsable de la guía. El alojamiento del formulario y las notificaciones se gestionan en el proveedor.
+## PulsoVE
+
+Tras [instalar la actualización del panel inicial](HOSTING.md), **Aportar o corregir** permite proponer un lugar, corregir información, aportar una fuente o pedir una retirada. La persona indica el lugar, escribe su mensaje y, si lo desea, añade la localidad y un enlace público. **Copiar borrador** conserva el texto localmente. **Enviar aporte** pide autorización y confirma la recepción solo cuando el servidor la registra. No se solicita correo ni se envían notificaciones.
+
+![Formulario de aportes en la prueba local](screenshots/aportes-pulsove.png)
+
+En **Panel → Aportes privados**, solo las cuentas administradoras activas pueden consultar los pendientes, marcarlos como revisados, reabrirlos o eliminarlos con confirmación. Los editores y visitantes no ven la bandeja. La revisión no publica el contenido ni modifica fichas. Comprueba siempre las fuentes y permisos. La captura usa un ejemplo ficticio.
+
+![Bandeja privada con datos de prueba](screenshots/bandeja-pulsove.png)
+
+Los mensajes quedan en una tabla separada de la base privada del panel y se depuran al recibir aportes o abrir la bandeja una vez transcurridos 90 días. No hay un trabajo programado. Mantén también las copias privadas sujetas a un plazo de conservación. El límite de cinco intentos por dirección de red cada quince minutos usa el mecanismo existente del panel. Una repetición idéntica en la misma sesión no duplica la entrada.
+
+## GitHub Pages y canales externos opcionales
+
+La copia estática de la guía se sirve desde GitHub Pages. La persona que visita [Aportar o corregir](https://medinacaj.github.io/descubriendo-vzla/contribuir/) puede copiar un borrador local. Para recibir respuestas se necesita un formulario publicado y controlado por el responsable de la guía. El alojamiento del formulario y las notificaciones se gestionan en el proveedor.
 
 ## Configuración del proveedor
 

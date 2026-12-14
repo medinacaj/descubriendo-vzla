@@ -1,0 +1,32 @@
+
+#contribution-form .aportes-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+  margin-block: 16px;
+}
+#contribution-form .aportes-consent input {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: #004eb7;
+}
+#contribution-form #copy-contribution {
+  background: white;
+  color: #004eb7;
+  border: 1px solid currentColor;
+  box-shadow: none;
+}
+#contribution-form #copy-contribution:hover { background: #eef6ff; }
+#contribution-form [hidden] { display: none; }
+#contribution-form button:disabled { opacity: .7; cursor: wait; }
+#contribution-status:not(:empty) {
+  padding: 12px 14px;
+  border-left: 4px solid #004eb7;
+  color: #102746;
+  background: #eef6ff;
+}

@@ -1,29 +1,40 @@
-# Publicar Venezuela en el Mapa en Namecheap
+# PulsoVE · actualización de la guía y la bandeja privada
 
-El destino solicitado es `https://descubriendovenezuela.incotic.com/`. La guía pública funciona con archivos estáticos. El panel editorial de Next y su base PostGIS requieren otra instalación. Para recibir aportes sigue pendiente [activar un formulario privado](APORTES.md). Hasta entonces el visitante puede copiar su borrador.
+El destino confirmado es **[descubriendovenezuela.pulsove.site](https://descubriendovenezuela.pulsove.site/)**. El registro del proyecto documenta una primera instalación del panel PHP. Esta entrega añade aportes ciudadanos a esa versión. La instalación de esta actualización en el servidor sigue sin verificar.
 
-## Instalar en cPanel
+[Descargar la actualización para el panel inicial](https://github.com/medinacaj/descubriendo-vzla/archive/refs/heads/publicacion/pulsove-aportes.zip) · [Ver el formulario y la bandeja](APORTES.md)
 
-1. Descarga el [ZIP de la guía pública](https://github.com/medinacaj/descubriendo-vzla/archive/refs/heads/publicacion/namecheap.zip). La rama `publicacion/namecheap` contiene exclusivamente los archivos de distribución. Evita descargar el código de la rama principal para instalarlo en la web.
-2. En **Hosting List** de Namecheap abre **Go to cPanel** del alojamiento de `incotic.com`. En **Domains** localiza `descubriendovenezuela.incotic.com` y comprueba su **Document Root**. Si falta el subdominio, créalo con una carpeta exclusiva, sin compartir la raíz del dominio principal. Si la carpeta ya contiene otro sitio, detente y revisa el destino.
-3. Guarda una copia de la instalación anterior fuera del directorio público. En **File Manager**, sube el ZIP a una carpeta temporal privada y usa **Extract**. Abre `descubriendo-vzla-publicacion-namecheap` y mueve **su contenido** a la raíz exclusiva del subdominio. Deben quedar allí `index.html`, `sw.js`, `media/`, `lugares/` y las demás rutas. Conserva la configuración del servidor y deja el ZIP fuera de la web.
-4. Verifica que el DNS del subdominio apunta al alojamiento indicado por el proveedor. Si el DNS se administra fuera de cPanel, comprueba el registro en la zona autoritativa. Conserva el dominio principal, sus servidores de nombres y sus registros de correo. Comprueba que el certificado cubre el subdominio antes de activar **Force HTTPS Redirect** para él.
-5. Abre la portada en una ventana privada, pulsa **Explorar**, busca «Museo de los Niños» y abre la ficha. Comprueba también `/mapa/`, `/contribuir/`, `/sitemap.xml` y `/robots.txt`. Verifica que las imágenes y los estilos cargan, los enlaces permanecen en el subdominio y no hay advertencias de certificado. Si falla la instalación, restaura la copia del subdominio.
+**No instalar el ZIP anterior de Incotic.** Sus enlaces apuntan a otro dominio y su salida estática omite el panel. La ampliación de reservas y pagos del [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57) continúa separada. Esta actualización requiere una instalación existente. Evita aplicarla a una instalación con cambios posteriores en administración.
 
-La publicación en GitHub Pages sigue independiente. Los favoritos y los planes guardados en el navegador están separados por dominio. No hay migración automática entre ambos sitios.
+## Antes de actualizar
 
-## Regenerar y comprobar en local
+1. En cPanel abre **Domains** y comprueba el **Document Root** exclusivo de `descubriendovenezuela.pulsove.site`, el certificado HTTPS y la cuenta administradora activa. Verifica que PHP 8.2 y PDO SQLite ya sirven el panel y que la base está fuera de toda raíz web.
+2. Compara el archivo instalado `admin/index.php` con [la revisión inicial](https://github.com/medinacaj/descubriendo-vzla/blob/03ec79b094cd083fbad552302a44fc2b1d47fb65/panel/web/admin/index.php). El SHA-256 esperado es `2890e0fb5892dcb69e879d46d41a8b0b798c14249fde8295b6a2daf2eb225b15`. Puedes obtenerlo con `sha256sum admin/index.php` desde la raíz correcta o comparar una copia local en privado. Si difiere, si ya existe la bandeja o si aparecen «Catálogo y galerías» o «Reservas y pagos», detente y concilia la versión antes de copiar archivos.
+3. Haz un respaldo privado de las páginas, del panel y una copia consistente de SQLite que puedas restaurar. Revisa los nueve archivos afectados por si hay personalizaciones en el servidor. No subas la base privada, sesiones, copias ni códigos de activación a GitHub o al directorio público.
 
-Desde la raíz del repositorio con Node 24, las dependencias de `npm ci` y Chromium disponible para Playwright:
+## Instalación con File Manager
+
+Extrae el ZIP fuera de la raíz pública. Abre la carpeta `descubriendo-vzla-publicacion-pulsove-aportes`. En la raíz del subdominio actualiza solo estos archivos, conservando sus rutas. **Fusiona el contenido de los directorios. Conserva los demás archivos de cada carpeta.**
+
+1. Copia `admin/aportes.php` y después `admin/index.php`. Confirma que se abre el panel y que la cuenta administradora ve **Aportes privados**.
+2. Copia `js/contribute.js`, `contribute.css`, `privacidad/index.html`, `politica-editorial/index.html`, `contribuir/index.html` e `index.html`. La portada conserva las funciones de la primera versión y omite las seis tarjetas repetidas.
+3. Copia `sw.js` al final. Si existe caché en el servidor, renueva los archivos de la guía y excluye las respuestas de `/admin/`. Mantén privado el acceso a la base de datos de la cuenta.
+
+No hace falta configurar un correo, un proveedor de formularios ni una base adicional. No se modifica el DNS. El panel crea la tabla de aportes al abrir la bandeja o aceptar una solicitud.
+
+## Comprobación y vuelta atrás
+
+En una ventana privada abre [Aportar](https://descubriendovenezuela.pulsove.site/contribuir/) y comprueba que se puede copiar sin enviar. Con autorización del responsable usa un mensaje de prueba sin datos personales. Comprueba que aparece solo en [Aportes privados](https://descubriendovenezuela.pulsove.site/admin/?v=aportes), pasa a revisados y se puede eliminar. Revisa también portada, mapa, catálogo y directorio. Si falla el cambio, restaura los archivos respaldados y renueva la caché. Conserva las respuestas recibidas entre tanto. No sobrescribas la base con una copia anterior sin conciliar los cambios.
+
+## Regenerar y ensayar en local
+
+Desde un clon completo con Node 24, npm, Python 3.10 o posterior y Git, conserva las revisiones fijadas del panel y del servidor de pruebas. Si faltan, recupera el historial de la rama del panel con `git fetch origin despliegue/panel-pulsove-1412`. No es necesario fusionarla.
 
 ```sh
-destino=https://descubriendovenezuela.incotic.com/
-npm run build:hosting -- "$destino"
-HOSTING_TEST_URL="$destino" npm run test:pages
-HOSTING_TEST_URL="$destino" node scripts/audit-accessibility.mjs
-git diff --exit-code -- docs/
+npm ci
+python3 -B pulsove/generar.py
+bash pulsove/verificar.sh
+git diff --exit-code -- docs/ content/
 ```
 
-Si Chromium se instaló con el sistema, define `CHROMIUM_PATH` con su ruta para ambas pruebas. Las pruebas sirven la guía en la interfaz local y no acceden al alojamiento real.
-
-El generador reconstruye `work/pages/`, contrasta los archivos con `docs/` y regenera `work/hosting/`. Verifica canónicas, enlaces, medios, redirecciones, sitemap, manifiesto y ámbito de caché. Usa únicamente el contenido de `work/hosting/` para la distribución. No mezcles la rama de distribución con `main`. Cada cambio editorial exige regenerar, verificar y sustituir la versión de distribución. La integración de código en GitHub no actualiza Namecheap.
+El generador reconstruye `work/hosting/` para PulsoVE, superpone en una carpeta temporal el panel inicial de `03ec79b` y genera `work/aportes-pulsove.zip` con nueve archivos en la raíz del ZIP local. El ZIP de GitHub tiene la carpeta adicional descrita antes. La prueba requiere Playwright de Python, Chromium, OpenSSL y acceso al registro npm. Usa PHP 8.2 en WebAssembly, SQLite en memoria, un puerto local y cuentas sintéticas. El navegador se puede indicar en `CHROMIUM`. GitHub Pages conserva su distribución independiente. La integración del código no instala el ZIP en cPanel.

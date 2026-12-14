@@ -2,6 +2,14 @@
 
 La guía [Venezuela en el Mapa](https://medinacaj.github.io/descubriendo-vzla/) se genera desde `content/places.json`. El repositorio oficial es [medinacaj/descubriendo-vzla](https://github.com/medinacaj/descubriendo-vzla), ID 1445188413. La aplicación Next/PostGIS y el sitio estático comparten los identificadores públicos. El panel de administración requiere servidor y base de datos.
 
+### PulsoVE y bandeja privada · 14 de diciembre
+
+El [PR #58](https://github.com/medinacaj/descubriendo-vzla/pull/58) quedó integrado y publicado en Pages en `69e8878`. El propietario confirmó `descubriendovenezuela.pulsove.site` y la recepción privada en su panel. Sobre esa base, `mejora/bandeja-pulsove` prepara una [actualización de nueve archivos](HOSTING.md) para la primera versión documentada en `03ec79b`. El ZIP de `publicacion/pulsove-aportes` en `739bdd0` se descargó y coincidió con el paquete local. PHP 8.2 en WebAssembly, SQLite en memoria y Chromium comprobaron la entrega con y sin JavaScript, privacidad por rol, reintento, revisión, reapertura y eliminación. Se probó también la integración local con el borrador del [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57) en `a834b85`, que se mantiene aparte.
+
+Pasaron la instalación limpia, generación de 313 fichas y 346 páginas indexables, tipos y 102 pruebas locales sin integración de PostgreSQL. El control editorial mantiene el aviso de revisión de seis noticias archivadas. La prueba de caché se ejecutó por separado en un servidor local. El entorno bloqueó el acceso al dominio de PulsoVE. La instalación, la compatibilidad con la versión exacta del servidor y la entrega real siguen sin verificar.
+
+### Historial de la guía estática
+
 El [PR #52](https://github.com/medinacaj/descubriendo-vzla/pull/52) reunió #46–51. La [validación](https://github.com/medinacaj/descubriendo-vzla/actions/runs/48910909564) incluyó Firefox y WebKit. La portada pública coincidió con la generada tras publicar `15c9659` en `main`. La API indicaba Pages desde `main/docs`. La [revisión local](REVISION-36.md) refleja el estado anterior a esa publicación.
 
 La dirección antigua de Pages devuelve 404. No reutilizar el nombre antiguo del repositorio, porque GitHub aún redirige sus enlaces Git. La creación del sitio de usuario independiente necesita permisos adicionales. Se mantiene pendiente la [auditoría #36](https://github.com/medinacaj/descubriendo-vzla/issues/36).

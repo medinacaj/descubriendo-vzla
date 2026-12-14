@@ -34,12 +34,29 @@ Usar exclusivamente archivos públicos generados y datos de prueba. En un entorn
 bash panel/verify.sh work/hosting
 ```
 
-Las pruebas cubren activación, control de acceso, versiones concurrentes, borradores, papelera, publicación, gestión de usuarios, campañas, consultas, opiniones, edición de portada, fotos múltiples, tarifas y búsqueda. Se bloquea el service worker en la prueba HTTPS local. Revisar aparte caché, red lenta y dispositivos reales.
+Las pruebas cubren reservas en sesiones independientes, solapamientos, pagos directos, devoluciones, recomendaciones, activación, control de acceso, versiones concurrentes, borradores, papelera, publicación, gestión de usuarios, campañas, consultas, opiniones, edición de portada, fotos múltiples, tarifas y búsqueda. Se bloquea el service worker en la prueba HTTPS local. Revisar aparte caché, red lenta y dispositivos reales.
 
 ## Antes de instalar
 
 1. Probar en una cuenta de alojamiento aislada. El servidor requiere HTTPS, PHP 8.2, PDO SQLite, sesiones y GD con WebP. La raíz pública debe estar un nivel por debajo del directorio de la cuenta. El directorio privado .vem-pulsove se comparte entre raíces hermanas. No probar en otra raíz de la misma cuenta conectada a la base real.
 2. Respaldar los archivos públicos y hacer una copia consistente de la base privada. Verificar la restauración antes de cualquier cambio. En instalación nueva el código de un solo uso se lee en el directorio privado de la cuenta. En una actualización se conserva la cuenta existente.
 3. Revisar límites de almacenamiento y retención. Las fotos y sus versiones consumen espacio en SQLite, incluso las cargas abandonadas. No hay depuración de imágenes huérfanas. El plazo de contactos se comprueba durante solicitudes al panel y la limpieza de mensajes al abrir la bandeja. Las copias de respaldo requieren retención independiente. No abrir formularios al público sin revisar privacidad, consentimiento, moderación y conservación.
-4. La papelera retira fichas del directorio dinámico. Las copias estáticas, el mapa, cachés, metadatos, enlaces y sitemap no se regeneran al editar. No usar la papelera para retirar información confidencial. Los cambios pendientes de conciliación con Pages y Next no se sincronizan automáticamente. No se han probado cargas masivas, cobros, reservas confirmadas, MariaDB ni integraciones externas.
+4. La papelera retira fichas del directorio dinámico. Las copias estáticas, el mapa, cachés, metadatos, enlaces y sitemap no se regeneran al editar. No usar la papelera para retirar información confidencial. Los cambios pendientes de conciliación con Pages y Next no se sincronizan automáticamente. No se han probado cargas masivas, transacciones bancarias, reservas reales, MariaDB ni integraciones externas.
 5. Para revertir, detener la edición, guardar los cambios posteriores por separado y restaurar la distribución y la copia privada consistentes. Comprobar acceso, fichas, medios y campañas antes de reabrir.
+
+
+## Operar las reservas
+
+1. Publicar una habitación con nombre único, capacidad y tarifa positiva en USD por noche. Verificar las condiciones directamente con el establecimiento. Las tarifas son por unidad, sin cálculo de impuestos, extras ni conversiones.
+2. En **Reservas y pagos**, elegir la ficha y habilitar una unidad física por habitación vendible. El identificador interno debe ser único dentro del hospedaje. No habilitar unidades que no estén bajo control del gestor. No hay sincronización con otros canales.
+3. Desde la ficha, el visitante elige fechas y cantidad de personas. La solicitud no retiene inventario. Su código de consulta se muestra una vez y el servidor conserva únicamente su huella. La estancia admite de 1 a 60 noches con entrada hasta dos años después de la fecha actual.
+4. El gestor comprueba la disponibilidad externa, coordina con el cliente y confirma en la guía. Las solicitudes vencen a las 24 horas o al pasar el día de llegada, según la hora de Caracas. La confirmación usa una transacción de escritura y vuelve a comprobar el inventario. La salida no bloquea la noche siguiente. Para renombrar un tipo de habitación, primero conciliar las reservas y pausar sus unidades.
+5. El viajero paga directamente al hospedaje. Verificar el abono por un canal confiable antes de registrar importe y referencia interna. No introducir datos de tarjeta, datos bancarios ni comprobantes con información personal. Los pagos parciales reducen el saldo. Cada referencia es única por solicitud. La cancelación libera el inventario. Registrar la devolución solo después de haberla efectuado por el canal original. El sistema no transfiere dinero, emite facturas ni confirma pagos automáticamente.
+
+## Automatizaciones
+
+La apertura de Reservas actualiza la lista de confirmaciones, llegadas, saldos, devoluciones, planes, campañas y consultas. Para ejecutar también en ausencia de visitas, tras instalar y abrir el módulo en una cuenta aislada, programar la ejecución de PHP CLI cada 15 minutos con el archivo admin/maintenance.php de esa instalación. El trabajo depura contactos de reservas después de 90 días desde la salida y aplica la retención de la bandeja de consultas. No se configuró cron ni se enviaron comunicaciones. Revisar los plazos y copias privadas antes de habilitar el servicio.
+
+## Asistencia local
+
+El directorio propone itinerarios por territorio mediante similitud TF-IDF y agrupa visitas que comparten localidad. No calcula distancias ni comprueba horarios. La sugerencia editorial utiliza un clasificador bayesiano entrenado en el navegador con las fichas disponibles. El editor elige la categoría final. No se emplean modelos externos ni se generan descripciones, imágenes o precios automáticamente.

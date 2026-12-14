@@ -398,6 +398,46 @@
       )
       .join("");
   }
+  // Multinomial Naive Bayes, with a uniform class prior and Laplace smoothing.
+  function suggestCategory() {
+    const terms = (x) =>
+      norm([x.title, x.summary, x.description].join(" ")).match(/[a-z]{4,}/g) ||
+      [];
+    const classes = new Map(),
+      vocab = new Set();
+    for (const item of all()) {
+      if (
+        item.id === d.id ||
+        item._status === "trash" ||
+        item._status === "draft"
+      )
+        continue;
+      if (!classes.has(item.kind))
+        classes.set(item.kind, { freq: new Map(), total: 0, count: 0 });
+      const c = classes.get(item.kind);
+      c.count++;
+      for (const word of terms(item)) {
+        vocab.add(word);
+        c.total++;
+        c.freq.set(word, (c.freq.get(word) || 0) + 1);
+      }
+    }
+    const features = terms(d).filter((w) => vocab.has(w));
+    if (features.length < 3 || classes.size < 2)
+      return toast("Añade más texto para comparar con el catálogo.");
+    const ranked = Array.from(classes, ([name, c]) => [
+      name,
+      features.reduce(
+        (score, w) =>
+          score + Math.log(((c.freq.get(w) || 0) + 1) / (c.total + vocab.size)),
+        0,
+      ),
+    ]).sort((a, b) => b[1] - a[1]);
+    $("#advice").textContent =
+      "Sugerencia según las fichas del catálogo: " +
+      ranked[0][0] +
+      ". Revisa la categoría antes de elegirla.";
+  }
   function edit() {
     let hotel = d.kind === "Hospedaje",
       tabs = [
@@ -420,7 +460,11 @@
           ) +
           '<p><label><input type="checkbox" data-field="featured" ' +
           (d.featured ? "checked" : "") +
-          "> Destacar en la portada</label></p>";
+          "> Destacar en la portada</label></p>" +
+          (partner
+            ? ""
+            : btn("suggest", "Sugerir categoría") +
+              '<p id="advice" aria-live="polite"></p>');
         break;
       case "Ubicación":
         content = grid("address phone lat lon website email nearby");
@@ -777,6 +821,7 @@
         list();
         return;
       }
+      if (a === "suggest") return suggestCategory();
       if (a === "export" || a === "csv") return download(a === "csv");
       if (a === "prev" || a === "next") {
         page += a === "prev" ? -1 : 1;

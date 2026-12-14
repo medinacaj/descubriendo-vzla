@@ -19,6 +19,7 @@ $topic = $_GET["slug"] ?? "";
 if (!is_string($topic) || strlen($topic) > 150) {
     stop("Ficha inválida");
 }
+require __DIR__ . "/stays.php";
 $allowedTopics = [
     "consulta" => "Consulta de alojamiento",
     "opinion" => "Opinión de viajero",
@@ -111,7 +112,7 @@ if ($view === "opinar" || $view === "reviews") {
      : ($booking
          ? "La guía podrá compartir la consulta y mi correo con el gestor asignado del hospedaje."
          : "") ?></label>
- <button>Enviar para revisión</button></form></main><?php exit();
+ <button name="action" value="inquiry">Enviar para revisión</button></form></main><?php exit();
 }
 if (
     $partner &&
@@ -210,7 +211,7 @@ if ($post) {
     go("/admin/?v=desk");
 }
 page($partner ? "Mi establecimiento" : "Solicitudes y propietarios");
-echo '<nav><a href="/admin/?v=studio">Editar catálogo</a>' .
+echo '<nav><a href="/admin/?v=bookings">Reservas y pagos</a><a href="/admin/?v=studio">Editar catálogo</a>' .
     ($owner ? '<a href="/admin/">Panel principal</a>' : "") .
     '</nav><form method="post" action="/admin/">';
 csrf();

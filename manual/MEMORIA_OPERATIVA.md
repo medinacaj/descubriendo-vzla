@@ -27,3 +27,7 @@ Sobre la base 0d7068c se instaló la distribución adaptada a https://descubrien
 ### Ampliación del catálogo en cPanel
 
 El [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57) actualiza 968eadb sobre main 69e8878. Se contrastaron los 313 registros con el catálogo de main. Se ensayó la distribución local de PulsoVE con PHP 8.2 en WASM, SQLite desechable, jsdom y Chromium. Pasaron las pruebas del panel, galería WebP, portada, habitaciones, permisos, borradores, historial, solicitudes, opiniones y búsqueda. El filtro sin fotografía incluye 195 pendientes y 5 con mapa. No se ejecutaron npm ci, editorial:check, build:pages, typecheck, build, npm test, test:pages ni test:e2e de la aplicación completa. Falta validar la generación desde un checkout actualizado, el alojamiento aislado y la caché. Sin despliegue de esta ampliación.
+
+### Reservas y pago directo · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
+
+Sobre 4a54541 se añadieron unidades, solicitudes, confirmaciones y cancelaciones, consulta privada, pagos manuales, vencimientos, recordatorios, sugerencia de categoría e itinerarios. Se verificó la [validación remota de la base](https://github.com/medinacaj/descubriendo-vzla/actions/runs/49258704745). Las pruebas locales de la ampliación pasaron con PHP 8.2 WASM, SQLite de prueba, jsdom y Chromium, incluidas dos sesiones, solapamiento, saldo y devolución. No se realizaron operaciones en producción.

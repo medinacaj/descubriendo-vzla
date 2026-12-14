@@ -15,6 +15,8 @@ php.writeFile("/home/web/admin/catalogo.json", '{"coro":"Coro"}');
 for (let f of [
   "catalog.php",
   "community.php",
+  "stays.php",
+  "maintenance.php",
   "manage.php",
   "layout.php",
   "base.json",
@@ -101,6 +103,71 @@ try {
   console.log(
     "313 fichas, borrador, publicación, papelera, restauración e historial OK",
   );
+  const schedule = "?v=bookings&slug=" + doc.id,
+    stay = "?v=stay&slug=" + doc.id;
+  const date = new Date();
+  date.setUTCMonth(date.getUTCMonth() + 2);
+  const day = (n) => new Date(+date + n * 86400000).toISOString().slice(0, 10);
+  const room = { action: "addUnit", key: "0", room: "Doble", label: "101" };
+  const booking = {
+    action: "requestStay",
+    qty: "2",
+    room: "Doble",
+    quote: "6000",
+    start: day(0),
+    end: day(2),
+    email: "guest@example.org",
+    consent: "on",
+  };
+  async function check(url, body, expected) {
+    const reply = await request(url, body);
+    assert.equal(
+      reply.httpStatusCode,
+      expected,
+      body.action + " " + reply.httpStatusCode + " " + reply.text.slice(0, 90),
+    );
+  }
+  await check(schedule, room, 303);
+  await check(schedule, room, 409);
+  await check(stay, { ...booking, qty: 3 }, 409);
+  await check(stay, { ...booking, quote: 1 }, 409);
+  booking.quote = "6000";
+  assert.match(
+    (await request(stay, { ...booking, action: "searchStay" })).text,
+    /60,00/,
+  );
+  await check(stay, booking, 303);
+  const receipt = (await request(stay + "&received=1")).text.match(
+    /<code>(\w+)<\/code>/,
+  )[1];
+  await check(stay, booking, 303);
+  assert.match((await request(schedule)).text, /Confirmación pendiente/);
+  await check(schedule, { action: "confirmStay", key: 1 }, 303);
+  await check(schedule, { action: "confirmStay", key: 2 }, 409);
+  await check(stay, booking, 409);
+  await check(stay, { ...booking, start: day(2), end: day(4) }, 303);
+  await check(schedule, { action: "confirmStay", key: 3 }, 303);
+  const pay = {
+    action: "receipt",
+    key: 1,
+    amount: "20.25",
+    reference: "DEMO-1",
+    verified: "on",
+  };
+  await check(schedule, pay, 303);
+  await check(schedule, pay, 409);
+  await check(schedule, { ...pay, amount: 42, reference: "DEMO-2" }, 409);
+  let proof = await request("?v=status", { action: "lookup", code: receipt });
+  assert.match(proof.text, /39,75/);
+  assert.doesNotMatch(proof.text, /guest@|DEMO-1/);
+  await check(schedule, { action: "cancelStay", key: 1 }, 303);
+  assert.match((await request(schedule)).text, /Revisar devolución/);
+  await check(schedule, { ...pay, action: "refund", reference: "DEMO-3" }, 303);
+  await check(schedule, { action: "confirmStay", key: 2 }, 303);
+  await check(schedule, { ...pay, action: "refund", reference: "DEMO-4" }, 409);
+  console.log(
+    "OK reservas, solapamiento, salida, saldo, referencias y devolución",
+  );
   const ask = {
     action: "inquiry",
     email: "test@example.org",
@@ -144,6 +211,7 @@ try {
     (await request("", { ...login, name: "socio" })).httpStatusCode,
     303,
   );
+  assert.equal((await request("?v=bookings&slug=coro")).httpStatusCode, 403);
   let desk = await request("?v=desk");
   assert.match(desk.text, /Solicitud de prueba/);
   assert.equal(

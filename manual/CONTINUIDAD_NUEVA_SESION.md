@@ -22,3 +22,7 @@ Consultar [las instrucciones del panel](../panel/README.md) antes de publicar. C
 ### Ampliación del catálogo en cPanel
 
 Para retomar la ampliación del [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57), revisar [panel/README.md](../panel/README.md). Base principal 69e8878 y trabajo anterior 968eadb. La cuenta original se activó posteriormente. La ampliación del catálogo aún requiere validación en alojamiento aislado, revisión de permisos, retención, caché, regeneración de rutas y capacidad. No se desplegó ni se fusionó.
+
+### Reservas y pago directo · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
+
+La revisión amplía 4a54541. Seguir [las instrucciones de operación](../panel/README.md), comprobar los resultados de Actions, probar el alojamiento en una cuenta aislada con datos sintéticos y comprobar la ejecución CLI antes de activar cron. Pendientes la revisión de retención y la conciliación del inventario externo. No fusionar ni instalar sin decisión del propietario.

@@ -205,7 +205,7 @@ if(!$owner){
  echo '<label>Contraseña actual<input type="password" name="old" required></label><label>Nueva contraseña<input type="password" name="pass" minlength="14" required></label><button name="action" value="password">Actualizar</button></form></details>';
 }
 ?>
-<nav><a href="/admin/?v=studio">Catálogo y galerías</a><?php if($owner){ ?><a href="/admin/?v=desk">Propietarios y consultas</a><a href="/admin/?v=layout">Portada y textos</a><?php } ?><a href="/admin/">Resumen</a><a href="/admin/?v=editar">Crear contenido</a>
+<nav><a href="/admin/?v=studio">Catálogo y galerías</a><?php if($owner){ ?><a href="/admin/?v=desk">Propietarios y consultas</a><a href="/admin/?v=bookings">Reservas y pagos</a><a href="/admin/?v=layout">Portada y textos</a><?php } ?><a href="/admin/">Resumen</a><a href="/admin/?v=editar">Crear contenido</a>
 <?php if($owner){ ?><a href="/admin/?v=editar&ad=1">Crear campaña</a><a href="/admin/#solicitudes">Solicitudes</a><a href="/admin/#equipo">Equipo</a><?php } ?>
 <form class="inline" method="post"><?php csrf() ?><button name="action" value="logout">Salir · <?=h($user['name'])?></button></form></nav>
 <?php if($view==='editar'){

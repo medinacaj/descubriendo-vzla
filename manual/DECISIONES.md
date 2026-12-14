@@ -19,3 +19,7 @@ Cada adaptación debe considerar el objetivo de generar ingresos sin comprometer
 ### Ampliación del catálogo en cPanel
 
 El [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57) concilia el panel de 968eadb con main 69e8878. Se conservan los identificadores de content/places.json, el origen documental, las versiones y los datos de Pages y Next. El gestor asignado solo prepara borradores de su ficha. Las solicitudes no confirman reservas. Los planes se registran manualmente y no hay cobros. Las ediciones dinámicas no se propagan automáticamente a las distribuciones estáticas.
+
+### Reservas y pago directo · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
+
+El propietario eligió pago directo al hospedaje con verificación manual. Solo el gestor asignado y administración pueden registrar abonos y devoluciones ya verificados. No se integran pasarelas. Solo las confirmaciones bloquean unidades. Se adoptó USD para las tarifas por noche y 24 horas para la vigencia máxima de solicitudes. La decisión de fusionar e instalar sigue pendiente.

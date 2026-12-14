@@ -14,3 +14,7 @@ Para los aportes, la corrección sobre `d635468` mantiene el destinatario privad
 Para continuar la rama `mejora/canal-privado-aportes`, basada en `e60bee1`, comprobar en GitHub su integración y leer [Aportes](APORTES.md). Verificar la URL pública y los permisos del proveedor antes de activar `responseUrl`. La simulación del enlace no confirma entrega de avisos.
 
 Para continuar el despliegue en Namecheap, comprobar en GitHub la integración de `despliegue/hosting-propio` sobre `1a450a2` del [PR #55](https://github.com/medinacaj/descubriendo-vzla/pull/55) y la vigencia de la distribución `730d53a`. Seguir la [guía de instalación y verificación](HOSTING.md) cuando se disponga de acceso autorizado al alojamiento. Verificar la raíz exclusiva del subdominio antes de copiar archivos. Registrar la revisión realmente instalada, la respuesta HTTPS y las pruebas de navegación. Comprobar los aportes por separado.
+
+## PulsoVE · 14 de diciembre de 2026 · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
+
+Consultar [las instrucciones del panel](../panel/README.md) antes de publicar. Conservar la base privada y la extensión cuando se regenere la guía. Confirmar la activación del propietario, los permisos y el formulario de propuestas. No exponer códigos de acceso. Las siguientes mejoras comerciales deben distinguir solicitudes, acuerdos y dinero recibido. El panel no sustituye al generador de las 313 fichas base.

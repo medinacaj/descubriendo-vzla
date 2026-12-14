@@ -7,7 +7,11 @@ import { isPublicPath } from "./pages-inventory.mjs";
 import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
 import {chromium} from "@playwright/test";
-import {docsPrefix as base} from "./pages-paths.mjs";
+import {docsPrefix} from "./pages-paths.mjs";
+import {hostingTarget} from "./hosting.mjs";
+const hosting = process.env.HOSTING_TEST_URL;
+const base = hosting ? hostingTarget(hosting).prefix : docsPrefix;
+const root = hosting ? "work/hosting/" : "docs/";
 const axe=await readFile("node_modules/axe-core/axe.min.js","utf8");
 const server=createServer(async(req,res)=>{
  try{
@@ -16,7 +20,7 @@ const server=createServer(async(req,res)=>{
   let file=path.slice(base.length);
   if(!file||file.endsWith("/"))file+="index.html";
   if (!isPublicPath(file)) {res.writeHead(404);res.end();return;}
-  const bytes=await readFile("docs/"+file);
+  const bytes=await readFile(root+file);
   res.setHeader("Content-Type",file.endsWith(".css")?"text/css":file.endsWith(".js")?"application/javascript":file.endsWith(".webp")?"image/webp":file.endsWith(".svg")?"image/svg+xml":file.endsWith(".webmanifest")?"application/manifest+json":"text/html; charset=utf-8");
   res.end(bytes);
  }catch{res.writeHead(404);res.end();}

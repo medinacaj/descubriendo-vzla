@@ -1,4 +1,4 @@
-# Memoria operativa · 12 de diciembre de 2026
+# Memoria operativa · 14 de diciembre de 2026
 
 La guía [Venezuela en el Mapa](https://medinacaj.github.io/descubriendo-vzla/) se genera desde `content/places.json`. El repositorio oficial es [medinacaj/descubriendo-vzla](https://github.com/medinacaj/descubriendo-vzla), ID 1445188413. La aplicación Next/PostGIS y el sitio estático comparten los identificadores públicos. El panel de administración requiere servidor y base de datos.
 
@@ -13,3 +13,7 @@ En la rama `entrega/catalogo-y-continuidad`, sobre `15c9659`, se incorporan los 
 El [PR #53](https://github.com/medinacaj/descubriendo-vzla/pull/53) se integró en `7b75ae8` y [se publicó correctamente](https://github.com/medinacaj/descubriendo-vzla/actions/runs/48984216315). El [PR #54](https://github.com/medinacaj/descubriendo-vzla/pull/54) se integró en `d635468`. A petición del propietario se retira el destinatario de la web y del árbol actual. La vista de aportes solo prepara y copia borradores, sin envíos. Los commits previos y las copias externas pueden conservar datos antiguos.
 
 El 13 de diciembre, sobre la corrección publicada en `e60bee1`, la rama `mejora/canal-privado-aportes` prepara un enlace de respuesta para Google Forms u OpnForm. Se probaron localmente ambos proveedores con destinos simulados en cuatro anchos, con y sin JavaScript. Con `responseUrl` en `null` el contenido público permanece idéntico. El envío y la recepción de avisos siguen pendientes de un formulario real bajo control del equipo.
+
+El [PR #55](https://github.com/medinacaj/descubriendo-vzla/pull/55) se integró en `1a450a2`. Sobre esa base se preparó el [paquete para Namecheap](HOSTING.md) en `despliegue/hosting-propio`. El ZIP de `publicacion/namecheap` en `730d53a` se descargó y extrajo con los 713 archivos idénticos a la salida local. Se validaron las 346 páginas indexables, los tipos, 102 pruebas sin integración de base de datos, seis anchos en Chromium y once vistas con axe sin hallazgos automáticos. Se probaron el mapa, la búsqueda y los favoritos sin conexión. La revisión editorial mantiene seis noticias en archivo a la espera de actualización documental.
+
+Al 14 de diciembre, la red del entorno impidió acceder al panel y al subdominio. No se ha comprobado el DNS, el certificado ni la publicación en Namecheap. La guía de Pages sigue independiente. No se ha activado el envío de aportes.

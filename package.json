@@ -13,6 +13,7 @@
     "admin:create": "tsx scripts/create-admin.ts",
     "catalog:import": "tsx scripts/import-catalog.ts",
     "build:pages": "node scripts/build-pages.mjs",
+    "build:hosting": "node scripts/stage-hosting.mjs",
     "build:maps": "node scripts/build-maps.mjs",
     "test:pages": "node scripts/test-pages.mjs",
     "images:optimize": "node scripts/optimize-images.mjs",

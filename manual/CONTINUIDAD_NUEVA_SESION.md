@@ -12,3 +12,5 @@ Para la entrega de diciembre, revisar la rama `entrega/catalogo-y-continuidad` b
 Para los aportes, la corrección sobre `d635468` mantiene el destinatario privado. Comprobar el código generado, la caché actualizada y la ausencia de direcciones en el formulario. No activar envíos hasta verificar el canal privado.
 
 Para continuar la rama `mejora/canal-privado-aportes`, basada en `e60bee1`, comprobar en GitHub su integración y leer [Aportes](APORTES.md). Verificar la URL pública y los permisos del proveedor antes de activar `responseUrl`. La simulación del enlace no confirma entrega de avisos.
+
+Para continuar el despliegue en Namecheap, comprobar en GitHub la integración de `despliegue/hosting-propio` sobre `1a450a2` del [PR #55](https://github.com/medinacaj/descubriendo-vzla/pull/55) y la vigencia de la distribución `730d53a`. Seguir la [guía de instalación y verificación](HOSTING.md) cuando se disponga de acceso autorizado al alojamiento. Verificar la raíz exclusiva del subdominio antes de copiar archivos. Registrar la revisión realmente instalada, la respuesta HTTPS y las pruebas de navegación. Comprobar los aportes por separado.

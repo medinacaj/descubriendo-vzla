@@ -15,8 +15,8 @@ export function artifactPrefix(repository = `${owner}/${current}`) {
 
 // Las plantillas históricas aún usan el prefijo anterior. Normalizar solamente
 // las URLs propias y rutas absolutas locales antes de escribir cada salida.
-export function alignPublicPaths(content, prefix) {
+export function alignPublicPaths(content, prefix, origin = publicOrigin) {
   return content
-    .replace(/https:\/\/medinacaj\.github\.io\/(?:descubriendovenezuela|descubriendo-vzla)\//g, publicOrigin + prefix)
+    .replace(/https:\/\/medinacaj\.github\.io\/(?:descubriendovenezuela|descubriendo-vzla)\//g, origin + prefix)
     .replace(/(?<![\w./-])\/(?:descubriendovenezuela|descubriendo-vzla)\//g, prefix);
 }

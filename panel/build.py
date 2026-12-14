@@ -13,6 +13,10 @@ for f in src.rglob('*.html'):
  if place or path=='index.html':
   s=s.replace('</head>','<link rel="stylesheet" href="/guia.css"><script src="/guia.js" defer></script></head>')
  if path=='index.html':
+  # La portada de PulsoVE conserva las fichas en el catálogo y en sus regiones.
+  s=re.sub(r'<section\b[^>]*aria-labelledby="independent-title"[^>]*>.*?</section>', '', s, flags=re.S)
+  if 'independent-title' in s or 'Más allá de los destinos conocidos' in s:
+   raise ValueError('Revisar la sección de destinos repetidos en portada')
   s=s.replace('</main>','<aside class="vem-business"><div><b>¿Tu negocio recibe viajeros?</b>Presenta tu posada, restaurante o experiencia en la guía.</div><a href="/admin/?v=anunciar">Solicitar propuesta ↗</a></aside></main>')
  s=s.replace('Sin anuncios ni reservas activas','Patrocinios identificados · Sin reservas en línea').replace('</div><small>©','<a href="/negocios/">Directorio comercial</a><a href="/admin/?v=anunciar">Anuncia tu negocio</a></div><small>©')
  s=s.replace('Sin anuncios, reseñas, pagos ni patrocinios activos. Si se incorporan, las relaciones comerciales se identificarán claramente y no alterarán silenciosamente el orden editorial.','Los anuncios se identifican como patrocinados y se muestran en espacios separados. Pagar no cambia el orden editorial ni implica una recomendación. No procesamos pagos ni reservas.')

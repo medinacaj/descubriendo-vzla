@@ -17,3 +17,7 @@ El 13 de diciembre, sobre la corrección publicada en `e60bee1`, la rama `mejora
 El [PR #55](https://github.com/medinacaj/descubriendo-vzla/pull/55) se integró en `1a450a2`. Sobre esa base se preparó el [paquete para Namecheap](HOSTING.md) en `despliegue/hosting-propio`. El ZIP de `publicacion/namecheap` en `730d53a` se descargó y extrajo con los 713 archivos idénticos a la salida local. Se validaron las 346 páginas indexables, los tipos, 102 pruebas sin integración de base de datos, seis anchos en Chromium y once vistas con axe sin hallazgos automáticos. Se probaron el mapa, la búsqueda y los favoritos sin conexión. La revisión editorial mantiene seis noticias en archivo a la espera de actualización documental.
 
 Al 14 de diciembre, la red del entorno impidió acceder al panel y al subdominio. No se ha comprobado el DNS, el certificado ni la publicación en Namecheap. La guía de Pages sigue independiente. No se ha activado el envío de aportes.
+
+## PulsoVE · 14 de diciembre de 2026 · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
+
+Sobre la base 0d7068c se instaló la distribución adaptada a https://descubriendovenezuela.pulsove.site/ y la extensión de [administración y campañas](../panel/README.md). El destino real sustituye al previsto bajo incotic.com. Se verificaron HTTPS, portada, Coro, directorio y activación privada. En local pasaron las pruebas específicas con PHP 8.2, SQLite y jsdom. Pendiente crear la cuenta administradora y comprobar el flujo real. No se activaron pagos ni aportes ciudadanos.

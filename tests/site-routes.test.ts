@@ -61,15 +61,21 @@ describe("Pages con URLs permanentes",()=>{
      expect((await stat("docs/lugares/"+id+"/index.html")).size).toBeGreaterThan(1000);
    }
  });
- it("home y estados indexables y enlaces regionales a todas las fichas",async()=>{
+ it("la portada evita repetir la selección y las fichas siguen en Explorar y en cada estado",async()=>{
   const html=await readFile("docs/index.html","utf8");
   expect(html).toContain('rel="canonical" href="'+base+'"');
   expect(html).toContain("index,follow");
+  expect(html).not.toContain("Más allá de los destinos conocidos");
+  expect(html).not.toContain("editorial-independent");
+  expect(html).toContain('href="/descubriendo-vzla/explorar/"');
+  const catalog=await readFile("docs/explorar/index.html","utf8");
   const states=await readFile("docs/estados/index.html","utf8");
   expect(states).toContain('rel="canonical" href="'+base+'estados/"');
   for(const p of places) {
     const regional=await readFile("docs/regiones/"+slug(p.region!)+"/index.html","utf8");
-    expect(regional).toContain("/descubriendo-vzla/lugares/"+p.id+"/");
+    const link='href="/descubriendo-vzla/lugares/'+p.id+'/"';
+    expect(catalog).toContain(link);
+    expect(regional).toContain(link);
     expect(states).toContain("/descubriendo-vzla/regiones/"+slug(p.region!)+"/");
   }
  });
@@ -259,7 +265,6 @@ describe("Pages con URLs permanentes",()=>{
   expect(balance).toContain(".explorer-saved-toggle");
   expect(balance).toContain(".trip-planner__checks");
   expect(home).toContain('class="experience-shortcuts"');
-  expect(home).toContain("Más allá de los destinos conocidos");
   expect((await stat("docs/base.css")).size).toBeGreaterThan(10000);
   const robots=await readFile("docs/robots.txt","utf8");
   expect(robots).toContain("Sitemap: https://medinacaj.github.io/descubriendo-vzla/sitemap.xml");

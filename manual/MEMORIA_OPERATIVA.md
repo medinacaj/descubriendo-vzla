@@ -18,6 +18,12 @@ El [PR #55](https://github.com/medinacaj/descubriendo-vzla/pull/55) se integró 
 
 Al 14 de diciembre, la red del entorno impidió acceder al panel y al subdominio. No se ha comprobado el DNS, el certificado ni la publicación en Namecheap. La guía de Pages sigue independiente. No se ha activado el envío de aportes.
 
+Sobre `0d7068c` del [PR #56](https://github.com/medinacaj/descubriendo-vzla/pull/56), la rama `mejora/portada-sin-destinos-repetidos` retira seis tarjetas de la portada. Río Caribe, Carúpano, Güiria, Boconó, La Vela de Coro y Cabo San Román conservan sus fichas y sus enlaces en Explorar y en Sucre, Trujillo y Falcón. El HTML de inicio pasa de 85 252 a 74 048 bytes. Se comprobaron los enlaces de las 313 fichas, TypeScript y 102 pruebas locales sin integración de base de datos. En las dos distribuciones solo cambian la portada y la versión de caché.
+
 ## PulsoVE · 14 de diciembre de 2026 · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
 
 Sobre la base 0d7068c se instaló la distribución adaptada a https://descubriendovenezuela.pulsove.site/ y la extensión de [administración y campañas](../panel/README.md). El destino real sustituye al previsto bajo incotic.com. Se verificaron HTTPS, portada, Coro, directorio y activación privada. En local pasaron las pruebas específicas con PHP 8.2, SQLite y jsdom. Pendiente crear la cuenta administradora y comprobar el flujo real. No se activaron pagos ni aportes ciudadanos.
+
+### Ampliación del catálogo en cPanel
+
+El [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57) actualiza 968eadb sobre main 69e8878. Se contrastaron los 313 registros con el catálogo de main. Se ensayó la distribución local de PulsoVE con PHP 8.2 en WASM, SQLite desechable, jsdom y Chromium. Pasaron las pruebas del panel, galería WebP, portada, habitaciones, permisos, borradores, historial, solicitudes, opiniones y búsqueda. El filtro sin fotografía incluye 195 pendientes y 5 con mapa. No se ejecutaron npm ci, editorial:check, build:pages, typecheck, build, npm test, test:pages ni test:e2e de la aplicación completa. Falta validar la generación desde un checkout actualizado, el alojamiento aislado y la caché. Sin despliegue de esta ampliación.

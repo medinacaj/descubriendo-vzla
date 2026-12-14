@@ -42,8 +42,6 @@ export function buildRegionViews(places, {url,h,slug,card,shell,site,visualFor})
   const homeRegions=["Falcón","Mérida","Bolívar","Nueva Esparta","Anzoátegui","Lara","Zulia","Aragua"].filter(r=>names.includes(r));
   const spotlightIds=["cayo-de-agua","parque-nacional-sierra-nevada","701","isla-de-plata-mochima","parque-nacional-morrocoy","relampago-del-catatumbo"];
   const spotlight=spotlightIds.map(id=>places.find(p=>p.id===id)).filter(p=>p && hasPhoto(p)).slice(0,6);
-  const independentIds=["rio-caribe","carupano","guiria","bocono","la-vela-de-coro","cabo-san-roman"];
-  const independent=independentIds.map(id=>places.find(p=>p.id===id)).filter(Boolean);
 
   const familyIds=[
     "los-ranchos-de-chano","posada-casa-sol-merida","posada-los-cocos-morrocoy",
@@ -78,12 +76,6 @@ export function buildRegionViews(places, {url,h,slug,card,shell,site,visualFor})
       ${intro}
       <div class="state-grid state-grid--home">${homeRegions.map(stateTile).join("")}</div>
       <p class="state-more-link"><a class="button" href="${url("estados/")}">Explorar todos los estados <span aria-hidden="true">↗</span></a></p>
-    </section>
-    <section class="section page-width editorial-independent" aria-labelledby="independent-title">
-      <div class="section-head"><div><span class="eyebrow">INVESTIGACIÓN DOCUMENTAL INDEPENDIENTE</span><h2 id="independent-title">Más allá de los destinos conocidos</h2></div>
-      <a class="text-link" href="${url("explorar/")}">Explorar todo el catálogo ↗</a></div>
-      <p class="catalog-note">Sitios incorporados mediante investigación de fuentes externas. Nunca se presenta una fotografía de otro lugar como si correspondiera a este destino.</p>
-      <div class="directory-grid editorial-featured-grid">${independent.map(card).join("")}</div>
     </section>
     <section class="editorial-contribute" aria-labelledby="editorial-contribute-title">
       <div class="page-width"><span class="eyebrow">AYÚDANOS A DOCUMENTAR MEJOR</span><h2 id="editorial-contribute-title">Cada estado tiene más historias por descubrir.</h2>

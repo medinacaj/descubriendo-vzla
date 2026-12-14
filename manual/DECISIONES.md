@@ -10,7 +10,12 @@
 - El buzón de destino es privado. Nunca incluirlo en HTML, JavaScript, pruebas, documentación, URLs ni configuración de cliente. El envío requiere un servicio de recepción con el destinatario configurado fuera del sitio estático.
 - Conectar un solo formulario alojado desde la [configuración de aportes](APORTES.md). El enlace se abre cuando el visitante lo decide, sin transferencia automática del borrador ni precarga del proveedor. Con el canal desactivado, conservar la copia local y explicar que no se ha enviado nada.
 - El propietario eligió su alojamiento de Namecheap para la guía pública en `descubriendovenezuela.incotic.com`. Generar una distribución estática separada, sin modificar la salida de Pages ni los demás sitios del dominio. Aislar la caché por instalación y limitarla al inventario público. Mantener el ZIP, el repositorio y la configuración privada fuera de la raíz web.
+- Conservar las seis fichas de la antigua selección «Más allá de los destinos conocidos» en Explorar y en sus estados. El propietario pidió retirar la sección repetida de la portada para acortar el recorrido.
 
 ## PulsoVE · 14 de diciembre de 2026 · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
 
 Cada adaptación debe considerar el objetivo de generar ingresos sin comprometer la confianza editorial. Ofrecer espacios comerciales identificados, separados de las fichas documentales, con vigencia, autorización y medición agregada. La instalación de PulsoVE usa PHP y SQLite privados para la extensión. Mantener fuentes y catálogo originales. Los cobros se registran de forma manual y los clics no se facturan.
+
+### Ampliación del catálogo en cPanel
+
+El [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57) concilia el panel de 968eadb con main 69e8878. Se conservan los identificadores de content/places.json, el origen documental, las versiones y los datos de Pages y Next. El gestor asignado solo prepara borradores de su ficha. Las solicitudes no confirman reservas. Los planes se registran manualmente y no hay cobros. Las ediciones dinámicas no se propagan automáticamente a las distribuciones estáticas.

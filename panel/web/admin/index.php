@@ -37,6 +37,7 @@ $types=['nota'=>'Noticia','evento'=>'Evento','ficha'=>'Ficha adicional','actuali
 $plans=['Directorio comercial','Patrocinio por destino','Patrocinio de portada'];
 $states=['Nueva','En conversación','Propuesta enviada','Aceptada','Cerrada'];
 $catalog=json_decode(file_get_contents(__DIR__.'/catalogo.json'),true,512,JSON_THROW_ON_ERROR);
+require __DIR__.'/catalog.php';
 if($view==='feed'){
  $area=$_GET['area']??'';
  if(!is_string($area)||($area!==''&&$area!=='directorio'&&!isset($catalog[$area])))stop('Destino desconocido.');
@@ -75,6 +76,7 @@ $user=run('SELECT id,name,role FROM users WHERE id=? AND enabled=1',$_SESSION['u
 $owner=$user&&$user['role']==='admin';
 if($post&&!hash_equals($_SESSION['csrf'],val('csrf',64)))stop('Actualiza la página para continuar.',403);
 $action=$post?val('action',24):'';
+require __DIR__.'/community.php';
 if($view==='anunciar'){
  if(!$post)page('Anuncia tu negocio');
  if(!$ready)exit('<p>Las solicitudes aún no están abiertas.</p>');
@@ -118,10 +120,12 @@ if(!$user){
  page($ready?'Acceso editorial':'Activa tu panel');
  ?><form method="post"><?php csrf() ?><input type="hidden" name="action" value="login">
  <?php if(!$ready){ ?><p>En el administrador de archivos de cPanel, activa «Mostrar archivos ocultos». Desde Inicio abre <b>.vem-pulsove/activar.txt</b> y usa su código privado una sola vez.</p><label>Código de activación<input type="password" name="token" required autocomplete="off"></label><?php } ?>
- <label>Usuario<input name="name" required pattern="[a-zA-Z0-9_.-]{3,48}" autocomplete="username"></label>
+ <label>Usuario<input name="name" required pattern="[a-zA-Z0-9_.\-]{3,48}" autocomplete="username"></label>
  <label>Contraseña · 14 caracteres como mínimo<input type="password" name="pass" minlength="14" maxlength="72" required autocomplete="<?=$ready?'current-password':'new-password'?>"></label>
  <button><?=$ready?'Entrar':'Crear administrador'?></button></form></main><?php exit;
 }
+if($view==='layout'&&$owner)require __DIR__.'/layout.php';
+if(in_array($view,['studio','records','write','previous','proof'],true))require __DIR__.'/manage.php';
 if($action==='logout'){$_SESSION=[];session_destroy();go();}
 if($owner)run('DELETE FROM leads WHERE created<?',date('Y-m-d',strtotime('-90 days')));
 $entry=run('SELECT * FROM entries WHERE id=?',$id)->fetch();
@@ -201,7 +205,7 @@ if(!$owner){
  echo '<label>Contraseña actual<input type="password" name="old" required></label><label>Nueva contraseña<input type="password" name="pass" minlength="14" required></label><button name="action" value="password">Actualizar</button></form></details>';
 }
 ?>
-<nav><a href="/admin/">Resumen</a><a href="/admin/?v=editar">Crear contenido</a>
+<nav><a href="/admin/?v=studio">Catálogo y galerías</a><?php if($owner){ ?><a href="/admin/?v=desk">Propietarios y consultas</a><a href="/admin/?v=layout">Portada y textos</a><?php } ?><a href="/admin/">Resumen</a><a href="/admin/?v=editar">Crear contenido</a>
 <?php if($owner){ ?><a href="/admin/?v=editar&ad=1">Crear campaña</a><a href="/admin/#solicitudes">Solicitudes</a><a href="/admin/#equipo">Equipo</a><?php } ?>
 <form class="inline" method="post"><?php csrf() ?><button name="action" value="logout">Salir · <?=h($user['name'])?></button></form></nav>
 <?php if($view==='editar'){

@@ -1,0 +1,78 @@
+.dv-directory {
+  margin: auto;
+  max-width: 1250px;
+}
+.dv-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 14px;
+  margin: 22px 0;
+}
+.dv-gallery figure {
+  margin: 0;
+}
+.dv-gallery img,
+.dv-main {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  aspect-ratio: 3/2;
+  border-radius: 16px;
+  max-height: 570px;
+}
+.dv-gallery figcaption {
+  font-size: 13px;
+  margin: 5px 0;
+}
+.dv-block {
+  padding: 22px;
+  background: #f1f5ee;
+  color: #183f35;
+  border-radius: 18px;
+  margin: 20px auto;
+  max-width: 1180px;
+  overflow-wrap: anywhere;
+}
+.dv-block a,
+.dv-link {
+  color: #056858;
+  text-decoration: underline;
+}
+.dv-block p {
+  margin: 10px 0;
+  white-space: pre-line;
+}
+.dv-gallery article {
+  background: #fff;
+  padding: 12px;
+  border-radius: 13px;
+}
+.dv-block h2,
+.dv-block h3 {
+  margin: 12px 0;
+}
+.dv-directory a {
+  font-weight: 600;
+}
+.dv-directory .card {
+  margin: 0;
+}
+.dv-directory .gallery {
+  margin-top: 20px;
+}
+.dv-directory h2 {
+  font-size: 23px;
+}
+.dv-directory .card p {
+  font-size: 14px;
+}
+.dv-directory .line {
+  margin-bottom: 14px;
+}
+.dv-directory .card img {
+  margin-bottom: 10px;
+}
+.dv-directory .card .btn {
+  display: inline-block;
+  margin-top: 10px;
+}

@@ -1,5 +1,9 @@
 # Memoria operativa · 14 de diciembre de 2026
 
+### Verificación de PulsoVE · 14 de diciembre de 2026
+
+El [PR #59](https://github.com/medinacaj/descubriendo-vzla/pull/59) se integró en main en `15e79bf`. La página pública /contribuir/ todavía mostró el envío desactivado y la opción de copiar. No se enviaron datos. En `mejora/comprobar-aportes-pulsove` pasaron siete pruebas de Python y la comparación de los nueve archivos de `739bdd0`. Se comprobó la sintaxis de ambos scripts JS y se reprodujo admin/index.php con el controlador inicial. Sin acceso al sistema de archivos del servidor ni despliegue. No se ejecutaron las suites de Node, PHP, PostgreSQL ni Pages en esta revisión del comprobador.
+
 La guía [Venezuela en el Mapa](https://medinacaj.github.io/descubriendo-vzla/) se genera desde `content/places.json`. El repositorio oficial es [medinacaj/descubriendo-vzla](https://github.com/medinacaj/descubriendo-vzla), ID 1445188413. La aplicación Next/PostGIS y el sitio estático comparten los identificadores públicos. El panel de administración requiere servidor y base de datos.
 
 ### PulsoVE y bandeja privada · 14 de diciembre

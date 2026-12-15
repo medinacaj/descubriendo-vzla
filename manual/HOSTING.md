@@ -2,7 +2,7 @@
 
 El destino confirmado es **[descubriendovenezuela.pulsove.site](https://descubriendovenezuela.pulsove.site/)**. El registro del proyecto documenta una primera instalación del panel PHP. Esta entrega añade aportes ciudadanos a esa versión. La instalación de esta actualización en el servidor sigue sin verificar.
 
-[Descargar la actualización para el panel inicial](https://github.com/medinacaj/descubriendo-vzla/archive/refs/heads/publicacion/pulsove-aportes.zip) · [Ver el formulario y la bandeja](APORTES.md)
+[Descargar la actualización para el panel inicial](https://github.com/medinacaj/descubriendo-vzla/archive/739bdd048fe9d5658ab2a670884f26768d8af4f8.zip) · [Ver el formulario y la bandeja](APORTES.md)
 
 **No instalar el ZIP anterior de Incotic.** Sus enlaces apuntan a otro dominio y su salida estática omite el panel. La ampliación de reservas y pagos del [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57) continúa separada. Esta actualización requiere una instalación existente. Evita aplicarla a una instalación con cambios posteriores en administración.
 
@@ -12,9 +12,22 @@ El destino confirmado es **[descubriendovenezuela.pulsove.site](https://descubri
 2. Compara el archivo instalado `admin/index.php` con [la revisión inicial](https://github.com/medinacaj/descubriendo-vzla/blob/03ec79b094cd083fbad552302a44fc2b1d47fb65/panel/web/admin/index.php). El SHA-256 esperado es `2890e0fb5892dcb69e879d46d41a8b0b798c14249fde8295b6a2daf2eb225b15`. Puedes obtenerlo con `sha256sum admin/index.php` desde la raíz correcta o comparar una copia local en privado. Si difiere, si ya existe la bandeja o si aparecen «Catálogo y galerías» o «Reservas y pagos», detente y concilia la versión antes de copiar archivos.
 3. Haz un respaldo privado de las páginas, del panel y una copia consistente de SQLite que puedas restaurar. Revisa los nueve archivos afectados por si hay personalizaciones en el servidor. No subas la base privada, sesiones, copias ni códigos de activación a GitHub o al directorio público.
 
+## Comprobación local de archivos
+
+Usa Python 3.10 o posterior fuera del servidor web. En la raíz del repositorio ejecuta estos comandos con rutas a carpetas privadas. Cada carpeta empieza en el nivel que contiene `admin/`. Para la comprobación previa usa una distribución inicial intacta e independiente de la copia instalada. Si no se conserva, sigue la revisión manual anterior.
+
+```sh
+python3 -B pulsove/comprobar_aportes.py copia-instalada --original distribucion-inicial
+python3 -B pulsove/comprobar_aportes.py carpeta-del-parche
+```
+
+El primer comando exige el controlador de la primera versión, la ausencia de la bandeja y siete archivos iguales a la referencia inicial. El segundo compara los nueve archivos del parche con las huellas SHA-256 de `739bdd0`. Tras instalar, repite el segundo comando sobre una copia nueva de la web. El control solo lee las nueve rutas previstas. Ignora archivos adicionales, por lo que debes copiar únicamente los indicados abajo. Ante cualquier diferencia detén la actualización y revisa las personalizaciones. La coincidencia de archivos no comprueba sesiones, permisos ni entrega de mensajes.
+
+Para probar el comprobador ejecuta `python3 -B -m unittest discover -s pulsove -p test_comprobar_aportes.py`.
+
 ## Instalación con File Manager
 
-Extrae el ZIP fuera de la raíz pública. Abre la carpeta `descubriendo-vzla-publicacion-pulsove-aportes`. En la raíz del subdominio actualiza solo estos archivos, conservando sus rutas. **Fusiona el contenido de los directorios. Conserva los demás archivos de cada carpeta.**
+Extrae el ZIP fuera de la raíz pública. Abre la carpeta `descubriendo-vzla-739bdd048fe9d5658ab2a670884f26768d8af4f8`. En la raíz del subdominio actualiza solo estos archivos, conservando sus rutas. **Fusiona el contenido de los directorios. Conserva los demás archivos de cada carpeta.**
 
 1. Copia `admin/aportes.php` y después `admin/index.php`. Confirma que se abre el panel y que la cuenta administradora ve **Aportes privados**.
 2. Copia `js/contribute.js`, `contribute.css`, `privacidad/index.html`, `politica-editorial/index.html`, `contribuir/index.html` e `index.html`. La portada conserva las funciones de la primera versión y omite las seis tarjetas repetidas.

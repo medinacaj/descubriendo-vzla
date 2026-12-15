@@ -1,5 +1,7 @@
 # Decisiones del proyecto
 
+- Fijar el enlace de descarga de aportes a la revisión comprobada. Para cambiarla, revisar los nueve archivos y actualizar las huellas de [comprobar_aportes.py](../pulsove/comprobar_aportes.py) junto con la guía de instalación.
+
 - Conservar fuentes, licencias, paleta, identificadores y enlaces de las fichas. Preservar los datos editoriales independientes y las preferencias locales de los visitantes.
 - Publicar en `docs/` exclusivamente la salida pública. Guardar guías e informes en `manual/`. Mantener la comparación binaria con el artefacto de Actions.
 - Conservar como archivo la selección del 9 de noviembre hasta poder revisar nuevas fuentes. Las fotos ilustrativas llevan créditos y las de cada destino requieren evidencia de correspondencia.

@@ -60,3 +60,15 @@ La apertura de Reservas actualiza la lista de confirmaciones, llegadas, saldos, 
 ## Asistencia local
 
 El directorio propone itinerarios por territorio mediante similitud TF-IDF y agrupa visitas que comparten localidad. No calcula distancias ni comprueba horarios. La sugerencia editorial utiliza un clasificador bayesiano entrenado en el navegador con las fichas disponibles. El editor elige la categoría final. No se emplean modelos externos ni se generan descripciones, imágenes o precios automáticamente.
+
+
+## Retratos autorizados de PulsoVE
+
+Después de construir el paquete del panel, se puede preparar un ZIP incremental para la portada. Los JPEG aprobados se leen de la carpeta `fotos/` dentro del archivo privado de origen. Nunca guardar ese archivo en el repositorio ni bajo la raíz web.
+
+```sh
+python3 panel/test_retratos.py
+python3 panel/retratos.py work/panel.zip /ruta/privada/fotos.zip work/retratos.zip
+```
+
+La salida incluye diez imágenes, una hoja de estilos, la portada y el trabajador de servicio con una nueva revisión. Repetir este paso tras reconstruir la portada. Ninguna foto se descarga de redes sociales durante la generación ni durante las visitas. GitHub Pages conserva sus ilustraciones. Si cambia el carrusel, el script detiene la generación para revisar fuentes y permisos.

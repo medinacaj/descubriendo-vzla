@@ -47,3 +47,7 @@ Sobre 4a54541 se añadieron unidades, solicitudes, confirmaciones y cancelacione
 ### Revisión del panel · 14 de diciembre de 2026
 
 El panel de `a834b85` aceptaba dos viajeros tras reducir a uno el cupo de la habitación. Se reprodujo el problema y se verificó la corrección junto con tarifas, pagos y mantenimiento. [Matriz de evidencia de la auditoría #36](REVISION-36-PANEL.md). El directorio público mostró 313 resultados y 25 hospedajes. Esta observación no identifica la versión PHP instalada. Sin instalación ni movimientos de dinero.
+
+### Retratos de PulsoVE · 15 de diciembre de 2026
+
+La portada de PulsoVE se preparó a partir de la distribución de `3307a5a`. Se comprobaron diez retratos en Chromium a 320, 390 y 1280 px, ambos controles del carrusel y las dos tarjetas sin cambios. Pasaron las tres pruebas de `panel/test_retratos.py` y `node --check` del trabajador de servicio. No se repitió la batería completa de npm o de base de datos. La preparación del ZIP no certifica la instalación.

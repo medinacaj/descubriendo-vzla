@@ -38,3 +38,7 @@ La revisión amplía 4a54541. Seguir [las instrucciones de operación](../panel/
 ### Revisión del panel · 14 de diciembre de 2026
 
 Revisar [las pruebas del panel](REVISION-36-PANEL.md) y Actions en #57. La prueba CLI local ya pasó dos veces. Siguen pendientes la prueba en alojamiento aislado, inventario externo y revisión de copias. Antes de integrar, conciliar la documentación con main (`15e79bf` al consultar), la bandeja de #59 y las comprobaciones de #60. No instalar la versión comercial sobre un panel sin identificar.
+
+### Retratos de PulsoVE · 15 de diciembre de 2026
+
+Tras generar el paquete del panel, ejecutar `python3 panel/retratos.py work/panel.zip /ruta/privada/fotos.zip work/retratos.zip`. El segundo argumento es el archivo de referencia aprobado, fuera del sitio y del repositorio. Aplicar la actualización sobre la misma versión del panel. Conservar copia de la portada y de `sw.js` fuera de la carpeta pública. Instalar primero recursos y después portada y caché. Verificar en `/#creadores` las diez fotos y las dos ilustraciones. Si cambia una imagen, revisar el permiso antes de actualizar la huella.

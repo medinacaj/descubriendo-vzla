@@ -29,3 +29,7 @@ El propietario eligió pago directo al hospedaje con verificación manual. Solo 
 ### Revisión del panel · 14 de diciembre de 2026
 
 Las solicitudes de reserva conservan la cotización original. Al confirmar, si el importe vigente difiere o la capacidad resulta insuficiente, se detiene la operación sin asignar inventario. No se recalculan cobros ni se modifican reservas confirmadas. El pago directo sigue bajo verificación manual.
+
+### Retratos de PulsoVE · 15 de diciembre de 2026
+
+El propietario confirmó el permiso de uso en la web de diez fotos de perfil. Cada archivo se vincula al perfil de origen y a su huella SHA-256. Se conservan las ilustraciones y créditos anteriores de Venezuela en Rutas y Augusto Vilera. Quedan fuera el logotipo, la foto de prensa y la galería de trabajo. Los originales no se guardan en el repositorio público. El cambio es específico de PulsoVE.

@@ -22,3 +22,19 @@ Para continuar la rama `mejora/canal-privado-aportes`, basada en `e60bee1`, comp
 **Registro anterior a la confirmación de PulsoVE.** El texto que sigue conserva el identificador de la primera distribución estática. El procedimiento vigente está en [Hosting](HOSTING.md).
 
 Comprobar la integración de `mejora/portada-sin-destinos-repetidos` sobre `0d7068c` del [PR #56](https://github.com/medinacaj/descubriendo-vzla/pull/56). Verificar que las seis fichas siguen en Explorar y en sus estados y que la sección ya no aparece en la portada. Para Namecheap, comprobar la vigencia del ZIP de `publicacion/namecheap` con la portada simplificada (`81625dc`). Seguir la [guía de instalación y verificación](HOSTING.md) cuando se disponga de acceso autorizado al alojamiento. Verificar la raíz exclusiva del subdominio antes de copiar archivos. Registrar la revisión realmente instalada, la respuesta HTTPS y las pruebas de navegación. Comprobar los aportes por separado.
+
+## PulsoVE · 14 de diciembre de 2026 · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
+
+Consultar [las instrucciones del panel](../panel/README.md) antes de publicar. Conservar la base privada y la extensión cuando se regenere la guía. Confirmar la activación del propietario, los permisos y el formulario de propuestas. No exponer códigos de acceso. Las siguientes mejoras comerciales deben distinguir solicitudes, acuerdos y dinero recibido. El panel no sustituye al generador de las 313 fichas base.
+
+### Ampliación del catálogo en cPanel
+
+Para retomar la ampliación del [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57), revisar [panel/README.md](../panel/README.md). Base principal 69e8878 y trabajo anterior 968eadb. La cuenta original se activó posteriormente. La ampliación del catálogo aún requiere validación en alojamiento aislado, revisión de permisos, retención, caché, regeneración de rutas y capacidad. No se desplegó ni se fusionó.
+
+### Reservas y pago directo · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
+
+La revisión amplía 4a54541. Seguir [las instrucciones de operación](../panel/README.md), comprobar los resultados de Actions, probar el alojamiento en una cuenta aislada con datos sintéticos y comprobar la ejecución CLI antes de activar cron. Pendientes la revisión de retención y la conciliación del inventario externo. No fusionar ni instalar sin decisión del propietario.
+
+### Revisión del panel · 14 de diciembre de 2026
+
+Revisar [las pruebas del panel](REVISION-36-PANEL.md) y Actions en #57. La prueba CLI local ya pasó dos veces. Siguen pendientes la prueba en alojamiento aislado, inventario externo y revisión de copias. Antes de integrar, conciliar la documentación con main (`15e79bf` al consultar), la bandeja de #59 y las comprobaciones de #60. No instalar la versión comercial sobre un panel sin identificar.

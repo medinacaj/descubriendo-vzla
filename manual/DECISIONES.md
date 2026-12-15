@@ -13,3 +13,19 @@
 - En la copia de GitHub Pages, si se habilita un canal externo, conectar un solo formulario alojado desde la [configuración de aportes](APORTES.md). El enlace se abre cuando el visitante lo decide, sin transferencia automática del borrador ni precarga del proveedor. Con el canal desactivado, conservar la copia local y explicar que no se ha enviado nada.
 - El propietario confirmó `descubriendovenezuela.pulsove.site` como destino de la guía y eligió una bandeja privada en su panel. La dirección de Incotic y su ZIP son históricos. Para PulsoVE, mantener la sesión de administración, separar los aportes de ventas y evitar correo público, reenvíos automáticos o publicación automática. Generar una distribución estática separada, sin modificar la salida de Pages ni los demás sitios del dominio. Aislar la caché por instalación y limitarla al inventario público. Mantener el ZIP, el repositorio y la configuración privada fuera de la raíz web.
 - Conservar las seis fichas de la antigua selección «Más allá de los destinos conocidos» en Explorar y en sus estados. El propietario pidió retirar la sección repetida de la portada para acortar el recorrido.
+
+## PulsoVE · 14 de diciembre de 2026 · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
+
+Cada adaptación debe considerar el objetivo de generar ingresos sin comprometer la confianza editorial. Ofrecer espacios comerciales identificados, separados de las fichas documentales, con vigencia, autorización y medición agregada. La instalación de PulsoVE usa PHP y SQLite privados para la extensión. Mantener fuentes y catálogo originales. Los cobros se registran de forma manual y los clics no se facturan.
+
+### Ampliación del catálogo en cPanel
+
+El [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57) concilia el panel de 968eadb con main 69e8878. Se conservan los identificadores de content/places.json, el origen documental, las versiones y los datos de Pages y Next. El gestor asignado solo prepara borradores de su ficha. Las solicitudes no confirman reservas. Los planes se registran manualmente y no hay cobros. Las ediciones dinámicas no se propagan automáticamente a las distribuciones estáticas.
+
+### Reservas y pago directo · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
+
+El propietario eligió pago directo al hospedaje con verificación manual. Solo el gestor asignado y administración pueden registrar abonos y devoluciones ya verificados. No se integran pasarelas. Solo las confirmaciones bloquean unidades. Se adoptó USD para las tarifas por noche y 24 horas para la vigencia máxima de solicitudes. La decisión de fusionar e instalar sigue pendiente.
+
+### Revisión del panel · 14 de diciembre de 2026
+
+Las solicitudes de reserva conservan la cotización original. Al confirmar, si el importe vigente difiere o la capacidad resulta insuficiente, se detiene la operación sin asignar inventario. No se recalculan cobros ni se modifican reservas confirmadas. El pago directo sigue bajo verificación manual.

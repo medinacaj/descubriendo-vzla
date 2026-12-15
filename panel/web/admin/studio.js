@@ -652,10 +652,12 @@
           !x.name ||
           !/^\d+$/.test(x.capacity) ||
           +x.capacity < 1 ||
-          (x.price && !(+x.price >= 0)),
+          (x.price && !/^\d{1,7}([.,]\d{1,2})?$/.test(x.price.trim())),
       )
     )
-      throw Error("Revisa las habitaciones.");
+      throw Error("Revisa el nombre, la capacidad y la tarifa. Usa hasta 7 cifras y 2 decimales, sin separador de miles.");
+    for (const room of d.rooms)
+      room.price = (room.price || "").trim().replace(",", ".");
     if (d.gallery.some((x) => !x.alt.trim() || !x.credit.trim()))
       throw Error("Completa créditos y descripción de las fotos.");
     if (status === "trash" && !confirm("¿Mover esta ficha a la papelera?"))

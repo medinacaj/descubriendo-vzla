@@ -31,3 +31,7 @@ El [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57) actualiza 96
 ### Reservas y pago directo · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
 
 Sobre 4a54541 se añadieron unidades, solicitudes, confirmaciones y cancelaciones, consulta privada, pagos manuales, vencimientos, recordatorios, sugerencia de categoría e itinerarios. Se verificó la [validación remota de la base](https://github.com/medinacaj/descubriendo-vzla/actions/runs/49258704745). Las pruebas locales de la ampliación pasaron con PHP 8.2 WASM, SQLite de prueba, jsdom y Chromium, incluidas dos sesiones, solapamiento, saldo y devolución. No se realizaron operaciones en producción.
+
+### Revisión del panel · 14 de diciembre de 2026
+
+El panel de `a834b85` aceptaba dos viajeros tras reducir a uno el cupo de la habitación. Se reprodujo el problema y se verificó la corrección junto con tarifas, pagos y mantenimiento. [Matriz de evidencia de la auditoría #36](REVISION-36-PANEL.md). El directorio público mostró 313 resultados y 25 hospedajes. Esta observación no identifica la versión PHP instalada. Sin instalación ni movimientos de dinero.

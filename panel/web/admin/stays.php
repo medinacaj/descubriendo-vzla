@@ -22,9 +22,13 @@ function cashUSD($n)
 {
     return "USD " . number_format($n / 100, 2, ",", ".");
 }
+function validAmount($v)
+{
+    return preg_match('/^\d{1,7}(?:[.,]\d{1,2})?$/D', $v) === 1;
+}
 function cents($v)
 {
-    if (!preg_match('/^\d{1,7}(?:[.,]\d{1,2})?$/D', $v)) {
+    if (!validAmount($v)) {
         return 0;
     }
     $num = explode(".", str_replace(",", ".", $v));
@@ -52,6 +56,15 @@ function choices($place)
         }
     }
     return $rooms;
+}
+// Leer la tarifa y la capacidad publicadas dentro de la transacción de escritura.
+function currentQuote($slug, $name, $qty, $nights)
+{
+    $rooms = choices((records(true) + baseRecords())[$slug] ?? []);
+    if (!isset($rooms[$name]) || $qty > (int) $rooms[$name]["capacity"]) {
+        return 0;
+    }
+    return cents($rooms[$name]["price"]) * $nights;
 }
 function occupied($unit, $a, $b)
 {
@@ -184,16 +197,9 @@ if ($view === "stay") {
                 stop("Revisa el correo y el consentimiento.");
             }
             $db->exec("BEGIN IMMEDIATE");
-            $rooms = choices((records(true) + baseRecords())[$topic] ?? []);
-            $total = isset($rooms[$room])
-                ? cents($rooms[$room]["price"]) * $days
-                : 0;
+            $total = currentQuote($topic, $room, $qty, $days);
             $unit = null;
-            if (
-                $total > 0 &&
-                $expected === (string) $total &&
-                $qty <= (int) $rooms[$room]["capacity"]
-            ) {
+            if ($total > 0 && $expected === (string) $total) {
                 foreach (
                     run(
                         "SELECT id FROM units WHERE active=1 AND slug=? AND room=? ORDER BY id",
@@ -378,10 +384,16 @@ if ($post) {
             if (
                 $s["state"] !== "Pendiente" ||
                 $s["deadline"] <= time() ||
-                $s["start"] < $today ||
-                !isset($rooms[$s["room"]])
+                $s["start"] < $today
             ) {
                 $rollback("Solicitud vencida o no disponible");
+            }
+            $nights = (new DateTimeImmutable($s["start"]))->diff(
+                new DateTimeImmutable($s["end"]),
+            )->days;
+            $total = currentQuote($mine, $s["room"], $s["pax"], $nights);
+            if ($total <= 0 || $total !== (int) $s["total"]) {
+                $rollback("Cambió la habitación, la capacidad o la tarifa. Revisa la ficha con el viajero antes de solicitar de nuevo.");
             }
             $unit = null;
             foreach (

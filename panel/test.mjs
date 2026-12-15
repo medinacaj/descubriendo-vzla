@@ -1,3 +1,4 @@
+import { checkMaintenance } from "./maintenance-test.mjs";
 import { loadNodeRuntime } from "@php-wasm/node";
 import { PHP } from "@php-wasm/universal";
 export const php = new PHP(
@@ -142,7 +143,24 @@ try {
   )[1];
   await check(stay, booking, 303);
   assert.match((await request(schedule)).text, /Confirmación pendiente/);
-  await check(schedule, { action: "confirmStay", key: 1 }, 303);
+  async function publishRoom(rev, capacity, price) {
+    const data = JSON.stringify({
+      ...doc,
+      rooms: [{ name: "Doble", capacity, price }],
+    });
+    await check(path, { ...save, mode: "live", rev, data }, 200);
+  }
+  const confirm = { action: "confirmStay", key: 1 };
+  await publishRoom(4, "1", "30");
+  await check(schedule, confirm, 409);
+  await publishRoom(5, "2", "31");
+  await check(schedule, confirm, 409);
+  assert.match(
+    (await request("?v=status", { action: "lookup", code: receipt })).text,
+    /Pendiente/,
+  );
+  await publishRoom(6, "2", "30,00");
+  await check(schedule, confirm, 303);
   await check(schedule, { action: "confirmStay", key: 2 }, 409);
   await check(stay, booking, 409);
   await check(stay, { ...booking, start: day(2), end: day(4) }, 303);
@@ -154,6 +172,8 @@ try {
     reference: "DEMO-1",
     verified: "on",
   };
+  await check(schedule, { ...pay, verified: "" }, 400);
+  await check(schedule, { ...pay, amount: "20.255" }, 400);
   await check(schedule, pay, 303);
   await check(schedule, pay, 409);
   await check(schedule, { ...pay, amount: 42, reference: "DEMO-2" }, 409);
@@ -162,7 +182,14 @@ try {
   assert.doesNotMatch(proof.text, /guest@|DEMO-1/);
   await check(schedule, { action: "cancelStay", key: 1 }, 303);
   assert.match((await request(schedule)).text, /Revisar devolución/);
+  await check(schedule, { ...pay, reference: "CANCEL" }, 409);
+  await check(
+    schedule,
+    { ...pay, action: "refund", amount: "20,26", reference: "EXCESS" },
+    409,
+  );
   await check(schedule, { ...pay, action: "refund", reference: "DEMO-3" }, 303);
+  assert.doesNotMatch((await request(schedule)).text, /Revisar devolución/);
   await check(schedule, { action: "confirmStay", key: 2 }, 303);
   await check(schedule, { ...pay, action: "refund", reference: "DEMO-4" }, 409);
   console.log(
@@ -318,6 +345,7 @@ try {
     JSON.parse((await request("?v=feed&area=coro")).text)[0].kind,
     "actualizacion",
   );
+  await checkMaintenance(php);
   console.log("OK");
   process.exit(0);
 } catch (e) {

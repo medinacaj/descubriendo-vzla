@@ -23,3 +23,7 @@ El [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57) concilia el 
 ### Reservas y pago directo · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
 
 El propietario eligió pago directo al hospedaje con verificación manual. Solo el gestor asignado y administración pueden registrar abonos y devoluciones ya verificados. No se integran pasarelas. Solo las confirmaciones bloquean unidades. Se adoptó USD para las tarifas por noche y 24 horas para la vigencia máxima de solicitudes. La decisión de fusionar e instalar sigue pendiente.
+
+### Revisión del panel · 14 de diciembre de 2026
+
+Las solicitudes de reserva conservan la cotización original. Al confirmar, si el importe vigente difiere o la capacidad resulta insuficiente, se detiene la operación sin asignar inventario. No se recalculan cobros ni se modifican reservas confirmadas. El pago directo sigue bajo verificación manual.

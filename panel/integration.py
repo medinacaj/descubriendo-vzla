@@ -11,7 +11,7 @@ with sync_playwright() as p:
  t.locator('[href="/admin/?v=studio"]').click()
  def click(a,x=''):t.locator('[data-a="'+a+'"]'+('[data-x="'+x+'"]' if x else '')).first.click()
  def field(k,v):t.locator('[data-field="'+k+'"]').fill(v)
- t.wait_for_selector('.item');click('nav','Hospedajes');t.locator('[type=search]').fill('ranchos');click('edit','los-ranchos-de-chano');click('tab','Habitaciones');click('room');field('rooms.0.name','Doble de prueba');field('rooms.0.price','35');click('tab','Galería')
+ t.wait_for_selector('.item');click('nav','Hospedajes');t.locator('[type=search]').fill('ranchos');click('edit','los-ranchos-de-chano');click('tab','Habitaciones');click('room');field('rooms.0.name','Doble de prueba');field('rooms.0.price','35,25');click('tab','Galería')
  t.locator('#photos').set_input_files([str(x) for x in list(Path('preview/media').glob('*.webp'))[:2]])
  for i in range(2):
   field('gallery.%s.credit'%i,'Solo para prueba');field('gallery.%s.alt'%i,'Imagen '+str(i))
@@ -51,7 +51,7 @@ with sync_playwright() as p:
  visitor.goto(url+'/admin/?v=status')
  visitor.locator('[name=code]').fill(code)
  visitor.locator('button').click()
- visitor.get_by_text('Saldo USD 20,00',exact=True).wait_for()
+ visitor.get_by_text('Saldo USD 20,25',exact=True).wait_for()
  print('OK: recomendación, clasificación, dos sesiones independientes, reserva y saldo')
  visitor.goto(url+'/admin/?v=opinar&slug=los-ranchos-de-chano&tipo=opinion')
  visitor.locator('[name=email]').fill('visitante@example.org')

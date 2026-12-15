@@ -463,9 +463,9 @@ fetch("/admin/?v=blocks")
                 (h) =>
                   (!n || +h.capacity >= +n) &&
                   (!m ||
-                    ((i.currency || "USD") === "USD" &&
+                    ((i.currency || "USD").toUpperCase() === "USD" &&
                       h.price !== "" &&
-                      +h.price <= +m)),
+                      Number(String(h.price).replace(",", ".")) <= +m)),
               )),
         )
         .sort(

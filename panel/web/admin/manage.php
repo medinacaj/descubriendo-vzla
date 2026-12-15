@@ -225,10 +225,12 @@ foreach (
             (!$out["name"] ||
                 !ctype_digit($out["capacity"]) ||
                 (int) $out["capacity"] < 1 ||
-                ($out["price"] !== "" &&
-                    (!is_numeric($out["price"]) || (float) $out["price"] < 0)))
+                ($out["price"] !== "" && !validAmount($out["price"])))
         ) {
             stop("Revisa habitación, capacidad o tarifa");
+        }
+        if ($field === "rooms") {
+            $out["price"] = str_replace(",", ".", $out["price"]);
         }
         $d[$field][] = $out;
     }

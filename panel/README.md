@@ -34,7 +34,7 @@ Usar exclusivamente archivos públicos generados y datos de prueba. En un entorn
 bash panel/verify.sh work/hosting
 ```
 
-Las pruebas cubren reservas en sesiones independientes, solapamientos, pagos directos, devoluciones, recomendaciones, activación, control de acceso, versiones concurrentes, borradores, papelera, publicación, gestión de usuarios, campañas, consultas, opiniones, edición de portada, fotos múltiples, tarifas y búsqueda. Se bloquea el service worker en la prueba HTTPS local. Revisar aparte caché, red lenta y dispositivos reales.
+Las pruebas cubren reservas en sesiones independientes, solapamientos, pagos directos, devoluciones, recomendaciones, activación, control de acceso, versiones concurrentes, borradores, papelera, publicación, gestión de usuarios, campañas, consultas, opiniones, edición de portada, fotos múltiples, tarifas y búsqueda. La prueba de mantenimiento ejecuta PHP CLI dos veces en WebAssembly con una copia desechable de la base del ensayo. Comprueba vencimiento, depuración de contactos y conservación de movimientos. Se bloquea el service worker en la prueba HTTPS local. Revisar aparte caché, red lenta y dispositivos reales.
 
 ## Antes de instalar
 
@@ -47,10 +47,10 @@ Las pruebas cubren reservas en sesiones independientes, solapamientos, pagos dir
 
 ## Operar las reservas
 
-1. Publicar una habitación con nombre único, capacidad y tarifa positiva en USD por noche. Verificar las condiciones directamente con el establecimiento. Las tarifas son por unidad, sin cálculo de impuestos, extras ni conversiones.
+1. Publicar una habitación con nombre único, capacidad y tarifa positiva en USD por noche. Verificar las condiciones directamente con el establecimiento. La tarifa admite hasta siete cifras enteras y dos decimales, con coma o punto y sin separadores de miles. Las tarifas son por unidad, sin cálculo de impuestos, extras ni conversiones.
 2. En **Reservas y pagos**, elegir la ficha y habilitar una unidad física por habitación vendible. El identificador interno debe ser único dentro del hospedaje. No habilitar unidades que no estén bajo control del gestor. No hay sincronización con otros canales.
 3. Desde la ficha, el visitante elige fechas y cantidad de personas. La solicitud no retiene inventario. Su código de consulta se muestra una vez y el servidor conserva únicamente su huella. La estancia admite de 1 a 60 noches con entrada hasta dos años después de la fecha actual.
-4. El gestor comprueba la disponibilidad externa, coordina con el cliente y confirma en la guía. Las solicitudes vencen a las 24 horas o al pasar el día de llegada, según la hora de Caracas. La confirmación usa una transacción de escritura y vuelve a comprobar el inventario. La salida no bloquea la noche siguiente. Para renombrar un tipo de habitación, primero conciliar las reservas y pausar sus unidades.
+4. El gestor comprueba la disponibilidad externa, coordina con el cliente y confirma en la guía. Las solicitudes vencen a las 24 horas o al pasar el día de llegada, según la hora de Caracas. La confirmación usa una transacción de escritura y vuelve a comprobar el inventario, la capacidad y el importe publicado. Si la habitación deja de admitir al grupo o cambia el total, la solicitud queda pendiente con su importe original. Coordina con el viajero antes de cancelar y solicitar de nuevo. La salida no bloquea la noche siguiente. Para renombrar un tipo de habitación, primero conciliar las reservas y pausar sus unidades.
 5. El viajero paga directamente al hospedaje. Verificar el abono por un canal confiable antes de registrar importe y referencia interna. No introducir datos de tarjeta, datos bancarios ni comprobantes con información personal. Los pagos parciales reducen el saldo. Cada referencia es única por solicitud. La cancelación libera el inventario. Registrar la devolución solo después de haberla efectuado por el canal original. El sistema no transfiere dinero, emite facturas ni confirma pagos automáticamente.
 
 ## Automatizaciones

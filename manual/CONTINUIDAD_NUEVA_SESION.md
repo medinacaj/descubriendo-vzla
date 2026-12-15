@@ -26,3 +26,7 @@ Para retomar la ampliación del [PR #57](https://github.com/medinacaj/descubrien
 ### Reservas y pago directo · [PR #57](https://github.com/medinacaj/descubriendo-vzla/pull/57)
 
 La revisión amplía 4a54541. Seguir [las instrucciones de operación](../panel/README.md), comprobar los resultados de Actions, probar el alojamiento en una cuenta aislada con datos sintéticos y comprobar la ejecución CLI antes de activar cron. Pendientes la revisión de retención y la conciliación del inventario externo. No fusionar ni instalar sin decisión del propietario.
+
+### Revisión del panel · 14 de diciembre de 2026
+
+Revisar [las pruebas del panel](REVISION-36-PANEL.md) y Actions en #57. La prueba CLI local ya pasó dos veces. Siguen pendientes la prueba en alojamiento aislado, inventario externo y revisión de copias. Antes de integrar, conciliar la documentación con main (`15e79bf` al consultar), la bandeja de #59 y las comprobaciones de #60. No instalar la versión comercial sobre un panel sin identificar.

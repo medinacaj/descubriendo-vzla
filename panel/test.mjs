@@ -135,7 +135,12 @@ try {
   booking.quote = "6000";
   assert.match(
     (await request(stay, { ...booking, action: "searchStay" })).text,
-    /60,00/,
+    /60,00.*2 noches · 1 unidad disponible/s,
+  );
+  assert.match(
+    (await request(stay, { ...booking, action: "searchStay", end: day(1) }))
+      .text,
+    /30,00.*1 noche · 1 unidad disponible/s,
   );
   await check(stay, booking, 303);
   const receipt = (await request(stay + "&received=1")).text.match(

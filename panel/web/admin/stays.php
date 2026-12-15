@@ -98,7 +98,7 @@ function showStay($r)
                 $r["end"] .
                 " · " .
                 $r["pax"] .
-                " huéspedes",
+                ((int) $r["pax"] === 1 ? " huésped" : " huéspedes"),
         ) .
         "</p><p>Importe acordado " .
         cashUSD($r["total"]) .
@@ -293,9 +293,10 @@ if ($view === "stay") {
                 cashUSD($total) .
                 "</h2><p>" .
                 $days .
-                " noches · " .
+                ($days === 1 ? " noche · " : " noches · ") .
                 $count .
-                " unidades disponibles en la guía</p><p>" .
+                ($count === 1 ? " unidad disponible" : " unidades disponibles") .
+                " en la guía</p><p>" .
                 h($place["policies"] ?? "") .
                 "</p>";
             foreach (

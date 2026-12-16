@@ -264,7 +264,13 @@ describe("Pages con URLs permanentes",()=>{
   const balance=await readFile("docs/layout-balance.css","utf8");
   expect(balance).toContain(".explorer-saved-toggle");
   expect(balance).toContain(".trip-planner__checks");
-  expect(home).toContain('class="experience-shortcuts"');
+  expect(home).toContain('<main id="contenido"><section class="atlas-home"');
+  expect(home).toContain('src="/descubriendo-vzla/atlas/inicio.js"');
+  expect(home).toContain('href="/descubriendo-vzla/atlas/inicio.css"');
+  expect(home).not.toContain('class="experience-shortcuts"');
+  expect(home).not.toContain('class="cinematic-hero__categories"');
+  const atlas = await readFile("docs/atlas/index.html","utf8");
+  expect(atlas.match(/id="themes"/g)).toHaveLength(1);
   expect((await stat("docs/base.css")).size).toBeGreaterThan(10000);
   const robots=await readFile("docs/robots.txt","utf8");
   expect(robots).toContain("Sitemap: https://medinacaj.github.io/descubriendo-vzla/sitemap.xml");

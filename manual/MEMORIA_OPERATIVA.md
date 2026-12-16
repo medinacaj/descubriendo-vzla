@@ -1,5 +1,11 @@
 # Memoria operativa · 14 de diciembre de 2026
 
+### Administración de PulsoVE · 16 de diciembre de 2026
+
+Sobre `3bd0287` (atlas integrado en #62), la rama `mejora/admin-claro-20261216` unifica la navegación, el acceso y las vistas privadas del panel PHP. La interfaz observada en PulsoVE incluía catálogo, reservas y aportes. El paquete de actualización recompone los enlaces de la bandeja y cambia solo cinco archivos.
+
+En un entorno local desechable pasaron `panel/verify.sh` con Chromium y PHP 8.2 en WebAssembly, las pruebas de administración, edición y gestión de hospedajes, y el control de sintaxis de los dos scripts. Se comprobó el ajuste de la interfaz a anchos entre 320 y 1300 píxeles. La integración local con aportes pasó la prueba de recepción, privacidad por perfil, reintento, revisión, reapertura y borrado. Se adaptó el paso que abre Equipo en la prueba temporal. Se verificaron los cinco archivos antes y después con referencias locales. Sin ejecución local de la suite Next/PostGIS en esta revisión. El ensayo no acredita la instalación en el alojamiento.
+
 ### Verificación de PulsoVE · 14 de diciembre de 2026
 
 El [PR #59](https://github.com/medinacaj/descubriendo-vzla/pull/59) se integró en main en `15e79bf`. La página pública /contribuir/ todavía mostró el envío desactivado y la opción de copiar. No se enviaron datos. En `mejora/comprobar-aportes-pulsove` pasaron siete pruebas de Python y la comparación de los nueve archivos de `739bdd0`. Se comprobó la sintaxis de ambos scripts JS y se reprodujo admin/index.php con el controlador inicial. Sin acceso al sistema de archivos del servidor ni despliegue. No se ejecutaron las suites de Node, PHP, PostgreSQL ni Pages en esta revisión del comprobador.

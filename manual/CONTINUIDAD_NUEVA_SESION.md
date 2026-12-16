@@ -1,5 +1,7 @@
 # Cómo retomar el proyecto
 
+**16 de diciembre de 2026 · Panel PHP.** Base `3bd0287`. Consultar el [cambio de administración](https://github.com/medinacaj/descubriendo-vzla/compare/3bd0287...mejora/admin-claro-20261216) y sus comprobaciones. Para PulsoVE usar el [procedimiento del panel ampliado con aportes](../panel/README.md). Contrastar el estado de los cinco archivos del alojamiento y del respaldo antes de aplicar cambios. El despliegue de Pages es independiente del panel PHP. El apartado del 14 de diciembre describe la revisión anterior.
+
 **14 de diciembre de 2026.** #59 ya está integrado. La página de aportes de PulsoVE seguía en modo borrador. Antes de instalar, contrastar una copia privada del servidor con la distribución original según [Hosting](HOSTING.md). Verificar después los nueve archivos y la entrega privada con autorización. Mantener #57 separado.
 
 1. Confirmar el ID de repositorio 1445188413, el SHA de main, las ramas, los PR abiertos y los resultados de Actions. Revisar el estado local antes de integrar cambios.

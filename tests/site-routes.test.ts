@@ -16,7 +16,10 @@ describe("Pages con URLs permanentes",()=>{
   expect(home).toContain("Destinos destacados");
   expect(home).not.toContain("territory-map-promo");
   expect(home).toContain('class="travel-link"');
-  expect(home.match(/data-journey=/g)).toHaveLength(4);
+  expect(home).not.toContain("data-journey=");
+  expect(home.match(/data-feast=/g)).toHaveLength(4);
+  expect(home).toContain('href="#agenda">Calendario</a>');
+  expect(home).toContain('href="https://www.linkedin.com/in/medinacaj/"');
   expect(home.match(/https:\/\/ich\.unesco\.org\/es\/RL\//g)).toHaveLength(4);
   expect(home).toContain('id="stay-region"');
   expect(home).toContain('class="stay-nav" href="#hospedajes"');
@@ -64,7 +67,9 @@ describe("Pages con URLs permanentes",()=>{
    expect(guide).toContain("Posadas y planes para compartir");
    expect(guide).toContain("sin reservas ni disponibilidad asumida"); 
    expect(guide).toContain("verificables");
-   expect(home).toContain("Escapadas para compartir");
+   expect(home).not.toContain("Escapadas para compartir");
+   expect(home).not.toContain("Posadas y planes en familia");
+   expect(home).toContain('id="stay-all"');
    expect(home).toContain('href="/descubriendo-vzla/posadas/"');
    expect(sitemap).toContain(base+"posadas/");
    for(const id of ids){

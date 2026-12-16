@@ -104,14 +104,15 @@ try {
     await tripPage.goto(origin);
     const home = tripPage.frameLocator(".atlas-home iframe");
     await expect(home.locator(".destination-links a")).toHaveAttribute("href",/^https:\/\/www\.google\.com\/search\?q=/);
-    await tripPage.locator(".ideas summary").first().click();
-    for (let repeat = 0; repeat < 2; repeat++) {
-      await tripPage.locator("[data-journey]").first().click();
-      await expect(home.locator("#modal .tripRow")).toHaveCount(3);
-      await expect(home.locator(".guide-extra")).toHaveAttribute("href",origin+"explorar/?guardados=1&plan=1");
-      await home.locator("#close").click();
-      await expect(tripPage.locator(".travel-link b")).toHaveText("3");
-    }
+    await expect(tripPage.locator(".journey, .ideas, [data-journey], .stay-foot a")).toHaveCount(0);
+    await expect(tripPage.locator('header a[href="#agenda"]')).toHaveText("Calendario");
+    await expect(tripPage.locator('footer a.site-author')).toHaveAttribute("href","https://www.linkedin.com/in/medinacaj/");
+    for(let i=0;i<3;i++) await tripPage.locator(".stay-save").nth(i).click();
+    await expect(tripPage.locator(".travel-link b")).toHaveText("3");
+    await tripPage.locator(".travel-link").click();
+    await expect(home.locator("#modal .tripRow")).toHaveCount(3);
+    await expect(home.locator(".guide-extra")).toHaveAttribute("href",origin+"explorar/?guardados=1&plan=1");
+    await home.locator("#close").click();
     await tripPage.reload();
     await expect(tripPage.locator(".travel-link b")).toHaveText("3");
     await tripPage.locator(".travel-link").click();
@@ -137,13 +138,13 @@ try {
     await stays.locator("button[data-type=campo]").click();
     await expect(stays.locator("li:visible")).toHaveCount(2);
     await stays.locator("#stay-reset").click();
-    const favorite=stays.locator(".stay-save").first();
+    await stays.locator("#stay-all").click();
+    const favorite=stays.locator(".stay-save").nth(3);
     await favorite.click();
     await expect(favorite).toHaveAttribute("aria-pressed","true");
     await expect(tripPage.locator(".travel-link b")).toHaveText("4");
     await favorite.click();
     await expect(tripPage.locator(".travel-link b")).toHaveText("3");
-    await tripPage.locator("#stay-all").click();
     await expect(tripPage.locator(".stays li:visible")).toHaveCount(allPlaces.filter(p=>p.category==="Hospedaje").length);
     await tripPage.locator("#stay-region").selectOption("Falcón");
     await expect(tripPage.locator(".stays li:visible:not([data-region='Falcón'])")).toHaveCount(0);
@@ -174,7 +175,11 @@ try {
     await expect(page.locator("body")).toHaveCSS("background-color","rgb(255, 248, 241)");
     await expect(page.locator(".editor-picks .section-head h2")).toHaveCSS("color","rgb(16, 39, 70)");
     await expect(page.locator('.cinematic-hero,.experience-shortcuts,.territory-map-promo,header a[href$="/mapa/"]')).toHaveCount(0);
-    await expect(page.locator(".ideas details, #agenda .fiestas a")).toHaveCount(8);
+    await expect(page.locator("#agenda .fiestas a[data-start] > svg")).toHaveCount(4);
+    const dates=await page.locator(".fiestas a").evaluateAll(rows=>rows.map(row=>row.dataset.start));
+    expect(dates).toEqual([...dates].sort());
+    const widths=await page.evaluate(()=>[".editor-picks .place-card",".editorial-news__card"].map(selector=>document.querySelector(selector).getBoundingClientRect().width));
+    expect(Math.abs(widths[0]-widths[1])).toBeLessThan(2);
     await expect(page.locator("main#contenido > .atlas-home:first-child iframe")).toHaveCount(1);
     await expect(page.frameLocator(".atlas-home iframe").locator("#themes")).toHaveCount(1);
     await expect(page.getByRole("heading", { name: "Noticias de nuestra Venezuela." })).toBeVisible();

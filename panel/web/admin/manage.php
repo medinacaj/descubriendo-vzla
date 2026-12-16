@@ -21,7 +21,7 @@ if ($view === "studio") {
         h($_SESSION["csrf"]) .
         '"><title>Venezuela en el Mapa · Catálogo</title><link rel="stylesheet" href="studio.css?v=261215"><body><div id="app"' .
         ($owner && is_file(__DIR__ . "/aportes.php") ? " data-inbox" : "") .
-        '>Cargando catálogo…</div><script src="editor.js?v=261215"></script><script src="studio.js?v=261215"></script></body></html>';
+        '>Cargando catálogo…</div><script src="editor.js?v=261215"></script><script src="studio.js?v=261216b"></script></body></html>';
     exit();
 }
 if ($view === "records" && $partner) {
@@ -165,6 +165,22 @@ foreach (
 foreach (["title", "kind", "region"] as $k) {
     if (!$d[$k]) {
         stop("Faltan datos básicos");
+    }
+}
+// El campo de texto subtype se conserva para detalles de las fichas antiguas.
+if ($d["kind"] === "Hospedaje" && array_key_exists("stayTypes", $input)) {
+    $types = $input["stayTypes"];
+    if (!is_array($types) || count($types) > 4 || ($mode === "live" && !$types)) {
+        stop("Revisa los tipos de hospedaje");
+    }
+    $d["stayTypes"] = [];
+    foreach ($types as $type) {
+        if (!in_array($type, ["posada", "hotel", "campo", "otro"], true)) {
+            stop("Tipo de hospedaje desconocido");
+        }
+        if (!in_array($type, $d["stayTypes"], true)) {
+            $d["stayTypes"][] = $type;
+        }
     }
 }
 foreach (["website", "video"] as $k) {

@@ -2,6 +2,87 @@
 (() => {
   const host = document.querySelector(".atlas-home");
   if (!host || window !== window.top) return;
+  // Fechas tradicionales en Venezuela, independientes de la zona del viajero.
+  function calendar() {
+    const grid = document.querySelector(".fiestas");
+    if (!grid) return;
+    const day = 86400000;
+    const local = new Intl.DateTimeFormat("sv-SE", {
+      timeZone: "America/Caracas",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    const fmt = new Intl.DateTimeFormat("es-VE", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    // Cálculo gregoriano de Pascua (Meeus/Jones/Butcher).
+    function easter(y) {
+      const a = y % 19,
+        b = Math.floor(y / 100),
+        c = y % 100,
+        d = Math.floor(b / 4),
+        f = Math.floor((b + 8) / 25),
+        g = Math.floor((b - f + 1) / 3),
+        h = (19 * a + b - d - g + 15) % 30,
+        l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - (c % 4)) % 7,
+        m = Math.floor((a + 11 * h + 22 * l) / 451),
+        n = h + l - 7 * m + 114;
+      return Date.UTC(y, Math.floor(n / 31) - 1, (n % 31) + 1);
+    }
+    function range(key, y) {
+      const start = {
+        carnaval: easter(y) - 48 * day,
+        corpus: easter(y) + 60 * day,
+        juan: Date.UTC(y, 5, 23),
+        pedro: Date.UTC(y, 5, 29),
+      }[key];
+      return [start, start + (key === "carnaval" || key === "juan" ? day : 0)];
+    }
+    let previous;
+    function update() {
+      const date = local.format(new Date());
+      if (date === previous) return;
+      previous = date;
+      const today = Date.parse(date + "T00:00:00Z"),
+        year = new Date(today).getUTCFullYear();
+      const events = [...grid.querySelectorAll("[data-feast]")]
+        .map((card) => {
+          const key = card.dataset.feast;
+          let [start, end] = range(key, year);
+          if (end < today) [start, end] = range(key, year + 1);
+          card.dataset.start = new Date(start).toISOString().slice(0, 10);
+          const label = card.querySelector(".feast-date");
+          label.textContent = fmt.formatRange(start, end);
+          card.toggleAttribute("data-today", start <= today);
+          return { card, start };
+        })
+        .sort((a, b) => a.start - b.start);
+      events.forEach(({ card }, idx) => {
+        if (grid.children[idx] !== card)
+          grid.insertBefore(card, grid.children[idx]);
+      });
+    }
+    update();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) update();
+    });
+    window.setInterval(update, 60000);
+  }
+  calendar();
+
+  // Conservar los resúmenes completos y los créditos en tarjetas compactas.
+  for (const p of document.querySelectorAll(".editorial-news__body > h3 + p")) {
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Resumen";
+    summary.tabIndex = 0;
+    p.replaceWith(details);
+    details.append(summary, p);
+  }
   const stayPanel = prepareStays();
   const fallback = host.querySelector(".atlas-fallback");
   const url = new URL(fallback.querySelector("a").href);
@@ -126,7 +207,7 @@
       const active = !!region.value || !!needle || type !== "all";
       const matches = rows.filter(
         (row) =>
-          (type === "all" || row.dataset.type === type) &&
+          (type === "all" || row.dataset.type.split(" ").includes(type)) &&
           (!region.value || row.dataset.region === region.value) &&
           (!needle ||
             simplify(
@@ -151,6 +232,13 @@
     }
     function refresh() {
       rows = [...list.querySelectorAll("li[data-stay-id]")];
+      for (const button of types) {
+        const key = button.dataset.type;
+        button.hidden =
+          key !== "all" &&
+          !rows.some((row) => row.dataset.type.split(" ").includes(key));
+        if (button.hidden && key === type) type = "all";
+      }
       const before = region.value;
       const regions = [
         ...new Set(rows.map((r) => r.dataset.region).filter(Boolean)),
@@ -357,24 +445,6 @@
       e.preventDefault();
       get("trip").click();
     };
-    // Usar el controlador de favoritos del Atlas sin copiar su almacenamiento.
-    for (const control of document.querySelectorAll("[data-journey]")) {
-      control.hidden = false;
-      control.onclick = () => {
-        get("trip").click();
-        for (const id of control.dataset.journey.split(",")) {
-          const p = places.get(id);
-          if (
-            p &&
-            ![...modal.querySelectorAll("[data-save]")].some(
-              (b) => b.dataset.save === id,
-            )
-          )
-            win.toggle(p);
-        }
-      };
-    }
-
     const make = (name, label, svg) => {
       const b = doc.createElement("button");
       b.className = "square " + name;

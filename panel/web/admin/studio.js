@@ -339,6 +339,7 @@
             i.municipality,
             i.tags,
             i.services,
+            ...(i.stayTypes || []).map((key) => stayLabels[key]),
             i.kind,
             i.id,
           ].join(" "),
@@ -501,7 +502,9 @@
       '<label class="' +
       (multi ? "wide" : "") +
       '">' +
-      fields[k] +
+      (k === "subtype" && d.kind === "Hospedaje"
+        ? "Detalle del tipo (opcional)"
+        : fields[k]) +
       (["title", "kind", "region"].includes(k)
         ? ' <span class="required">(obligatorio)</span>'
         : "") +
@@ -523,7 +526,7 @@
     '<div class="grid">' +
     keys
       .split(" ")
-      .map((k) => field(k))
+      .map((k) => (k === "stayTypes" ? stayFields() : field(k)))
       .join("") +
     "</div>";
   function group(k, keys) {
@@ -594,6 +597,38 @@
       ranked[0][0] +
       ". Revisa la categoría antes de elegirla.";
   }
+  const stayLabels = {
+    posada: "Posada",
+    hotel: "Hotel",
+    campo: "Finca o estancia",
+    otro: "Otro",
+  };
+  function stayFields() {
+    // Solo sugerir una clasificación al editar las fichas antiguas.
+    if (!d.stayTypes) {
+      const title = d.title || "";
+      d.stayTypes = !d.id
+        ? []
+        : [
+            /^(posada\b|Los Ranchos de Chano$)/i.test(title)
+              ? "posada"
+              : /^(finca|estancia)\b/i.test(title)
+                ? "campo"
+                : /^(hotel|resort)\b/i.test(title)
+                  ? "hotel"
+                  : "otro",
+          ];
+    }
+    return `<fieldset class="wide"><legend>Tipo de hospedaje</legend>
+      <p>Marca una o varias opciones. Para publicar, elige al menos una.</p>
+      <div class="line">${Object.entries(stayLabels)
+        .map(
+          ([value, label]) =>
+            `<label><input type="checkbox" name="stay-type" value="${value}" ${d.stayTypes.includes(value) ? "checked" : ""}>${label}</label>`,
+        )
+        .join("")}</div>
+    </fieldset>`;
+  }
   function edit() {
     let hotel = d.kind === "Hospedaje",
       tabs = [
@@ -612,7 +647,9 @@
       case "Ficha":
         content =
           grid(
-            "title kind subtype region town municipality summary description tags",
+            "title kind " +
+              (hotel ? "stayTypes " : "") +
+              "subtype region town municipality summary description tags",
           ) +
           '<p><label><input type="checkbox" data-field="featured" ' +
           (d.featured ? "checked" : "") +
@@ -687,7 +724,13 @@
       case "Vista previa":
         content =
           '<div class="preview"><span class="eyebrow">' +
-          esc(d.kind + " · " + d.region) +
+          esc(
+            [
+              d.kind,
+              ...(hotel ? d.stayTypes || [] : []).map((k) => stayLabels[k]),
+              d.region,
+            ].join(" · "),
+          ) +
           "</span><h1>" +
           esc(d.title) +
           "</h1><p>" +
@@ -801,9 +844,12 @@
   function guide(section, field, message) {
     tab = section;
     edit();
-    const target = field
-      ? $('[data-field="' + field + '"]')
-      : $('[data-a="source"]');
+    const target =
+      field === "stayTypes"
+        ? $('[name="stay-type"]')
+        : field
+          ? $('[data-field="' + field + '"]')
+          : $('[data-a="source"]');
     if (target) {
       if (field) target.setAttribute("aria-invalid", "true");
       target.scrollIntoView({ block: "center" });
@@ -818,6 +864,12 @@
         "Ficha",
         missing,
         "Completa el campo «" + fields[missing] + "».",
+      );
+    if (status === "live" && d.kind === "Hospedaje" && !d.stayTypes?.length)
+      return guide(
+        "Ficha",
+        "stayTypes",
+        "Selecciona al menos un tipo de hospedaje.",
       );
     if (status === "live" && !d.description?.trim())
       return guide(
@@ -967,6 +1019,14 @@
       q = el.value;
       page = 0;
       rows();
+    }
+    if (el.name === "stay-type") {
+      d.stayTypes = [...app.querySelectorAll('[name="stay-type"]:checked')].map(
+        (box) => box.value,
+      );
+      app.querySelector('[name="stay-type"]').removeAttribute("aria-invalid");
+      mark();
+      return;
     }
     if (el.dataset.field) {
       el.removeAttribute("aria-invalid");

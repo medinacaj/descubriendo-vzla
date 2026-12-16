@@ -9,6 +9,7 @@ const types = [
   ["posada", "Posadas"],
   ["hotel", "Hoteles"],
   ["campo", "Fincas y estancias"],
+  ["otro", "Otros"],
 ];
 const kind = (p) =>
   /^(Posada |Los Ranchos de Chano$)/.test(p.name)
@@ -114,6 +115,5 @@ export function staySection(catalog, base, escape, commercial = false) {
   </div>
   <div class="stay-feedback"><span id="stay-count" role="status">${items.length} hospedajes en ${regions.length} territorios</span><button id="stay-reset" type="button" hidden>Limpiar filtros</button></div>
   <ul class="stays" id="stay-list">${items.map(card).join("")}</ul>
-  <div class="stay-foot"><button id="stay-all" type="button" hidden aria-controls="stay-list">Ver los ${items.length} hospedajes</button>
-  <a href="${base}posadas/">Posadas y planes en familia ↗</a></div></section>`;
+  <div class="stay-foot"><button id="stay-all" type="button" hidden aria-controls="stay-list">Ver los ${items.length} hospedajes</button></div></section>`;
 }

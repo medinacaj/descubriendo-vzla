@@ -5,8 +5,6 @@ fetch("/admin/?v=blocks")
       let v = detail[el.dataset.vem];
       if (v) el.textContent = v;
     });
-    if (Object.keys(detail).some((k) => k.startsWith("slide")))
-      document.dispatchEvent(new CustomEvent("vem-layout", { detail }));
   })
   .catch(() => {});
 (async () => {
@@ -589,7 +587,7 @@ fetch("/admin/?v=blocks")
   if (path === "/" || path === "/index.html") {
     let top = items.filter((i) => i.featured);
     if (top.length)
-      $(".cinematic-hero")?.insertAdjacentHTML(
+      $(".editor-picks")?.insertAdjacentHTML(
         "afterend",
         '<section class="dv-block"><h2>Selección de la guía</h2><div class="dv-gallery">' +
           top.map(card).join("") +

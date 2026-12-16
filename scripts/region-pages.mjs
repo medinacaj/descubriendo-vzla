@@ -38,49 +38,14 @@ export function buildRegionViews(places, {url,h,slug,card,shell,site,visualFor})
       ${asset?`<div class="state-tile__credit">${asset.kind==="photograph"?"Foto de":"Mapa documental de"} ${h(cover.p.name)} (${h(r)}) · ${h(asset.author)} · ${mediaCredit(asset)}</div>`:""}
     </article>`;
   };
-  const intro=`<p class="catalog-note">Una selección documental de lugares reales, organizada por estados y Distrito Capital. Las fichas no garantizan acceso ni servicios vigentes.</p>`;
-  const homeRegions=["Falcón","Mérida","Bolívar","Nueva Esparta","Anzoátegui","Lara","Zulia","Aragua"].filter(r=>names.includes(r));
   const spotlightIds=["cayo-de-agua","parque-nacional-sierra-nevada","701","isla-de-plata-mochima","parque-nacional-morrocoy","relampago-del-catatumbo"];
   const spotlight=spotlightIds.map(id=>places.find(p=>p.id===id)).filter(p=>p && hasPhoto(p)).slice(0,6);
 
-  const familyIds=[
-    "los-ranchos-de-chano","posada-casa-sol-merida","posada-los-cocos-morrocoy",
-    "posada-playa-colorada","posada-casa-el-pozo","posada-paraiso-guisela"
-  ];
-  const familyPlaces=familyIds.map(id=>places.find(p=>p.id===id)).filter(Boolean);
-  const familySection=`<section class="section page-width family-escapes" aria-labelledby="family-escapes-title">
-    <div class="section-head"><div><span class="eyebrow">POSADAS DE IDENTIDAD LOCAL</span><h2 id="family-escapes-title">Escapadas para compartir</h2></div>
-      <a class="text-link" href="${url("posadas/")}">Conocer posadas y planes familiares ↗</a></div>
-    <p class="catalog-note">Posadas pequeñas y espacios de descanso documentados en fuentes públicas. La ficha no confirma apertura, permisos, servicios ni disponibilidad. Los lugares sin fotografía propia muestran una tarjeta identificada como pendiente, nunca una foto de otro establecimiento.</p>
-    <div class="directory-grid family-escapes__grid">${familyPlaces.map(card).join("")}</div>
-    <p class="state-more-link"><a class="button" href="${url("posadas/")}">Ver guía de posadas y planes familiares ↗</a></p>
-  </section>`;
-  const experiences=[
-    ["playas","Playas"],["montanas","Montañas"],["parques","Parques"],
-    ["cultura","Cultura"],["sabores","Gastronomía"],["posadas","Posadas"]
-  ];
-  const experienceNav=`<nav class="experience-shortcuts" aria-label="Explorar por experiencia">
-    ${experiences.map(([id,label])=>`<a href="${url("explorar/")}?experiencia=${id}">${label}</a>`).join("")}
-  </nav>`;
   const homeSections=`
     <section class="section page-width editor-picks" aria-labelledby="spotlight-title">
       <div class="section-head"><div><span class="eyebrow">DESCUBRE TU PRÓXIMO DESTINO</span><h2 id="spotlight-title">Destinos destacados</h2></div>
       <a class="text-link" href="${url("explorar/")}?imagen=foto">Ver destinos fotografiados ↗</a></div>
-      ${experienceNav}
       <div class="directory-grid editorial-featured-grid">${spotlight.map(card).join("")}</div>
-    </section>
-    ${familySection}
-    <section class="section page-width editorial-states" aria-labelledby="state-home-title">
-      <div class="section-head"><div><span class="eyebrow">CADA ESTADO TIENE SU HISTORIA</span><h2 id="state-home-title">Explora por estado</h2></div>
-      <a class="text-link" href="${url("estados/")}">Ver los ${names.length} territorios documentados ↗</a></div>
-      ${intro}
-      <div class="state-grid state-grid--home">${homeRegions.map(stateTile).join("")}</div>
-      <p class="state-more-link"><a class="button" href="${url("estados/")}">Explorar todos los estados <span aria-hidden="true">↗</span></a></p>
-    </section>
-    <section class="editorial-contribute" aria-labelledby="editorial-contribute-title">
-      <div class="page-width"><span class="eyebrow">AYÚDANOS A DOCUMENTAR MEJOR</span><h2 id="editorial-contribute-title">Cada estado tiene más historias por descubrir.</h2>
-      <p>También buscamos fotografías autorizadas e información comprobable de pueblos, pequeños negocios y atractivos locales.</p>
-      <a class="button" href="${url("contribuir/")}">Proponer un lugar o corregir datos ↗</a></div>
     </section>`;
   const indexBody=`<section class="section page-width states-directory">
     <nav class="breadcrumbs" aria-label="Ruta de navegación"><a href="${url("")}">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">Estados y Distrito Capital</span></nav>

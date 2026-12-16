@@ -33,28 +33,22 @@ for f in src.rglob('*.html'):
  if place or path=='index.html':
   s=s.replace('</head>','<link rel="stylesheet" href="/guia.css"><script src="/guia.js" defer></script></head>')
  if path=='index.html':
+  s=s.replace('<a href="/posadas/">Posadas</a>', '<a href="/posadas/">Posadas</a><a href="/directorio/">Directorio</a>')
   # La portada de PulsoVE conserva las fichas en el catálogo y en sus regiones.
   s=re.sub(r'<section\b[^>]*aria-labelledby="independent-title"[^>]*>.*?</section>', '', s, flags=re.S)
   if 'independent-title' in s or 'Más allá de los destinos conocidos' in s:
    raise ValueError('Revisar la sección de destinos repetidos en portada')
-  s=s.replace('</main>','<aside class="vem-business"><div><b>¿Tu negocio recibe viajeros?</b>Presenta tu posada, restaurante o experiencia en la guía.</div><a href="/admin/?v=anunciar">Solicitar propuesta ↗</a></aside></main>')
+  s,n=re.subn(r'<aside class="vem-business">.*?</aside>', '<aside class="vem-business"><div><b>¿Tu negocio recibe viajeros?</b>Presenta tu posada, restaurante o experiencia en la guía.</div><a href="/admin/?v=anunciar">Solicitar propuesta ↗</a></aside>',s,flags=re.S)
+  if n!=1:raise ValueError('Se esperaba una única invitación en portada')
+  s=s.replace('<a href="/atlas/">Atlas de viaje</a>', '<a href="/atlas/">Atlas de viaje</a><a href="mailto:contacto@pulsove.site">Contacto</a>')
  s=s.replace('Sin anuncios ni reservas activas','Patrocinios identificados · Reservas sujetas a confirmación').replace('</div><small>©','<a href="/negocios/">Directorio comercial</a><a href="/admin/?v=anunciar">Anuncia tu negocio</a></div><small>©')
  s=s.replace('Sin anuncios, reseñas, pagos ni patrocinios activos. Si se incorporan, las relaciones comerciales se identificarán claramente y no alterarán silenciosamente el orden editorial.','Los anuncios se identifican como patrocinados y se muestran en espacios separados. Pagar no cambia el orden editorial ni implica una recomendación. Solo los establecimientos habilitados pueden confirmar reservas. Los pagos se hacen directamente al hospedaje.')
- s=s.replace('Esta versión estática no usa cuentas, publicidad, analítica propia ni acceso a la geolocalización.', 'La guía muestra espacios patrocinados y cuenta clics de forma agregada, sin perfiles de visitantes. El formulario comercial guarda negocio, zona, correo y espacio solicitado para responder durante 90 días. La depuración se realiza al tramitar solicitudes o acceder a administración. Solo administración accede a las solicitudes. El formulario y el panel usan una cookie de sesión técnica. La guía no solicita geolocalización.')
+ s=s.replace('Esta versión estática no usa cuentas, publicidad ni analítica propia.', 'La guía muestra espacios patrocinados y cuenta clics de forma agregada, sin perfiles de visitantes. El formulario comercial guarda negocio, zona, correo y espacio solicitado para responder durante 90 días. La depuración se realiza al tramitar solicitudes o acceder a administración. Solo administración accede a las solicitudes. El formulario y el panel usan una cookie de sesión técnica.')
+ if path=='index.html':
+  s=s.replace('<a href="/admin/?v=anunciar">Anuncia tu negocio</a>','')
  if not place:s=annotate(s,path)
  else:s=re.sub(r'<(?:header|footer)\b.*?</(?:header|footer)>',lambda m:annotate(m[0],path),s,flags=re.S)
  out[path]=s.encode()
-hero=(src/'js/cinematic-hero.js').read_text()
-slides=re.findall(r'\{\s*name:"[^"]+", kicker:"([^"]+)",\s*title:"([^"]+)", second:"([^"]+)",\s*description:"([^"]+)"',hero)
-assert len(slides)==3
-for n,values in enumerate(slides):
- blocks['Carrusel '+str(n+1)]={'slide'+str(n)+key:value for key,value in zip(['kicker','title','second','description'],values)}
-hero=hero.replace('  dots.forEach((button,i) => button.addEventListener', """  document.addEventListener('vem-layout',e=>{
-    slides.forEach((slide,n)=>['title','kicker','second','description'].forEach(key=>{let value=e.detail['slide'+n+key];if(value)slide[key]=value}));
-    show(index);
-  });
-  dots.forEach((button,i) => button.addEventListener""")
-out['js/cinematic-hero.js']=hero.encode()
 out['admin/layout.json']=json.dumps(blocks,ensure_ascii=False).encode()
 assert len(catalog)==313 and b'guia.js' in out['index.html']
 out['admin/catalogo.json']=json.dumps(dict(sorted(catalog.items(),key=lambda x:x[1].casefold())),ensure_ascii=False).encode()

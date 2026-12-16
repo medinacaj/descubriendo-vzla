@@ -115,9 +115,9 @@ export function addAtlas(files,places,geo) {
   data.aliases = Object.fromEntries(catalogAliases);
   data.territories = territories;
 
-  files["docs/index.html"] = atlasFirst(files["docs/index.html"]);
-  files["docs/sw.js"] = files["docs/sw.js"].replace('BASE+"cinematic-hero.css",',
-    'BASE+"cinematic-hero.css",BASE+"atlas/inicio.css",BASE+"atlas/inicio.js",');
+  files["docs/index.html"] = atlasFirst(files["docs/index.html"],catalog);
+  files["docs/sw.js"] = files["docs/sw.js"].replace('BASE+"cinematic-hero.css",BASE+"js/cinematic-hero.js",',
+    'BASE+"atlas/inicio.css",BASE+"atlas/inicio.js",');
   files["docs/atlas/index.html"] = local("index.html").replace("@data@",()=>json(data));
   for (const name of ["atlas.css","viaje.js","inicio.css","inicio.js"]) files["docs/atlas/"+name] = local(name);
   const url = "https://medinacaj.github.io/descubriendovenezuela/atlas/";

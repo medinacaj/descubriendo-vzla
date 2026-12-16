@@ -1,4 +1,10 @@
-# Memoria operativa · 14 de diciembre de 2026
+# Memoria operativa · 16 de diciembre de 2026
+
+### Portada de viaje · 16 de diciembre de 2026
+
+Base `b39f3de` de [#64](https://github.com/medinacaj/descubriendo-vzla/pull/64). La entrega anterior con #63 y #64 se verificó en Pages y PulsoVE. En esta última instalación se contrastaron las huellas de los nueve archivos de la actualización anterior. La rama `mejora/guia-de-viaje-20261216` retira el carrusel, integra el buscador, los destacados, cuatro planes, el filtro de hospedaje y un calendario con fuentes. Conserva Mi viaje y el tratamiento propio de imágenes de cada instalación. Las ediciones anteriores del panel siguen en su almacén. El editor omite campos que ya no aparecen.
+
+Pruebas locales de esta revisión con Chromium en seis anchuras de 320 a 1920 px para Pages y hosting. Navegación sin conexión del hosting y auditoría axe de 12 vistas sin hallazgos. Simulación HTTPS con PHP 8.2 aislado en cinco anchuras, las diez imágenes autorizadas, apertura del editor de textos, ubicación simulada de Caracas, fuera del país y permiso denegado. Alternativas sin JavaScript y con el Atlas bloqueado. Compilación del paquete del panel con una sola invitación comercial. La compilación Next, los tipos y las pruebas con BD quedan en la CI aislada de GitHub. La publicación se debe acreditar por separado.
 
 ### Portada con Atlas · 16 de diciembre de 2026
 

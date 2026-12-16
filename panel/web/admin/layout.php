@@ -8,6 +8,25 @@ $sections = json_decode(
     512,
     JSON_THROW_ON_ERROR,
 );
+// Mantener textos históricos sin ofrecer controles de elementos retirados.
+foreach (array_keys($sections) as $label) {
+    if (preg_match('/^Carrusel [1-3]$/', $label)) unset($sections[$label]);
+}
+// En una actualización parcial, el índice y los textos de la instalación
+// pueden ser de versiones distintas. Mantener solo los campos visibles.
+$homePath = dirname(__DIR__) . "/index.html";
+if (is_readable($homePath)) {
+    $homeHtml = file_get_contents($homePath);
+    if (str_contains($homeHtml, 'class="home-guide"')) {
+        $sections["Portada"] = [];
+        preg_match_all('/<(h[12]|p)\b[^>]* data-vem="(b[a-f0-9]{16})"[^>]*>([^<>]+)<\/\1>/u', $homeHtml, $homeFields, PREG_SET_ORDER);
+        foreach ($homeFields as [, $tag, $key, $value]) {
+            if ($key === "b" . substr(hash("sha256", "Portada" . $tag . $value), 0, 16)) {
+                $sections["Portada"][$key] = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, "UTF-8");
+            }
+        }
+    }
+}
 $name = $_GET["section"] ?? "Portada";
 if (!is_string($name) || !isset($sections[$name])) {
     stop("Sección inválida");

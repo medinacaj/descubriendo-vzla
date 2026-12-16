@@ -29,3 +29,7 @@ El propietario eligió pago directo al hospedaje con verificación manual. Solo 
 ### Revisión del panel · 14 de diciembre de 2026
 
 Las solicitudes de reserva conservan la cotización original. Al confirmar, si el importe vigente difiere o la capacidad resulta insuficiente, se detiene la operación sin asignar inventario. No se recalculan cobros ni se modifican reservas confirmadas. El pago directo sigue bajo verificación manual.
+
+## Atlas de viaje · 15 de diciembre de 2026
+
+Se autorizó publicar la experiencia con la identidad clara de Venezuela en el Mapa. El atlas ofrece relieve y vista natural. Se eliminó la opción nocturna y se mantuvo el mapa por estados en su dirección anterior. Los marcadores representan agregaciones territoriales. Las ubicaciones de referencia se deducen exclusivamente de nombres de localidades y no sitúan el acceso de establecimientos o parques. No se incluyen datos en directo ni credenciales de proveedores.

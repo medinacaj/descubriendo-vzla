@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="index,follow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#fff8f1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; font-src data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Explora Venezuela por estado y por experiencia. Descubre playas, montañas y hospedajes en el mapa interactivo y organiza tus paradas en Mi viaje.">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://medinacaj.github.io/descubriendovenezuela/atlas/">
+<link rel="icon" href="../icon.svg">
+<title>Atlas de viaje · Venezuela en el Mapa</title>
+<link rel="stylesheet" href="atlas.css">
+</head>
+<body>
+<noscript><p>Activa JavaScript para usar el atlas o visita el <a href="../mapa/">mapa por estados</a>.</p></noscript>
+<header>
+<a class="brand" href="../" aria-label="Venezuela en el Mapa, abrir la guía"><span class="logo">V<i></i></span><span>Venezuela<small>EN EL MAPA</small></span></a>
+<div class="lookup">
+<label><i data-icon="search"></i><input id="query" type="search" autocomplete="off" aria-label="Buscar destino, estado o localidad" placeholder="Busca un destino o estado"><kbd>/</kbd></label>
+<div id="suggest" class="popup" hidden></div>
+</div>
+<div class="actions"><button id="surprise" title="Descubre un lugar de esta selección" aria-label="Sorpréndeme"><i data-icon="shuffle"></i><span>Sorpréndeme</span></button>
+<button id="trip"><i data-icon="heart"></i>Mi viaje <b id="totalSaved">0</b></button>
+<button class="square" id="info" title="Acerca del atlas y fuentes" aria-label="Acerca del atlas y fuentes"><i data-icon="info"></i></button></div>
+</header>
+<nav aria-label="Elige una experiencia" id="themes"></nav>
+<main>
+<section class="chart" id="chart" aria-label="Mapa interactivo de Venezuela">
+<canvas id="map" aria-label="Mapa por territorios. Selecciona el territorio también desde el menú superior. Usa las flechas para moverte y los signos más y menos para el zoom." tabindex="0"></canvas>
+<div id="pins"></div>
+<div class="topTools">
+<button id="choose" aria-expanded="false" aria-controls="zones"><i data-icon="pin"></i><span id="zoneName">Toda Venezuela</span><i data-icon="down"></i></button>
+<button id="layers" aria-expanded="false" aria-controls="filters"><i data-icon="layers"></i>Capas</button>
+<button id="expand" aria-label="Ampliar el mapa" title="Ampliar el mapa" class="square"><i data-icon="expand"></i></button>
+</div>
+<div id="zones" class="popup floater" hidden></div>
+<div id="filters" class="popup floater" hidden></div>
+<div class="zoom">
+<button class="square" id="center" title="Volver al encuadre inicial" aria-label="Volver al encuadre inicial"><i data-icon="cross"></i></button>
+<div><button class="square" id="plus" title="Acercar" aria-label="Acercar"><i data-icon="plus"></i></button><button class="square" id="minus" title="Alejar" aria-label="Alejar"><i data-icon="minus"></i></button></div>
+</div>
+<div id="readout"></div>
+<div id="mapBottom"><div class="switch"><button id="flat" aria-pressed="true"><i data-icon="fold"></i>Mapa</button><button id="round" aria-pressed="false"><i data-icon="globe"></i>Globo</button></div>
+<button id="seeResults" class="mobile"></button></div>
+<div class="foot"><button id="credits">Natural Earth · Basemap</button><span id="legend">Cifras por territorio</span><span id="scale"></span></div>
+<button id="openCountry" hidden>Explorar Venezuela <i data-icon="arrow"></i></button>
+<div id="mapNote" role="status" hidden></div>
+</section>
+<aside id="results" aria-label="Lugares del catálogo">
+<div class="heading"><div><div class="kicker" id="kicker">DESCUBRIENDO VENEZUELA</div><h1 id="title">Explora el país</h1></div>
+<button aria-label="Volver al mapa" id="toMap" class="mobile"><i data-icon="fold"></i> Mapa</button>
+<button id="clear" hidden><i data-icon="x"></i>Limpiar</button></div>
+<div id="resultTools"><span role="status" id="count"></span><button id="photos" aria-pressed="false"><i data-icon="camera"></i>Solo con foto</button></div>
+<div id="scroll"><section id="detail"></section><div class="more"><h2 id="moreTitle">Más para descubrir</h2><button id="all">Ver lista <i data-icon="arrow"></i></button></div><div id="other"></div></div>
+</aside>
+</main>
+<dialog id="modal" aria-labelledby="heading"><div class="modalTop"><h2 id="heading"></h2><button class="square" aria-label="Cerrar ventana" id="close"><i data-icon="x"></i></button></div><section id="body"></section></dialog>
+<div id="toast" role="status"></div>
+<template id="licenses">Copyright (c) 2011 Jeffrey Whitaker
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION &amp; CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+</template>
+<script type="application/json" id="content">@data@</script>
+
+<script src="viaje.js"></script>
+</body></html>

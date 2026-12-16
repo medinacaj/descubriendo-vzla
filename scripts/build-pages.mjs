@@ -1,3 +1,4 @@
+import { addAtlas } from "./atlas/build.mjs";
 import { catalogAliases, validateAliases } from "../content/catalog-aliases.mjs";
 import { createHash } from "node:crypto";
 import { alignPublicPaths, artifactPrefix, docsPrefix } from "./pages-paths.mjs";
@@ -84,6 +85,7 @@ files["docs/sw.js"] = files["docs/sw.js"]
   .replace('BASE+"js/cinematic-hero.js",', 'BASE+"js/cinematic-hero.js",BASE+"js/explore-experiences.js",BASE+"js/trip-planner.js",BASE+"editorial-highlights.css",BASE+"js/editorial-highlights.js",')
   .replace(/CACHE="[^"]+"/, 'CACHE=""');
 files["docs/vista-demo.html"] = '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0;url=/descubriendovenezuela/"><link rel="canonical" href="https://medinacaj.github.io/descubriendovenezuela/"><title>Venezuela en el Mapa</title></head><body><a href="/descubriendovenezuela/">Abrir el directorio actualizado</a></body></html>';
+addAtlas(files,places,geo);
 const outputRoot = process.env.PAGES_OUTPUT_DIR || "docs";
 const prefix = process.env.PAGES_OUTPUT_DIR ? artifactPrefix(process.env.GITHUB_REPOSITORY) : docsPrefix;
 // Derivar la revisión del resultado final, incluido el código que se agrega

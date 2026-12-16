@@ -47,3 +47,9 @@ Sobre 4a54541 se añadieron unidades, solicitudes, confirmaciones y cancelacione
 ### Revisión del panel · 14 de diciembre de 2026
 
 El panel de `a834b85` aceptaba dos viajeros tras reducir a uno el cupo de la habitación. Se reprodujo el problema y se verificó la corrección junto con tarifas, pagos y mantenimiento. [Matriz de evidencia de la auditoría #36](REVISION-36-PANEL.md). El directorio público mostró 313 resultados y 25 hospedajes. Esta observación no identifica la versión PHP instalada. Sin instalación ni movimientos de dinero.
+
+## Atlas claro · 15 de diciembre de 2026
+
+Sobre la base `3307a5a`, en la rama `publicacion/atlas-claro-20261215`, la tarea de Pages añade el enlace Atlas en la portada y genera `atlas/` a partir del catálogo validado. Se conserva la ruta `mapa/`. El generador usa las capas de referencia de Natural Earth, el relieve de Basemap y Blue Marble de NASA, con fuentes y licencias incluidas en el panel de información del atlas.
+
+El artefacto de partida de la ejecución 49465056391 coincidió con la reconstrucción local. Pruebas en Chromium de la navegación en Pages, los filtros, el globo, el guardado local y la descarga del viaje. Se verificaron las 113 imágenes del catálogo y las dos opciones de capas base. El sitio de Pages y la instalación de PulsoVE se publican por separado. La instalación de PulsoVE requiere conservar los cambios propios del panel y los retratos. El despliegue no incluye un cambio de cuenta, de servicios o de DNS.

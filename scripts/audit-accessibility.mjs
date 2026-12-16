@@ -31,7 +31,7 @@ const executablePath=process.env.CHROMIUM_PATH;
 const browser=await chromium.launch({...(executablePath?{executablePath}:{}),args:["--no-sandbox"]});
 let failures=0;
 try{
- const entries=[["portada",""],["explorar","explorar/"],["plan","explorar/?guardados=1&plan=1"],["posadas","posadas/"],["territorios","estados/"],["mapa","mapa/"],["mapa filtrado","mapa/"],["región","regiones/falcon/"],["ficha","lugares/colonia-tovar/"],["aportes","contribuir/"],["privacidad","privacidad/"]];
+ const entries=[["portada",""],["explorar","explorar/"],["plan","explorar/?guardados=1&plan=1"],["posadas","posadas/"],["territorios","estados/"],["mapa","mapa/"],["atlas","atlas/"],["mapa filtrado","mapa/"],["región","regiones/falcon/"],["ficha","lugares/colonia-tovar/"],["aportes","contribuir/"],["privacidad","privacidad/"]];
  for(const [label,url] of entries){
   const page=await browser.newPage({viewport:{width:390,height:844},bypassCSP:true});
   if(label==="plan"){

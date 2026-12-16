@@ -1,4 +1,6 @@
 (async () => {
+  // También admite la plantilla anterior durante una actualización escalonada.
+  if (!window.VemUI) await import("./editor.js?v=261215");
   const $ = (s) => document.querySelector(s),
     app = $("#app"),
     demo = !!window.seed,
@@ -180,163 +182,314 @@
       "Multimedia",
       "Territorios",
     ];
+  const { shell, icon, clean } = window.VemUI;
+  const needsPhoto = (i) => !pic(i) || (i.mapOnly && !i.gallery.length);
+  const status = (i) => statuses[i._status] || "Original";
+  let asCards = false,
+    order = "az",
+    state = "",
+    position = 0;
+  const shortcuts = {
+    "#hospedajes": "Hospedajes",
+    "#sin-foto": "Sin fotografía",
+    "#borradores": "Borradores",
+  };
+
   function frame(content) {
     app.innerHTML =
-      "<aside><b>Venezuela <i>•</i><br>en el Mapa</b><small>GESTIÓN EDITORIAL</small>" +
-      nav.map((n) => btn("nav", n, n === mode ? "on" : "", n)).join("") +
-      "<small>HERRAMIENTAS</small>" +
-      btn("export", "Exportar JSON") +
-      btn("csv", "Exportar CSV") +
+      "<main>" +
       (demo
-        ? ""
-        : partner
-          ? '<a href="/admin/?v=desk">Mis consultas</a>'
-          : '<a href="/admin/">Campañas y equipo ↗</a><a href="/directorio/">Directorio ↗</a>') +
-      "</aside><main>" +
-      (demo
-        ? '<div class="note">Prueba local · Los cambios quedan en este navegador. No se publican en el sitio.</div>'
+        ? '<div class="note">Prueba local · Los cambios solo quedan en este navegador.</div>'
         : "") +
       content +
       "</main>";
+    const demoLinks = demo
+      ? '<div class="nav-group"><small>Gestión editorial</small>' +
+        nav.map((n) => btn("shortcut", n, n === mode ? "on" : "", n)).join("") +
+        "</div>"
+      : "";
+    const exports =
+      '<div class="nav-group"><small>Exportar catálogo</small>' +
+      btn("export", "Descargar JSON") +
+      btn("csv", "Descargar CSV") +
+      "</div>";
+    shell(
+      $("main"),
+      "studio",
+      demo ? "demo" : partner ? "partner" : owner ? "admin" : "editor",
+      app.hasAttribute("data-inbox"),
+      partner ? "" : demoLinks + exports,
+    );
+    for (const button of app.querySelectorAll(
+      ".tabs button,.rail [data-a=shortcut]",
+    )) {
+      button.setAttribute(
+        "aria-pressed",
+        String(button.classList.contains("on")),
+      );
+    }
   }
   function list() {
     d = null;
     changed = false;
-    let active = all().filter((i) => i._status !== "trash");
+    const active = all().filter((i) => i._status !== "trash");
+    const counts = [
+      ["Catálogo", active.length, "book"],
+      [
+        "Hospedajes",
+        active.filter((i) => i.kind === "Hospedaje").length,
+        "hotel",
+      ],
+      ["Sin fotografía", active.filter(needsPhoto).length, "photo"],
+      [
+        "Borradores",
+        active.filter((i) => i._status === "draft").length,
+        "write",
+      ],
+    ];
     frame(
-      '<div class="bar"><div><div class="eyebrow">Venezuela / Contenido</div><h1>' +
-        mode +
+      '<header class="bar"><div><div class="eyebrow">Gestión editorial</div><h1>' +
+        (partner ? "Mi ficha" : "Catálogo y galerías") +
         "</h1></div>" +
         (partner ? "" : btn("new", "＋ Nueva ficha", "primary")) +
-        '</div><div class="metrics">' +
-        [
-          ["Catálogo", active.length],
-          ["Hospedajes", active.filter((i) => i.kind === "Hospedaje").length],
-          [
-            "Sin fotografía",
-            active.filter((i) => !pic(i) || (i.mapOnly && !i.gallery.length))
-              .length,
-          ],
-          ["Borradores", active.filter((i) => i._status === "draft").length],
-        ]
-          .map(
-            ([n, count]) =>
-              '<button class="metric" data-a="nav" data-x="' +
-              n +
-              '">' +
-              n +
-              "<b>" +
-              count +
-              "</b></button>",
-          )
-          .join("") +
-        '</div><section class="panel"><div class="line"><input aria-label="Buscar" type="search" placeholder="Buscar nombre, localidad o servicio" value="' +
+        "</header>" +
+        (partner
+          ? ""
+          : '<div class="metrics">' +
+            counts
+              .map(
+                ([n, c, ic]) =>
+                  '<button class="metric" type="button" data-a="nav" data-x="' +
+                  n +
+                  '" aria-pressed="' +
+                  (n === mode) +
+                  '">' +
+                  icon(ic) +
+                  n +
+                  "<b>" +
+                  c +
+                  "</b></button>",
+              )
+              .join("") +
+            "</div>") +
+        '<section class="panel catalog">' +
+        (partner
+          ? ""
+          : '<div class="tabs line views" role="group" aria-label="Vistas del catálogo">' +
+            nav
+              .filter(
+                (n) =>
+                  !["Hospedajes", "Borradores", "Sin fotografía"].includes(n),
+              )
+              .map((n) =>
+                btn(
+                  "nav",
+                  n === "Catálogo" ? "Todas las fichas" : n,
+                  n === mode ? "on" : "",
+                  n,
+                ),
+              )
+              .join("") +
+            "</div>") +
+        (!partner &&
+        ["Hospedajes", "Borradores", "Sin fotografía"].includes(mode)
+          ? '<div class="line selection"><h2>' +
+            mode +
+            "</h2>" +
+            btn("nav", "Ver todo", "text-btn", "Catálogo") +
+            "</div>"
+          : "") +
+        '<div class="filters"' +
+        (partner ? " hidden" : "") +
+        '><label class="search">' +
+        icon("search") +
+        '<input aria-label="Buscar" type="search" placeholder="Nombre, localidad o servicio" value="' +
         esc(q) +
-        '"><select aria-label="Territorio" id="region"><option value="">Todos los territorios</option>' +
-        opts(unique("region"), region) +
-        '</select><select aria-label="Categoría" id="kind"><option value="">Todas las categorías</option>' +
-        opts(unique("kind"), kind) +
-        '</select></div><div id="rows"></div></section>',
+        '"></label>' +
+        '<select aria-label="Territorio" id="region"><option value="">Todos los territorios</option>' +
+        opts(unique("region").filter(Boolean), region) +
+        "</select>" +
+        '<select aria-label="Categoría" id="kind" ' +
+        (mode === "Hospedajes" ? "hidden" : "") +
+        '><option value="">Todas las categorías</option>' +
+        opts(unique("kind").filter(Boolean), kind) +
+        "</select>" +
+        '<select id="status" aria-label="Estado editorial" ' +
+        (["Borradores", "Papelera"].includes(mode) ? "hidden" : "") +
+        '><option value="">Todos los estados</option>' +
+        opts(["Original", "Borrador", "Publicado"], state) +
+        "</select></div>" +
+        '<div id="rows"></div></section>',
     );
     rows();
   }
   function rows() {
-    let r = all()
-      .filter(
-        (i) =>
-          (mode === "Papelera") === (i._status === "trash") &&
-          (!region || i.region === region) &&
-          (!kind || i.kind === kind) &&
-          norm(
-            [i.title, i.region, i.town, i.tags, i.services, i.kind, i.id].join(
-              " ",
-            ),
-          ).includes(norm(q)) &&
-          ({
-            "Sin fotografía": !pic(i) || (i.mapOnly && !i.gallery.length),
-            Hospedajes: i.kind === "Hospedaje",
-            Borradores: i._status === "draft",
-            Destacados: i.featured,
-            Multimedia: !(!pic(i) || (i.mapOnly && !i.gallery.length)),
-          }[mode] ??
-            true),
-      )
-      .sort((a, b) => a.title.localeCompare(b.title, "es"));
-    let sl = r.slice(page * 18, page * 18 + 18),
-      p =
-        '<div class="bar"><small>' +
-        r.length +
-        " fichas · Página " +
-        (page + 1) +
-        " de " +
-        Math.max(1, Math.ceil(r.length / 18)) +
-        "</small><div>" +
-        (page ? btn("prev", "Anterior") : "") +
-        (r.length > (page + 1) * 18 ? btn("next", "Siguiente") : "") +
-        "</div></div>";
-    $("#rows").innerHTML =
-      "<br>" +
-      p +
-      (mode === "Territorios"
-        ? '<div class="gallery">' +
-          unique("region")
-            .filter((s) => r.some((i) => i.region === s))
-            .map((s) =>
-              btn(
-                "region",
-                s + " · " + r.filter((i) => i.region === s).length,
-                "card",
-                s,
-              ),
-            )
-            .join("") +
-          "</div>"
-        : mode === "Multimedia"
-          ? '<div class="gallery">' +
-            sl
-              .map(
-                (i) =>
-                  '<div class="card"><img src="' +
-                  esc(pic(i)) +
-                  '" alt=""><b>' +
-                  esc(i.title) +
-                  "</b><p>" +
-                  ((i.original ? 1 : 0) + i.gallery.length) +
-                  " imágenes</p>" +
-                  btn("edit", "Ver galería", "", i.id) +
-                  "</div>",
-              )
-              .join("") +
-            "</div>"
-          : sl
-              .map(
-                (i) =>
-                  '<div class="item">' +
-                  (pic(i)
-                    ? '<img alt="' +
-                      (i.mapOnly && !i.gallery.length ? "Mapa" : "") +
-                      '" src="' +
-                      esc(pic(i)) +
-                      '">'
-                    : '<div class="empty">Sin foto</div>') +
-                  "<div><b>" +
-                  esc(i.title) +
-                  "</b><small>" +
-                  (i.mapOnly && !i.gallery.length ? "Solo mapa · " : "") +
-                  esc([i.town, i.region].filter(Boolean).join(" · ")) +
-                  "</small></div><span>" +
-                  esc(i.kind) +
-                  '</span><span><span class="badge ' +
-                  (i._status || "") +
-                  '">' +
-                  (statuses[i._status] || "Original") +
-                  "</span></span>" +
-                  btn("edit", "Editar →", "", i.id) +
-                  "</div>",
-              )
-              .join("")) +
-      (!r.length ? "<p>No hay fichas con estos filtros.</p>" : "") +
-      (r.length > 9 ? p : "");
+    const term = clean(q);
+    const r = all().filter(
+      (i) =>
+        (mode === "Papelera") === (i._status === "trash") &&
+        (!region || i.region === region) &&
+        (!kind || i.kind === kind) &&
+        (!state || status(i) === state) &&
+        clean(
+          [
+            i.title,
+            i.region,
+            i.town,
+            i.municipality,
+            i.tags,
+            i.services,
+            i.kind,
+            i.id,
+          ].join(" "),
+        ).includes(term) &&
+        ({
+          "Sin fotografía": needsPhoto(i),
+          Hospedajes: i.kind === "Hospedaje",
+          Borradores: i._status === "draft",
+          Destacados: !!i.featured,
+          Multimedia: !needsPhoto(i),
+        }[mode] ??
+          true),
+    );
+    const territory = mode === "Territorios",
+      media = mode === "Multimedia";
+    const total = Math.max(1, Math.ceil(r.length / 18));
+    page = Math.min(page, total - 1);
+    r.sort(
+      (a, b) =>
+        (order === "za" ? -1 : 1) *
+        ((order === "region" && a.region.localeCompare(b.region, "es")) ||
+          a.title.localeCompare(b.title, "es")),
+    );
+    const sl = r.slice(page * 18, page * 18 + 18);
+    const pager =
+      territory || total === 1
+        ? ""
+        : '<div class="line pager">' +
+          (page ? btn("prev", "Anterior") : "") +
+          "<small>Página " +
+          (page + 1) +
+          " de " +
+          total +
+          "</small>" +
+          (page + 1 < total ? btn("next", "Siguiente") : "") +
+          "</div>";
+    const toggle = (style, name, ic) =>
+      '<button type="button" data-a="style" data-x="' +
+      style +
+      '" aria-label="' +
+      name +
+      '" title="' +
+      name +
+      '" aria-pressed="' +
+      (asCards === (style === "grid")) +
+      '">' +
+      icon(ic) +
+      "</button>";
+    const controls =
+      territory || partner
+        ? ""
+        : '<div class="line view-tools"><select id="order" aria-label="Ordenar fichas"><option value="az">Nombre A–Z</option><option value="za">Nombre Z–A</option><option value="region">Territorio</option></select>' +
+          (media
+            ? ""
+            : toggle("list", "Ver en lista", "list") +
+              toggle("grid", "Ver en tarjetas", "home")) +
+          "</div>";
+    const info =
+      '<div class="bar result-info"><div class="line"><small role="status">' +
+      r.length +
+      (r.length === 1 ? " ficha" : " fichas") +
+      "</small>" +
+      (q || kind || region || state
+        ? btn("clear", "Limpiar filtros", "text-btn")
+        : "") +
+      "</div>" +
+      controls +
+      "</div>";
+    const card = asCards || media;
+    const tile = (i) => {
+      const hasPhoto = !needsPhoto(i),
+        photoCount = (i.original && !i.mapOnly ? 1 : 0) + i.gallery.length;
+      const image = hasPhoto
+        ? '<img loading="lazy" alt="" src="' + esc(pic(i)) + '">'
+        : '<div class="empty">' +
+          icon(i.mapOnly ? "map" : "photo") +
+          (i.mapOnly ? "Solo mapa" : "Sin foto") +
+          "</div>";
+      const tag =
+        '<span class="badge ' +
+        esc(i._status || "base") +
+        '">' +
+        esc(status(i)) +
+        "</span>";
+      return (
+        '<article class="' +
+        (card ? "card place" : "item") +
+        '">' +
+        image +
+        '<div class="place-name"><b>' +
+        (i.featured ? "★ " : "") +
+        esc(i.title) +
+        "</b><small>" +
+        esc([i.town, i.region].filter(Boolean).join(" · ")) +
+        '</small></div><span class="type">' +
+        esc(
+          media ? photoCount + (photoCount === 1 ? " foto" : " fotos") : i.kind,
+        ) +
+        "</span>" +
+        tag +
+        btn("edit", media ? "Ver galería" : "Editar →", "", i.id) +
+        "</article>"
+      );
+    };
+    let result = "";
+    if (!r.length)
+      result =
+        '<div class="blank">' +
+        icon("search") +
+        "<p>No hay fichas con estos filtros.</p>" +
+        (q || region || kind || state
+          ? btn("clear", "Quitar filtros")
+          : btn("nav", "Volver al catálogo", "", "Catálogo")) +
+        "</div>";
+    else if (territory) {
+      const regions = new Map();
+      for (const i of r) {
+        if (!regions.has(i.region)) regions.set(i.region, []);
+        regions.get(i.region).push(i);
+      }
+      result =
+        '<div class="gallery">' +
+        Array.from(regions)
+          .sort(([a], [b]) => a.localeCompare(b, "es"))
+          .map(([s, items]) => {
+            const photos = items.filter((i) => !needsPhoto(i)).length;
+            return (
+              '<button type="button" class="card territory" data-a="region" data-x="' +
+              esc(s) +
+              '"><b>' +
+              esc(s) +
+              "</b><small>" +
+              items.length +
+              " en catálogo · " +
+              photos +
+              ' con foto</small><progress aria-label="Fichas con foto" max="' +
+              items.length +
+              '" value="' +
+              photos +
+              '"></progress></button>'
+            );
+          })
+          .join("") +
+        "</div>";
+    } else
+      result = card
+        ? '<div class="gallery">' + sl.map(tile).join("") + "</div>"
+        : '<div class="headers" aria-hidden="true"><span></span><span>Nombre y ubicación</span><span>Categoría</span><span>Estado</span><span></span></div>' +
+          sl.map(tile).join("");
+    $("#rows").innerHTML = info + result + pager;
+    if ($("#order")) $("#order").value = order;
   }
   function field(k, obj = d, path = "") {
     let v = esc(obj[k]),
@@ -349,6 +502,9 @@
       (multi ? "wide" : "") +
       '">' +
       fields[k] +
+      (["title", "kind", "region"].includes(k)
+        ? ' <span class="required">(obligatorio)</span>'
+        : "") +
       (k === "kind"
         ? "<select" + attr + ">" + opts(types, obj[k]) + "</select>"
         : multi
@@ -471,12 +627,12 @@
         break;
       case "Galería":
         content =
-          '<div class="drop"><b>Arrastra varias imágenes o selecciona archivos</b><input type="file" multiple accept="image/jpeg,image/png,image/webp" id="photos"><small>Hasta 100 fotos nuevas por ficha · JPG, PNG o WebP · 12 MB por archivo</small></div><p>La primera foto será la portada. Usa las flechas o arrastra para ordenar. Indica la autoría y los derechos de cada imagen antes de guardar.</p><div class="gallery">' +
+          '<div class="drop"><label for="photos">Arrastra varias imágenes o selecciona archivos</label><input type="file" multiple accept="image/jpeg,image/png,image/webp" id="photos"><small>Hasta 100 fotos nuevas por ficha · JPG, PNG o WebP · 12 MB por archivo</small></div><p>La primera foto será la portada. Usa las flechas o arrastra para ordenar. Indica la autoría y los derechos de cada imagen antes de guardar.</p><div class="gallery">' +
           group("gallery", "album credit alt") +
           "</div>" +
           grid("video") +
           (d.original
-            ? '<div class="card"><b>Imagen documental conservada</b><br><img style="max-width:320px" src="' +
+            ? '<div class="card"><b>Imagen documental conservada</b><br><img class="documentary" src="' +
               esc(orig(d)) +
               '" alt=""><p>' +
               esc(d.credit) +
@@ -518,7 +674,7 @@
           history
             .map(
               (h, i) =>
-                '<div class="item" style="display:flex">' +
+                '<div class="line revision">' +
                 btn("restore", "Cargar v" + h.rev, "", i) +
                 " " +
                 esc(h.stamp) +
@@ -578,14 +734,20 @@
           "</div>";
     }
     frame(
-      btn("back", "← Volver") +
-        "<h1>" +
+      '<div class="bar">' +
+        btn("back", "← Volver") +
+        '<span class="badge">' +
+        esc(d.id ? status(d) : "Nueva ficha") +
+        '</span></div><h1 class="edit-title">' +
         esc(d.title || "Nueva ficha") +
-        '</h1><div class="line tabs">' +
+        '</h1><div class="line tabs" role="group" aria-label="Secciones de la ficha">' +
         tabs.map((n) => btn("tab", n, n === tab ? "on" : "", n)).join("") +
         '</div><section class="panel"><h2>' +
         tab +
         "</h2>" +
+        (tab === "Ficha"
+          ? '<p class="sub">Para publicar, añade la descripción completa y al menos una fuente con enlace HTTPS.</p>'
+          : "") +
         content +
         '</section><div class="line foot">' +
         btn("draft", "Guardar borrador") +
@@ -595,7 +757,7 @@
               ? btn("trash", "A papelera", "warn")
               : "")
           : "") +
-        '<small id="dirty">' +
+        '<small id="dirty" role="status">' +
         (changed ? "Sin guardar" : "") +
         "</small></div>",
     );
@@ -636,11 +798,39 @@
     changed = true;
     $("#dirty").textContent = "Sin guardar";
   }
+  function guide(section, field, message) {
+    tab = section;
+    edit();
+    const target = field
+      ? $('[data-field="' + field + '"]')
+      : $('[data-a="source"]');
+    if (target) {
+      if (field) target.setAttribute("aria-invalid", "true");
+      target.scrollIntoView({ block: "center" });
+      requestAnimationFrame(() => target.focus({ preventScroll: true }));
+    }
+    toast(message);
+  }
   async function save(status) {
-    if (!d.title?.trim() || !d.kind || !d.region?.trim())
-      throw Error("Completa nombre, categoría y territorio.");
-    if (status === "live" && (!d.description?.trim() || !d.sources.length))
-      throw Error("Faltan descripción o fuentes.");
+    const missing = ["title", "kind", "region"].find((k) => !d[k]?.trim());
+    if (missing)
+      return guide(
+        "Ficha",
+        missing,
+        "Completa el campo «" + fields[missing] + "».",
+      );
+    if (status === "live" && !d.description?.trim())
+      return guide(
+        "Ficha",
+        "description",
+        "Añade la descripción completa antes de publicar.",
+      );
+    if (status === "live" && !d.sources.length)
+      return guide(
+        "Fuentes",
+        null,
+        "Añade al menos una fuente con enlace HTTPS.",
+      );
     if (
       d.sources.some((x) => !x.url.startsWith("https://")) ||
       ["website", "video"].some((k) => d[k] && !d[k].startsWith("https://"))
@@ -655,11 +845,24 @@
           (x.price && !/^\d{1,7}([.,]\d{1,2})?$/.test(x.price.trim())),
       )
     )
-      throw Error("Revisa el nombre, la capacidad y la tarifa. Usa hasta 7 cifras y 2 decimales, sin separador de miles.");
+      throw Error(
+        "Revisa el nombre, la capacidad y la tarifa. Usa hasta 7 cifras y 2 decimales, sin separador de miles.",
+      );
     for (const room of d.rooms)
       room.price = (room.price || "").trim().replace(",", ".");
-    if (d.gallery.some((x) => !x.alt.trim() || !x.credit.trim()))
-      throw Error("Completa créditos y descripción de las fotos.");
+    const incomplete = d.gallery.findIndex(
+      (x) => !x.alt.trim() || !x.credit.trim(),
+    );
+    if (incomplete !== -1)
+      return guide(
+        "Galería",
+        "gallery." +
+          incomplete +
+          (d.gallery[incomplete].credit.trim() ? ".alt" : ".credit"),
+        "Completa los créditos y la descripción de la foto " +
+          (incomplete + 1) +
+          ".",
+      );
     if (status === "trash" && !confirm("¿Mover esta ficha a la papelera?"))
       return;
     if (!d.id) {
@@ -766,6 +969,7 @@
       rows();
     }
     if (el.dataset.field) {
+      el.removeAttribute("aria-invalid");
       let keys = el.dataset.field.split("."),
         last = keys.pop(),
         obj = keys.reduce((o, k) => o[k], d);
@@ -777,7 +981,15 @@
   app.onchange = (e) => {
     let el = e.target;
     if (el.id === "photos") photos([...el.files]);
-    if (el.id === "region" || el.id === "kind") {
+    if (el.id === "order") {
+      order = el.value;
+      page = 0;
+      rows();
+      $("#order").focus();
+      return;
+    }
+    if (["status", "region", "kind"].includes(el.id)) {
+      state = $("#status").value;
       region = $("#region").value;
       kind = $("#kind").value;
       page = 0;
@@ -809,18 +1021,46 @@
   };
   app.onclick = async (e) => {
     let b = e.target.closest("[data-a]");
+    if (
+      !b &&
+      e.target.closest('[data-screen-link="studio"]') &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.shiftKey
+    ) {
+      e.preventDefault();
+      b = { dataset: { a: "nav", x: "Catálogo" } };
+    }
     if (!b || busy) return;
     let { a, x } = b.dataset;
+    if (a === "shortcut") a = "nav";
     try {
+      if (a === "style") {
+        asCards = x === "grid";
+        rows();
+        $('[data-a="style"][aria-pressed="true"]').focus({
+          preventScroll: true,
+        });
+        return;
+      }
+      if (a === "clear") {
+        state = q = kind = region = "";
+        page = 0;
+        list();
+        $('[type="search"]').focus();
+        return;
+      }
       if (["nav", "back", "region"].includes(a)) {
         if (changed && !confirm("¿Descartar cambios sin guardar?")) return;
         if (a !== "back") {
-          q = kind = region = "";
+          state = q = kind = region = "";
           mode = a === "region" ? "Catálogo" : x;
           if (a === "region") region = x;
           page = 0;
         }
         list();
+        if (a === "back") window.scrollTo(0, position);
+        else window.scrollTo(0, 0);
         return;
       }
       if (a === "suggest") return suggestCategory();
@@ -828,10 +1068,12 @@
       if (a === "prev" || a === "next") {
         page += a === "prev" ? -1 : 1;
         rows();
-        window.scrollTo(0, 0);
+        $(".catalog").scrollIntoView({ block: "start" });
         return;
       }
       if (a === "edit" || a === "new") {
+        if (a === "new" && partner) return;
+        position = window.scrollY;
         busy = true;
         history =
           a === "new"
@@ -856,7 +1098,7 @@
                 currency: "USD",
               }
             : structuredClone(items[x]);
-        tab = mode === "Multimedia" ? "Galería" : "Ficha";
+        tab = a !== "new" && mode === "Multimedia" ? "Galería" : "Ficha";
         window.scrollTo(0, 0);
       } else if (a === "tab") tab = x;
       else if (["draft", "trash", "live"].includes(a)) {
@@ -890,6 +1132,12 @@
         }
       }
       edit();
+      if (a === "tab") {
+        const selected = $(".tabs .on");
+        selected.focus({ preventScroll: true });
+        if (selected.getBoundingClientRect().top < 0)
+          selected.scrollIntoView({ block: "center" });
+      }
     } catch (err) {
       toast(err.message);
     } finally {
@@ -897,7 +1145,37 @@
       app.inert = false;
     }
   };
-  list();
+  function openShortcut() {
+    if (partner || busy) return;
+    if (location.hash === "#nueva") {
+      if (d && changed && !confirm("¿Descartar cambios sin guardar?")) return;
+      list();
+      window.history.replaceState(
+        null,
+        "",
+        location.pathname + location.search,
+      );
+      $('[data-a="new"]').click();
+    } else if (
+      Object.hasOwn(shortcuts, location.hash) ||
+      location.hash === "#catalogo"
+    ) {
+      const target = shortcuts[location.hash] || "Catálogo";
+      if (d && changed && !confirm("¿Descartar cambios sin guardar?")) return;
+      q = kind = region = state = "";
+      page = 0;
+      mode = target;
+      list();
+      window.scrollTo(0, 0);
+    }
+  }
+  window.addEventListener("hashchange", openShortcut);
+  if (
+    !partner &&
+    (Object.hasOwn(shortcuts, location.hash) || location.hash === "#nueva")
+  )
+    openShortcut();
+  else list();
 })().catch((e) => {
   document.getElementById("app").textContent =
     "No se pudo abrir el catálogo. " + e.message;

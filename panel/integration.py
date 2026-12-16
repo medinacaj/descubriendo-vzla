@@ -63,3 +63,6 @@ with sync_playwright() as p:
  visitor.locator('button').click()
  visitor.get_by_text('Recibido para revisión.',exact=False).wait_for()
  print('OK: envío real del formulario a la bandeja de prueba')
+
+ from admin_checks import verify_admin
+ verify_admin(b, t)

@@ -70,7 +70,20 @@ function limitRate($scope,$max){
  if(run('SELECT n FROM limits WHERE k=?',$key)->fetchColumn()>$max)stop('Espera 15 minutos antes de volver a intentar.',429);
 }
 function options($a,$selected=''){foreach($a as $key=>$label)echo '<option value="'.h($key).'"'.((string)$selected===(string)$key?' selected':'').'>'.h($label).'</option>';}
-function page($title){echo '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.h($title).' · Venezuela en el Mapa</title><link rel="stylesheet" href="/admin/panel.css"><main><nav><a href="/">Venezuela en el Mapa</a><span>Guía turística y comercial</span></nav><h1>'.h($title).'</h1>';}
+function page($title){
+ global $view,$owner,$user;
+ $public=in_array($view,['anunciar','aportar','opinar','stay','status'],true);
+ $login=!$user && !$public && in_array($title,['Acceso editorial','Activa tu panel'],true);
+ $office=$user && !$public && in_array($title,['Panel de la guía','Mi establecimiento','Solicitudes y propietarios','Reservas y pagos directos','Portada y textos','Aportes de la guía'],true);
+ $assets='<link rel="stylesheet" href="/admin/panel.css">';
+ $attr='';
+ if($office||$login){
+  $assets='<link rel="stylesheet" href="/admin/studio.css?v=261215"><script defer src="/admin/editor.js?v=261215"></script>';
+  $attr=$login?' class="signin"':' data-office="'.h($user['role']).'" data-screen="'.h(is_string($view)?$view:'').'"';
+  if($office&&$owner&&is_file(__DIR__.'/aportes.php'))$attr.=' data-inbox';
+ }
+ echo '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'.h($title).' · Venezuela en el Mapa</title>'.$assets.'<main'.$attr.'><nav><a href="/">Venezuela en el Mapa</a><span>Guía turística y comercial</span></nav><h1>'.h($title).'</h1>';
+}
 $ready=(bool)run("SELECT COUNT(*) FROM users")->fetchColumn();
 $user=run('SELECT id,name,role FROM users WHERE id=? AND enabled=1',$_SESSION['uid']??0)->fetch();
 $owner=$user&&$user['role']==='admin';
@@ -228,7 +241,7 @@ if(!$owner){
  <fieldset id="amounts"><legend>Importes privados de la campaña · USD</legend><div class="grid"><label>Precio acordado<input type="number" name="price" min="0" step=".01" value="<?=(int)($e['price']??0)/100?>"></label><label>Cobrado acumulado<input type="number" name="paid" min="0" step=".01" value="<?=(int)($e['paid']??0)/100?>"></label></div><p>Registro manual. El panel no procesa pagos.</p></fieldset>
  <label><input type="checkbox" name="checked"> Revisé la fuente, las fechas, el consentimiento y los derechos de publicación.</label>
  <label><input type="checkbox" name="live" <?=!empty($e['live'])?'checked':''?>> Publicar durante las fechas indicadas. Desmarca para guardar como borrador o retirar.</label>
- <?php } ?><button>Guardar</button></form><script src="/admin/editor.js"></script></main><?php exit;
+ <?php } ?><button>Guardar</button></form></main><?php exit;
 }
 if(isset($_GET['saved']))echo '<section>Cambios guardados.</section>';
 if($owner){
@@ -243,7 +256,7 @@ $rows=run('SELECT id,kind,title,start,end,area,live,clicks,price,paid FROM entri
 if(!$rows)echo '<p>El catálogo base conserva sus '.count($catalog).' fichas. Crea una actualización para añadir información a cualquiera de ellas.</p>';
 foreach($rows as $r){
  $status=!$r['live']?'Borrador':($r['start']>$today?'Programada':($r['end']&&$r['end']<$today?'Vencida':'Vigente'));
- echo '<article><b>'.h($r['title']).'</b> · '.h($types[$r['kind']]).' · '.$status.' · '.h($catalog[$r['area']]??($r['area']==='directorio'?'Directorio':'Portada')).' · '.h($r['start']).' — '.h($r['end']?:'sin cierre');
+ echo '<article data-status="'.h($status).'"><b>'.h($r['title']).'</b> · '.h($types[$r['kind']]).' · '.$status.' · '.h($catalog[$r['area']]??($r['area']==='directorio'?'Directorio':'Portada')).' · '.h($r['start']).' — '.h($r['end']?:'sin cierre');
  if($r['kind']==='anuncio')echo '<p>'.$r['clicks'].' clics registrados · '.money($r['paid']).' de '.money($r['price']).'</p>';
  if($owner||!$r['live'])echo ' <a href="/admin/?v=editar&id='.$r['id'].'">Editar</a>';
  echo '</article>';

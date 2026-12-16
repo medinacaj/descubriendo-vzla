@@ -19,7 +19,9 @@ if ($view === "studio") {
     );
     echo '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content="' .
         h($_SESSION["csrf"]) .
-        '"><title>Venezuela en el Mapa · Catálogo</title><link rel="stylesheet" href="studio.css"><body><div id="app">Cargando catálogo…</div><script src="studio.js"></script></body></html>';
+        '"><title>Venezuela en el Mapa · Catálogo</title><link rel="stylesheet" href="studio.css?v=261215"><body><div id="app"' .
+        ($owner && is_file(__DIR__ . "/aportes.php") ? " data-inbox" : "") .
+        '>Cargando catálogo…</div><script src="editor.js?v=261215"></script><script src="studio.js?v=261215"></script></body></html>';
     exit();
 }
 if ($view === "records" && $partner) {

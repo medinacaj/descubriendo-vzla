@@ -1,5 +1,7 @@
 # Decisiones del proyecto
 
+- **16 de diciembre de 2026 · Administración.** Mantener el modo claro y la identidad del atlas en el acceso y las pantallas privadas. Compartir navegación según la función de la cuenta, mantener los permisos en el servidor y conservar los formularios públicos. Preparar por separado la [actualización para PulsoVE con aportes](../panel/README.md), sin regenerar el portal público ni incluir datos de la instalación.
+
 - Fijar el enlace de descarga de aportes a la revisión comprobada. Para cambiarla, revisar los nueve archivos y actualizar las huellas de [comprobar_aportes.py](../pulsove/comprobar_aportes.py) junto con la guía de instalación.
 
 - Conservar fuentes, licencias, paleta, identificadores y enlaces de las fichas. Preservar los datos editoriales independientes y las preferencias locales de los visitantes.

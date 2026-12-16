@@ -1,4 +1,5 @@
 // Preparar el atlas en el mismo proceso que las fichas y sus fotografías.
+import { atlasFirst } from "./home.mjs";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { experiencesFor } from "../experiences.mjs";
@@ -114,12 +115,11 @@ export function addAtlas(files,places,geo) {
   data.aliases = Object.fromEntries(catalogAliases);
   data.territories = territories;
 
-  const nav = '<nav aria-label="Principal">';
-  const home = files["docs/index.html"];
-  assert.equal(home.split(nav).length,2);
-  files["docs/index.html"] = home.replace(nav,nav+'<a href="/descubriendovenezuela/atlas/">Atlas</a>');
+  files["docs/index.html"] = atlasFirst(files["docs/index.html"]);
+  files["docs/sw.js"] = files["docs/sw.js"].replace('BASE+"cinematic-hero.css",',
+    'BASE+"cinematic-hero.css",BASE+"atlas/inicio.css",BASE+"atlas/inicio.js",');
   files["docs/atlas/index.html"] = local("index.html").replace("@data@",()=>json(data));
-  for (const name of ["atlas.css","viaje.js"]) files["docs/atlas/"+name] = local(name);
+  for (const name of ["atlas.css","viaje.js","inicio.css","inicio.js"]) files["docs/atlas/"+name] = local(name);
   const url = "https://medinacaj.github.io/descubriendovenezuela/atlas/";
   files["docs/sitemap.xml"] = files["docs/sitemap.xml"].replace("</urlset>", "<url><loc>"+url+"</loc></url>\n</urlset>");
 }

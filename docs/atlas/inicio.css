@@ -1,0 +1,136 @@
+/* La cabecera de la guía queda fuera del carrusel. */
+body:has(.atlas-home) > header {
+  position: static;
+  background: transparent;
+  min-height: 0;
+  padding: 15px 0;
+  border-bottom: 1px solid #e8dbce;
+}
+body:has(.atlas-home) > header .brand,
+body:has(.atlas-home) > header .brand small,
+body:has(.atlas-home) > header nav a,
+body:has(.atlas-home) > header nav a:first-child {
+  color: #102746;
+  text-shadow: none;
+}
+body:has(.atlas-home) > header .brand-mark { color: #ed5b23; }
+body:has(.atlas-home) > header .brand-mark span { color: #ffae37; }
+body:has(.atlas-home) > header nav a:hover { color: #a33d14; }
+body:has(.atlas-home) > header .nav-cta {
+  background: #b74213;
+  color: white;
+  font-weight: 700;
+  border: 0;
+}
+body:has(.atlas-home) > header .nav-cta:hover { background: #963006; }
+body:has(.atlas-home) main#contenido { padding-top: 0; }
+.atlas-home {
+  width: var(--homepage-rail);
+  margin: 0 auto clamp(24px,3vw,46px);
+  position: relative;
+}
+.atlas-home iframe {
+  display: block;
+  width: 100%;
+  height: clamp(615px, calc(100svh - 106px), 850px);
+  border: 0;
+  visibility: hidden;
+}
+.atlas-home.ready iframe { visibility: visible; }
+.atlas-fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 22px 0;
+  font-weight: 700;
+  color: #a33d14;
+}
+.atlas-home.ready .atlas-fallback, .atlas-home.loading .atlas-fallback { display: none; }
+.atlas-home.loading::before {
+  content: "Cargando el mapa de Venezuela…";
+  position: absolute;
+  inset: 1rem 0 auto;
+  padding: 4rem 1rem;
+  text-align: center;
+  border-radius: 18px;
+  background: #deefeb;
+}
+.atlas-home.expanded iframe {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  z-index: 100;
+}
+html:has(.atlas-home.expanded) { overflow: hidden; }
+body:has(.atlas-home) .cinematic-hero { min-height: 310px; margin-bottom: 0; }
+body:has(.atlas-home) .cinematic-hero__copy { padding-top: 35px; }
+body:has(.atlas-home) .cinematic-hero__timeline { top: 65px; }
+@media (max-width: 900px) {
+  body:has(.atlas-home) > header .nav-cta { display: none; }
+}
+@media (max-width: 660px) {
+  body:has(.atlas-home) > header { padding: 9px 0 6px; gap: 3px; }
+  body:has(.atlas-home) > header nav { max-width: 100%; gap: 1px; }
+  body:has(.atlas-home) > header nav a,
+  body:has(.atlas-home) > header nav a:first-child {
+    background: transparent;
+    border: none;
+    padding: 4px 2px;
+    font-size: clamp(11px,3.1vw,13px);
+    min-height: 34px;
+    white-space: nowrap;
+    flex: 1 1 auto;
+  }
+  .atlas-home { width: calc(100% - 24px); }
+  body:has(.atlas-home) .cinematic-hero__copy { padding-top: 28px; padding-bottom: 24px; }
+}
+
+/* Aplicado solo al Atlas dentro de la portada. La ruta /atlas/ conserva su interfaz. */
+.atlas-inline header, .atlas-inline nav { padding-inline: 0; }
+.atlas-inline main { padding: 0 1px 1px; }
+.atlas-inline .atlas-title {
+  display: flex;
+  align-items: center;
+  color: var(--navy);
+  font-size: clamp(21px,2.4vw,30px);
+  font-weight: 700;
+  text-decoration: none;
+  letter-spacing: -.05em;
+  white-space: nowrap;
+}
+.atlas-inline .atlas-title::after {
+  content: "";
+  width: .38em;
+  height: .38em;
+  margin: .08em 0 0 .33em;
+  border-top: 2px solid;
+  border-right: 2px solid;
+  color: var(--rust);
+  background: linear-gradient(135deg, transparent 43%, currentColor 44% 57%, transparent 58%);
+}
+.atlas-inline nav {
+  --start: #000;
+  --end: #000;
+  mask-image: linear-gradient(90deg, var(--start), #000 24px, #000 calc(100% - 24px), var(--end));
+}
+.atlas-inline nav[data-start] { --start: transparent; }
+.atlas-inline nav[data-end] { --end: transparent; }
+.atlas-inline body:not(.wide) canvas { touch-action: pan-y pinch-zoom; }
+.atlas-inline body.wide main { padding: 0; }
+.atlas-inline body.wide header, .atlas-inline body.wide nav { padding-inline: var(--gap); }
+@media (min-width: 851px) and (max-width: 1120px) {
+  .atlas-inline nav button { font-size: 12px; gap: 4px; padding-inline: 6px; }
+  .atlas-inline nav { gap: 5px; }
+}
+@media (max-width: 850px) {
+  .atlas-inline body:not(.wide) { display: flow-root; overflow: hidden; }
+  .atlas-inline body:not(.wide) .chart { height: clamp(330px,95vw,455px); }
+  .atlas-inline #other { display: none; }
+  .atlas-inline .more { margin-bottom: 0; }
+  .atlas-inline .lookup { max-width: none; }
+}
+@media (max-width: 365px) {
+  .atlas-inline .atlas-title { font-size: 18px; }
+  .atlas-inline #trip { padding-inline: 8px; }
+}

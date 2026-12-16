@@ -5,7 +5,7 @@ import { docsPrefix } from "./pages-paths.mjs";
 
 // Las pruebas de navegador y la publicación deben admitir las mismas rutas.
 const publicPaths = [
-  /^atlas\/(?:index\.html|atlas\.css|viaje\.js)$/,
+  /^atlas\/(?:index\.html|atlas\.css|viaje\.js|inicio\.(?:css|js))$/,
   /^(?:\.nojekyll|index\.html|404\.html|vista-demo\.html|icon\.svg|manifest\.webmanifest|sitemap\.xml|robots\.txt|sw\.js)$/,
   /^(?:explorar|mapa|posadas|contribuir|privacidad|politica-editorial|estados)\/index\.html$/,
   /^(?:lugares|regiones)\/[a-z0-9-]+\/index\.html$/,

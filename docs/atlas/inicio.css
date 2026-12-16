@@ -191,92 +191,6 @@
 .home-guide .editor-picks .card-credit a {
   color: #375061;
 }
-.home-guide .ideas,
-.home-guide .fiestas {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  align-items: start;
-}
-.ideas details,
-.fiestas a {
-  background: #fffdf9;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid var(--rule);
-  color: var(--navy);
-}
-.ideas details {
-  --accent: #a83617;
-  --fill: #ffebdb;
-}
-.ideas details:nth-child(2) {
-  --accent: #265380;
-  --fill: #e7f1fc;
-}
-.ideas details:nth-child(3) {
-  --accent: #146754;
-  --fill: #def1ec;
-}
-.ideas details:nth-child(4) {
-  --accent: #86521b;
-  --fill: #ffefd0;
-}
-.ideas summary,
-.fiestas a {
-  display: block;
-  cursor: pointer;
-  padding: 16px 18px;
-  position: relative;
-}
-.ideas summary {
-  background: var(--fill);
-  padding-right: 40px;
-  list-style: none;
-}
-.ideas summary::-webkit-details-marker {
-  display: none;
-}
-.ideas summary::after {
-  position: absolute;
-  top: calc(50% - 16px);
-  right: 14px;
-  content: "+";
-  color: var(--accent);
-  font: 26px/30px Arial;
-}
-.ideas details[open] summary:after {
-  content: "−";
-}
-.ideas summary span,
-.fiestas span {
-  display: block;
-  font-size: 12px;
-  font-weight: bold;
-  color: var(--accent);
-  margin-bottom: 3px;
-}
-.ideas strong {
-  font-size: 20px;
-  letter-spacing: -0.55px;
-}
-.ideas ol {
-  padding: 0 18px 0 34px;
-  font-size: 14px;
-}
-.ideas li {
-  padding: 4px 0;
-}
-.ideas li::marker {
-  color: var(--sea);
-  font-weight: bold;
-}
-.ideas li a:hover,
-.fiestas a:hover {
-  color: var(--orange);
-  text-decoration: underline;
-}
-.ideas button,
 .near-start {
   font-size: 13px;
   background: var(--sea);
@@ -287,19 +201,10 @@
   border: none;
   font-weight: bold;
 }
-#journey-note,
 .festivities p {
   color: #526273;
   font-size: 13px;
   margin: 14px 0 0;
-}
-.fiestas span {
-  color: var(--sea);
-}
-.fiestas a {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.4;
 }
 .home-guide .vem-business {
   display: flex;
@@ -325,20 +230,6 @@
   font-size: 14px;
   font-weight: bold;
   padding: 10px 17px;
-}
-.home-guide footer {
-  background: #102746;
-  color: #fff9f1;
-  padding-block: 30px;
-}
-.home-guide footer p,
-.home-guide footer small,
-.home-guide footer .footer-brand span {
-  color: #ced9e8;
-}
-.home-guide footer > div {
-  flex-wrap: wrap;
-  gap: 12px 20px;
 }
 .near-dialog {
   max-width: min(460px, 93vw);
@@ -391,9 +282,7 @@
   margin-top: 4px;
 }
 @media (max-width: 990px) {
-  .home-guide .editor-picks .directory-grid,
-  .home-guide .ideas,
-  .home-guide .fiestas {
+  .home-guide .editor-picks .directory-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .home-guide > header nav {
@@ -442,29 +331,6 @@
     gap: 6px;
     margin-bottom: 15px;
   }
-  .home-guide .ideas,
-  .home-guide .fiestas {
-    gap: 8px;
-  }
-  .ideas summary,
-  .fiestas a {
-    padding: 12px;
-  }
-  .ideas summary {
-    padding-right: 26px;
-  }
-  .ideas summary::after {
-    right: 8px;
-    font-size: 20px;
-  }
-  .ideas strong {
-    font-size: 16px;
-    line-height: 1.2;
-    display: block;
-  }
-  .ideas details[open] {
-    grid-column: 1/-1;
-  }
   .home-guide .vem-business {
     padding: 18px;
     font-size: 14px;
@@ -490,19 +356,11 @@
     flex: 0 0 min(87%, 360px);
     scroll-snap-align: start;
   }
-  .home-guide .fiestas a {
-    font-size: 14px;
-    height: 100%;
-  }
 }
 @media (max-width: 365px) {
   .home-guide > header nav a,
   .home-guide > header nav a:first-child {
     font-size: 11px;
-  }
-  .home-guide .ideas,
-  .home-guide .fiestas {
-    grid-template-columns: 1fr;
   }
   .home-guide .travel-link {
     gap: 4px;
@@ -1131,7 +989,7 @@ html:has(.atlas-home.expanded) {
   width: 17px;
 }
 .stay-foot {
-  justify-content: space-between;
+  justify-content: center;
   flex-wrap: wrap;
   margin-top: 18px;
   gap: 12px;
@@ -1452,4 +1310,212 @@ main.stay-offer {
   letter-spacing: 0.5px;
   display: inline-block;
   width: fit-content;
+}
+/* Una misma retícula para noticias y destinos. */
+.home-guide .editorial-news__grid {
+  gap: 18px;
+  padding-inline: 0;
+}
+.home-guide .editorial-news__grid > .editorial-news__card {
+  flex: 0 0 calc((100% - 36px) / 3);
+  min-width: 0;
+  border-radius: 18px;
+}
+.home-guide .editorial-news__art {
+  height: auto;
+  aspect-ratio: 3.45;
+}
+.home-guide .editorial-news__visual .editorial-image__credit {
+  padding: 7px 15px 0;
+  line-height: 1.35;
+  min-height: 0;
+}
+.home-guide .editorial-news__body {
+  padding: 10px 15px 15px;
+  gap: 5px;
+}
+.home-guide .editorial-news__body h3 {
+  font:
+    750 clamp(17px, 1.4vw, 20px)/1.22 Arial,
+    sans-serif;
+  letter-spacing: -0.45px;
+  margin: 0;
+}
+.home-guide .editorial-news__body .editorial-news__meta,
+.home-guide .editorial-news__body p.editorial-news__kind {
+  font-size: 12px;
+  line-height: 1.35;
+  margin: 0;
+  color: #546275;
+}
+.home-guide .editorial-news__body p.editorial-news__kind {
+  color: var(--orange);
+  font-weight: 700;
+}
+.editorial-news__body details {
+  margin-top: auto;
+  padding-top: 5px;
+}
+.editorial-news__body summary {
+  cursor: pointer;
+  font:
+    bold 13px/1.6 Arial,
+    sans-serif;
+  color: var(--sea);
+  width: fit-content;
+}
+.editorial-news__body details p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #415769;
+  line-height: 1.55;
+}
+@media (max-width: 990px) {
+  .home-guide .editorial-news__grid > .editorial-news__card {
+    flex-basis: calc((100% - 18px) / 2);
+  }
+}
+@media (max-width: 620px) {
+  .home-guide .editorial-news__grid {
+    gap: 12px;
+  }
+  .home-guide .editorial-news__grid > .editorial-news__card {
+    flex-basis: min(87%, 360px);
+  }
+}
+
+.home-guide .fiestas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.fiestas a {
+  position: relative;
+  background: #fffdf9;
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  overflow: hidden;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  color: var(--navy);
+  padding-bottom: 17px;
+}
+.fiestas a:hover,
+.fiestas a:focus-visible {
+  border-color: var(--sea);
+  box-shadow: 0 5px 15px #132f4312;
+}
+.fiestas a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fiestas a > svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.fiestas .feast-date {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: #fffdf9;
+  color: #102746;
+  box-shadow: 0 1px 6px #10274618;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.25;
+  padding: 8px 11px;
+  border-radius: 11px;
+  max-width: calc(100% - 24px);
+}
+.fiestas [data-today] .feast-date {
+  background: var(--sea);
+  color: white;
+}
+.fiestas [data-today] .feast-date:before {
+  content: "Hoy · ";
+}
+.feast-area {
+  color: var(--sea);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 14px 15px 5px;
+}
+.fiestas strong {
+  margin: 0 15px;
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+.fiestas strong span {
+  color: var(--orange);
+}
+@media (max-width: 990px) {
+  .home-guide .fiestas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+@media (max-width: 620px) {
+  .home-guide .fiestas {
+    gap: 10px;
+  }
+  .fiestas a {
+    border-radius: 14px;
+    padding-bottom: 12px;
+  }
+  .fiestas .feast-date {
+    position: static;
+    order: 0;
+    padding: 0;
+    margin: 10px 10px 0;
+    font-size: 12px;
+    max-width: none;
+    box-shadow: none;
+    color: var(--orange);
+    background: none;
+    border-radius: 0;
+  }
+  .fiestas [data-today] .feast-date {
+    background: none;
+    color: var(--sea);
+  }
+  .fiestas strong {
+    margin: 6px 10px 0;
+    font-size: 17px;
+    letter-spacing: -0.3px;
+  }
+  .fiestas strong span {
+    display: none;
+  }
+  .feast-area {
+    order: 2;
+    margin: 6px 10px 0;
+    font-size: 12px;
+  }
+}
+@media (max-width: 359px) {
+  .home-guide .fiestas {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .home-guide > header nav a,
+  .home-guide > header nav a:first-child {
+    font-size: clamp(10px, 3vw, 13px);
+  }
+}
+
+.home-guide .festivities .section-head {text-align:left;justify-content:flex-start}
+.home-guide .festivities .section-head>div{margin:0;text-align:left}
+.home-guide .festivities .section-head h2{margin-inline:0;}
+@media(max-width:360px){
+ .home-guide .editorial-news__body{padding:8px 12px 12px;}
+ .home-guide .editorial-news__body h3{font-size:16px}
+ .home-guide .editorial-news__body .editorial-news__meta,.home-guide .editorial-news__body p.editorial-news__kind{font-size:11px;}
 }

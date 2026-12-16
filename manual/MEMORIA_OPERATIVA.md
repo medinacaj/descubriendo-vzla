@@ -1,5 +1,11 @@
 # Memoria operativa · 16 de diciembre de 2026
 
+### Calendario, portada y clasificación · 16 de diciembre de 2026
+
+Base `17f1057` del [PR #66](https://github.com/medinacaj/descubriendo-vzla/pull/66), verificada en Pages y PulsoVE. La actualización en `mejora/calendario-tipos-20261216` retira las escapadas, simplifica el acceso al catálogo, añade el crédito de creación y compacta las noticias de archivo. Sin alterar fechas, fuentes ni permisos. El calendario calcula fechas tradicionales en Venezuela. En el panel se almacena una lista de tipos de hospedaje por edición sin migraciones.
+
+Pruebas locales de portada entre 320 y 1920 px, fechas de 2027 a 2028 y cambios de día en Caracas. En PHP 8.2 y SQLite desechable se publicó una ficha sintética como posada y hotel, apareció una sola vez en el total y en ambos filtros, se abrió de nuevo y se reclasificó como Otro. Doce vistas sin hallazgos automáticos de axe. Los seis artículos siguen en archivo y requieren revisión editorial para renovar su vigencia. Consultar Actions para el resto de pruebas.
+
 ### Hospedajes y solicitudes comerciales · 16 de diciembre de 2026
 
 Base `7ae5ec6` del [PR #65](https://github.com/medinacaj/descubriendo-vzla/pull/65), ya verificado en Pages y en PulsoVE, incluidas las ocho huellas de la actualización anterior. En `mejora/hospedajes-destacados-20261216` la sección `#hospedajes` reúne 25 fichas de 11 territorios. Ofrece búsqueda por nombre y localidad, filtro por tipo y territorio, guardado y conexión desde una ficha del Atlas. La ilustración genérica se identifica como tal cuando falta una fotografía del establecimiento. Las ediciones públicas del panel tienen prioridad sobre las tarjetas iniciales.

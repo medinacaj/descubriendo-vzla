@@ -1,5 +1,7 @@
 # Decisiones del proyecto
 
+- **16 de diciembre de 2026 · Calendario y fichas.** Conservar la ruta `#agenda` y usar «Calendario» en ambos rótulos. Ordenar por la siguiente fecha de referencia en Caracas. Carnaval toma el lunes y martes previos a Ceniza y Corpus el jueves a los 60 días de Pascua. Son referencias de viaje, sin confirmar programas locales. Conservar la guía familiar en el pie y el acceso a Mi viaje tras retirar las escapadas. Las categorías de un hospedaje son combinables e independientes del nombre y del texto opcional de detalle. Mantener la clasificación de fichas anteriores hasta que el editor las revise.
+
 - **16 de diciembre de 2026 · Hospedajes.** Integrar las posadas dentro de la categoría de alojamiento. El enlace principal lleva a la colección justo después del Atlas. Conservar `/posadas/` para planes familiares. Mostrar las fichas de la guía de manera independiente al inventario publicitario. Solo la administración puede activar campañas y cada una se etiqueta como patrocinada. No ofrecer tarifas ni confirmar reservas desde las tarjetas.
 
 - **16 de diciembre de 2026 · Guía de viaje en la portada.** Retirar el carrusel panorámico y la promoción duplicada del mapa. Conservar los filtros en el Atlas, el enlace a los estados en el pie y los controles de las secciones de noticias y creadores. Las escapadas reutilizan favoritos. Solo solicitar ubicación al confirmarla para comparar localidades, con distancias aproximadas. El peso de una localidad en el mapa o una coordenada de referencia nunca acredita la posición del negocio.

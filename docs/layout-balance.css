@@ -461,3 +461,31 @@ footer > small { font-size: 11px; }
 .trip-planner__source-note{margin:0 0 3px!important;color:#43576a!important}
 .trip-planner__review summary:focus-visible,.trip-planner__checks input:focus-visible,.trip-planner__source:focus-visible{outline:3px solid #a85137;outline-offset:3px}
 @media(max-width:540px){.trip-planner__checks{grid-template-columns:1fr}}
+
+/* Pie de la guía y las fichas. */
+body footer:has(> .footer-brand) {
+  display:grid;grid-template-columns:minmax(230px,1fr) minmax(0,2fr);align-items:start;
+  padding:27px max(var(--layout-gutter),calc((100% - 1420px)/2)) 18px;
+  column-gap:4%;row-gap:10px;background:#102746;color:#fff9f1;border-top:4px solid #ef7941
+}
+body footer>.footer-brand{grid-area:1/1;font:bold clamp(20px,1.6vw,24px)/1.15 Arial,sans-serif;letter-spacing:-.65px}
+body footer>.footer-brand span{color:#dce7f5;margin-top:6px;font-size:12px;letter-spacing:0}
+body footer>.footer-brand+p{grid-area:2/1;margin:0;line-height:1.45;color:#dce7f5;max-width:43ch}
+body footer>.footer-brand~div{grid-area:1/2/3/3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 20px;align-self:center;align-items:center;font:600 13px/1.4 Arial,sans-serif}
+body footer>.footer-brand~div a{display:flex;align-items:center;min-height:32px;width:fit-content;max-width:100%;color:#fffcf7}
+body footer>.footer-brand~div a:hover{color:#ffd8a4;text-decoration:underline;text-underline-offset:3px}
+body footer>.footer-brand~small{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;line-height:1.5;margin-top:8px;padding-top:14px;border-top:1px solid #ffffff45;color:#dce7f5;flex-wrap:wrap}
+footer .site-author{display:inline-flex;align-items:center;gap:7px;padding:8px 13px;border-radius:24px;border:1px solid #aad2d7;background:#193955;color:white;font:13px/1.4 Arial,sans-serif;text-decoration:none}
+footer .site-author b{color:#ffd29f}
+footer .site-author:hover{background:#21546b}
+footer .site-author svg{flex-shrink:0}
+footer a:focus-visible{outline:3px solid #ffce82;outline-offset:3px}
+@media(max-width:940px){
+ body footer>.footer-brand~div{grid-template-columns:1fr 1fr}
+}
+@media(max-width:720px){
+ body footer:has(>.footer-brand){grid-template-columns:1fr;gap:10px}
+ body footer>.footer-brand~div{grid-area:auto;gap:2px 14px;font-size:12px}
+ body footer>.footer-brand~div a{min-height:36px}
+ body footer>.footer-brand+p{max-width:60ch}
+}

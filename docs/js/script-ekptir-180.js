@@ -67,3 +67,8 @@ if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.ser
   });
   update();
 })();
+
+// El pie de portada ya contiene el crédito incluso sin JavaScript.
+;document.querySelectorAll("footer > .footer-brand ~ small:not(:has(.site-author))").forEach(el=>{
+ el.insertAdjacentHTML("beforeend",`<a class="site-author" href="https://www.linkedin.com/in/medinacaj/" target="_blank" rel="noopener noreferrer" aria-label="Creador del sitio @medinacaj en LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M2 8h4v14H2zm2-6a2.3 2.3 0 1 1 0 4.6A2.3 2.3 0 0 1 4 2zm5 6h4v2q1-2.4 4.1-2.4c4 0 5 2.4 5 6V22H18v-7.5c0-2-.5-3-2.2-3-1.9 0-2.6 1.2-2.6 3V22H9Z"/></svg>Creador del sitio <b>@medinacaj</b><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13 13 3M4 3h9v9"/></svg></a>`);
+});

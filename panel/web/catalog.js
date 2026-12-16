@@ -63,6 +63,12 @@ fetch("/admin/?v=blocks")
       "</div>"
     );
   }
+  const stayLabels = {
+    posada: "Posada",
+    hotel: "Hotel",
+    campo: "Finca o estancia",
+    otro: "Otro",
+  };
   function more(i) {
     let parts = {
       subtype: "Tipo",
@@ -86,6 +92,12 @@ fetch("/admin/?v=blocks")
       .filter(([k]) => i[k])
       .map(([k, l]) => "<p><b>" + l + "</b> · " + esc(i[k]) + "</p>")
       .join("");
+    if (i.kind === "Hospedaje" && i.stayTypes?.length)
+      s =
+        "<p><b>Tipo de hospedaje</b> · " +
+        esc(i.stayTypes.map((k) => stayLabels[k]).join(" · ")) +
+        "</p>" +
+        s;
     if (i.phone)
       s +=
         "<p>" +
@@ -609,20 +621,32 @@ fetch("/admin/?v=blocks")
           row = template.cloneNode(true);
           row.dataset.stayId = key;
           row.querySelector(".stay-save").remove();
-          row.dataset.type = /^posada\b/i.test(i.title)
-            ? "posada"
-            : /^(hotel|resort)\b/i.test(i.title)
-              ? "hotel"
-              : /^(estancia|finca)\b/i.test(i.title)
-                ? "campo"
-                : "otro";
-          row.querySelector(".stay-visual").innerHTML =
-            '<svg aria-hidden="true" viewBox="0 0 420 185" preserveAspectRatio="xMidYMid slice"><use href="#scene-' +
-            (row.dataset.type === "otro" ? "posada" : row.dataset.type) +
-            '"/></svg><small>Ilustración</small>';
           for (const a of row.querySelectorAll(".stay-info a"))
             a.href = route(i);
           list.append(row);
+        }
+        const explicit =
+          i.stayTypes?.filter((k) => Object.hasOwn(stayLabels, k)) || [];
+        // Las fichas anteriores mantienen el tipo original si no se ha editado.
+        row.dataset.type = explicit.length
+          ? explicit.join(" ")
+          : known.get(key)?.dataset.type ||
+            (/^posada\b/i.test(i.title)
+              ? "posada"
+              : /^(hotel|resort)\b/i.test(i.title)
+                ? "hotel"
+                : /^(estancia|finca)\b/i.test(i.title)
+                  ? "campo"
+                  : "otro");
+        const visual = row.querySelector(".stay-visual");
+        if (!i.gallery?.length && !visual.querySelector("img")) {
+          const scene = row.dataset.type.split(" ")[0];
+          visual
+            .querySelector("use")
+            .setAttribute(
+              "href",
+              "#scene-" + (scene === "otro" ? "posada" : scene),
+            );
         }
         row.dataset.region = i.region || "";
         row.querySelector("h3 a").textContent = i.title;

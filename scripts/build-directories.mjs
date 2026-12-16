@@ -6,7 +6,7 @@ import { buildRegionViews } from "./region-pages.mjs";
 import { renderDetailedPlace } from "./detail-pages.mjs";
 import { experienceOptions, experiencesFor } from "./experiences.mjs";
 import { renderExplorer } from "./explore-template.mjs";
-export function buildDirectories(places, css, rootHtml, geo=null) {
+export function buildDirectories(places, css, geo=null) {
  const base="/descubriendovenezuela/",domain="https://medinacaj.github.io",site=domain+base,out={};
  const h=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const slug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
@@ -37,17 +37,10 @@ export function buildDirectories(places, css, rootHtml, geo=null) {
  const permanent=`<section class="permalinks"><h2>Fichas con enlace permanente</h2><p>Consulta datos documentados, fuentes y límites de verificación.</p><ul>${places.map(p=>`<li><a href="${url("lugares/"+p.id+"/")}">${h(p.name)}</a></li>`).join("")}</ul><h3>Explorar por región</h3><ul>${regionNames.map(r=>`<li><a href="${url("regiones/"+slug(r)+"/")}">${h(r)}</a></li>`).join("")}</ul><a href="${url("contribuir/")}">Proponer o corregir un lugar ↗</a></section>`;
 
 
- const heroStart=rootHtml.indexOf('<section class="cinematic-hero"');
- const heroEnd=rootHtml.indexOf("</section>",heroStart);
- if (heroStart<0 || heroEnd<0) throw Error("Portada cinematográfica no definida");
- const hero=rootHtml.slice(heroStart,heroEnd+10)
-   .replaceAll('href="/','href="'+base)
-   .replaceAll('src="/','src="'+base);
  const regionViews=buildRegionViews(places,{url,h,slug,card,shell,site,visualFor});
  if(geo)out["docs/mapa/index.html"]=buildStateMap(places,geo,{url,h,slug,shell});
- const home=hero+regionViews.homeSections+`<section class="section page-width territory-map-promo"><span class="eyebrow">DESCUBRE TU PRÓXIMO DESTINO</span><h2>Un país, 25 territorios para explorar</h2><p>Encuentra destinos reales por estado usando un mapa geográfico de referencia, sin inventar rutas ni accesos.</p><a class="button" href="${url("mapa/")}">Abrir mapa por estados ↗</a></section>`;
+ const home=regionViews.homeSections;
  out["docs/index.html"]=shell("Descubre Venezuela","Explora los destinos documentados por estado y Distrito Capital, con fichas, fuentes y fotografías acreditadas.","",home,{structured:{"@context":"https://schema.org","@type":"WebSite","name":"Venezuela en el Mapa","url":site,"inLanguage":"es"},socialImage:places.find(p=>p.id==="cayo-sombrero")?.photos.find(p=>p.kind==="photograph")?.src});
- out["docs/index.html"]=out["docs/index.html"].replace(`<link rel="stylesheet" href="${base}states.css">`,`<link rel="stylesheet" href="${base}states.css"><link rel="stylesheet" href="${base}cinematic-hero.css">`);
 
  const localPosadasIds=[
   "los-ranchos-de-chano","posada-casa-sol-merida","posada-rafaela-y-cristobal",
@@ -101,7 +94,7 @@ export function buildDirectories(places, css, rootHtml, geo=null) {
  const contact = contributionCopy(url, channel);
  const policy=`<article class="section prose page-width"><h1>Política editorial</h1><p>Publicamos hechos documentales con fuente, fecha y alcance de revisión. La presencia de una ficha no confirma que el lugar esté abierto, sea seguro, tenga servicios operativos o acepte reservas.</p><p>No inventamos horarios, contactos, tarifas, fotografías ni reseñas. Las imágenes exigen autoría, procedencia y licencia compatible o permiso explícito. Se distinguen mapas, ilustraciones y fotografías.</p><p>Las propuestas ciudadanas se moderan antes de publicarse. No incorporamos datos privados, coordenadas de lugares protegidos ni contactos comerciales sin legitimidad y consentimiento. ${contact.policy}</p><p>Sin anuncios, reseñas, pagos ni patrocinios activos. Si se incorporan, las relaciones comerciales se identificarán claramente y no alterarán silenciosamente el orden editorial.</p><p><a href="https://github.com/medinacaj/descubriendovenezuela/blob/main/content/RESEARCH.md" target="_blank" rel="noopener noreferrer">Registro de fuentes, derechos y limitaciones</a>.</p></article>`;
  out["docs/politica-editorial/index.html"]=shell("Política editorial","Cómo documentamos fuentes, permisos de imágenes y límites de verificación.","politica-editorial/",policy);
- const privacy=`<article class="section prose page-width"><h1>Privacidad</h1><p>Esta versión estática no usa cuentas, publicidad, analítica propia ni acceso a la geolocalización. Las búsquedas se procesan en el navegador. Los destinos guardados, las jornadas elegidas y las comprobaciones personales de preparación se almacenan en este dispositivo mediante almacenamiento local del navegador. Estas marcas no son verificaciones realizadas por la plataforma. No se envían a una cuenta ni se sincronizan. Puedes borrarlos eliminando los datos del sitio desde el navegador.</p><p>GitHub Pages puede registrar datos técnicos necesarios para prestar el alojamiento conforme a sus propias políticas. Los enlaces externos redirigen a servicios ajenos.</p><p>Una caché técnica mediante service worker puede almacenar páginas públicas visitadas. Puedes retirar esos datos desde el navegador.</p><p>${contact.privacy} Si pulsas «Copiar borrador», el texto queda en el portapapeles de tu dispositivo. Evita documentos de identidad, teléfonos privados, domicilios y coordenadas sensibles.</p></article>`;
+ const privacy=`<article class="section prose page-width"><h1>Privacidad</h1><p>Esta versión estática no usa cuentas, publicidad ni analítica propia. En «Cerca de mí» puedes autorizar una consulta de ubicación para comparar localidades de referencia. Las coordenadas se procesan en tu dispositivo y la guía no las guarda ni las envía al servidor. La consulta del clima abre una búsqueda externa por localidad o territorio. Las búsquedas se procesan en el navegador. Los destinos guardados, las jornadas elegidas y las comprobaciones personales de preparación se almacenan en este dispositivo mediante almacenamiento local del navegador. Estas marcas no son verificaciones realizadas por la plataforma. No se envían a una cuenta ni se sincronizan. Puedes borrarlos eliminando los datos del sitio desde el navegador.</p><p>GitHub Pages puede registrar datos técnicos necesarios para prestar el alojamiento conforme a sus propias políticas. Los enlaces externos redirigen a servicios ajenos.</p><p>Una caché técnica mediante service worker puede almacenar páginas públicas visitadas. Puedes retirar esos datos desde el navegador.</p><p>${contact.privacy} Si pulsas «Copiar borrador», el texto queda en el portapapeles de tu dispositivo. Evita documentos de identidad, teléfonos privados, domicilios y coordenadas sensibles.</p></article>`;
  out["docs/privacidad/index.html"]=shell("Privacidad","Tratamiento de datos y límites de esta guía estática.","privacidad/",privacy);
  out["docs/contribuir/index.html"]=shell("Proponer o corregir un lugar",contact.description,"contribuir/",renderContribution(url, channel),{stylesheet:"contribute.css"});
  // La fecha de revisión del catálogo no equivale a la modificación de cada URL.

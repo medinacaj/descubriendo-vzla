@@ -6,7 +6,11 @@ Los favoritos usan la misma clave local de la guía. El orden personal de Mi via
 
 ## Integración con la guía
 
-`scripts/atlas/home.mjs` sustituye los dos menús antiguos y coloca la vista del Atlas antes del carrusel. `inicio.js` monta la ruta del mismo origen, ajusta la altura del mapa y de las fichas y utiliza `inicio.css` para integrar la cabecera. El título permite entrar en la vista independiente. Si el navegador no puede cargar el Atlas, permanecen los enlaces al mapa por estados y a la vista independiente.
+`scripts/atlas/home.mjs` coloca el Atlas al inicio, seguido de destacados, escapadas, alojamiento, creadores, fiestas, noticias y participación. `inicio.js` monta la ruta del mismo origen y utiliza `inicio.css` para integrar el buscador, los filtros y Mi viaje. El pie enlaza a la página independiente. Si el Atlas no carga, permanecen los enlaces al mapa por estados y a la vista independiente.
+
+Cada escapada agrega solo las paradas que faltan. Organizar por días abre el planificador local. La consulta meteorológica abre una búsqueda externa con el nombre del destino y su territorio. Compartir utiliza la URL pública de la ficha. El calendario indica celebraciones tradicionales y enlaza las fuentes de la UNESCO. Confirmar cada programación anual antes de anunciar actividades con fecha y hora.
+
+Cerca de mí funciona en un contexto seguro después de una confirmación y del permiso del navegador. Compara localmente con centros poblados hasta 120 km en línea recta y ofrece hasta ocho fichas que tienen una localidad asociada en el Atlas. No guarda ni envía las coordenadas a la guía. El resultado carece de precisión para guiar hasta una puerta y no calcula una ruta por carretera.
 
 ## Datos y licencias
 

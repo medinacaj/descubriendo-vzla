@@ -69,7 +69,16 @@ try {
       await home.locator("#expand").click();
       await expect(atlas.locator(".atlas-home")).not.toHaveClass(/expanded/);
       await expect(home.locator("#title")).toContainText("Playas");
-      await home.getByRole("link", {name:"Abrir el Atlas de viaje en su propia página"}).click();
+      await home.locator(".near").click();
+      await expect(atlas.locator(".near-dialog")).toBeVisible();
+      await atlas.locator(".near-dialog form button").click();
+      if (width > 850) {
+        await home.locator(".fold-list").click();
+        await expect(home.locator("#results")).toBeHidden();
+        await home.locator(".fold-list").click();
+        await expect(home.locator("#results")).toBeVisible();
+      }
+      await atlas.locator('footer a[href$="/atlas/"]').click();
       await expect(atlas).toHaveURL(origin + "atlas/");
       await expect(atlas.locator("#count")).toHaveText(allPlaces.length + " lugares en " + stateCount + " territorios");
       await expect.poll(() => atlas.locator(".cover img").evaluate(im => im.naturalWidth > 0)).toBe(true);
@@ -90,13 +99,38 @@ try {
       await atlas.close();
     }
   }
+  const tripPage = await browser.newPage({viewport:{width:390,height:820},reducedMotion:"reduce"});
+  try {
+    await tripPage.goto(origin);
+    const home = tripPage.frameLocator(".atlas-home iframe");
+    await expect(home.locator(".destination-links a")).toHaveAttribute("href",/^https:\/\/www\.google\.com\/search\?q=/);
+    await tripPage.locator(".ideas summary").first().click();
+    for (let repeat = 0; repeat < 2; repeat++) {
+      await tripPage.locator("[data-journey]").first().click();
+      await expect(home.locator("#modal .tripRow")).toHaveCount(3);
+      await expect(home.locator(".guide-extra")).toHaveAttribute("href",origin+"explorar/?guardados=1&plan=1");
+      await home.locator("#close").click();
+      await expect(tripPage.locator(".travel-link b")).toHaveText("3");
+    }
+    await tripPage.reload();
+    await expect(tripPage.locator(".travel-link b")).toHaveText("3");
+    await tripPage.locator(".travel-link").click();
+    await expect(home.locator("#modal .tripRow")).toHaveCount(3);
+    await home.locator("#close").click();
+    await expect(tripPage.locator(".stays li:visible")).toHaveCount(6);
+    await tripPage.locator("#stay-all").click();
+    await expect(tripPage.locator(".stays li:visible")).toHaveCount(allPlaces.filter(p=>p.category==="Hospedaje").length);
+    await tripPage.locator("#stay-region").selectOption("Falcón");
+    await expect(tripPage.locator(".stays li:visible:not([data-region='Falcón'])")).toHaveCount(0);
+    await expect(tripPage.locator(".stays li:visible").first()).toBeVisible();
+  } finally { await tripPage.close(); }
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();
     await page.goto(origin);
     await expect(page.locator('link[href$="layout-balance.css"]')).toHaveCount(1);
     await expect(page.locator('link[href$="base.css"]')).toHaveCount(1);
-    await expect(page.locator('link[href$="cinematic-hero.css"]')).toHaveCount(1);
+    await expect(page.locator('link[href$="cinematic-hero.css"]')).toHaveCount(0);
     // Titles must remain readable, images cannot sit behind text, and licenses cannot clip.
     const cardProblems = await page.locator('.editor-picks .place-card').evaluateAll(cards => cards.flatMap(card => {
       const image = card.querySelector('.card-photo'), body = card.querySelector('.card-body');
@@ -108,23 +142,14 @@ try {
       ].filter(Boolean);
     }));
     expect(cardProblems).toEqual([]);
-    for (const selector of ['.editor-picks .place-card', '.editorial-states .state-tile']) {
+    for (const selector of ['.editor-picks .place-card']) {
       const heights = await page.locator(selector).evaluateAll(cards=>cards.map(card=>card.getBoundingClientRect().height));
       expect(Math.max(...heights)-Math.min(...heights), 'Alturas uniformes: '+selector+' a '+width+'px').toBeLessThan(2);
     }
     await expect(page.locator("body")).toHaveCSS("background-color","rgb(255, 248, 241)");
-    await expect(page.locator(".editorial-states .section-head h2")).toHaveCSS("color","rgb(16, 39, 70)");
-    await expect(page.getByRole("button", {name:"Siguiente destino"})).toBeVisible();
-    await page.getByRole("button", {name:"Siguiente destino"}).click();
-    await expect(page.locator(".cinematic-hero h1")).toContainText("CANAIMA");
-    if (width <= 620) {
-      await expect(page.locator(".cinematic-hero__timeline")).toBeHidden();
-      await page.getByRole("button", {name:"Siguiente destino"}).click();
-    } else {
-      await page.locator('.cinematic-hero__timeline button[data-index="2"]').click();
-    }
-    await expect(page.locator(".cinematic-hero h1")).toContainText("LOS ROQUES");
-    await expect(page.locator(".cinematic-hero__categories, .experience-shortcuts")).toHaveCount(0);
+    await expect(page.locator(".editor-picks .section-head h2")).toHaveCSS("color","rgb(16, 39, 70)");
+    await expect(page.locator('.cinematic-hero,.experience-shortcuts,.territory-map-promo,header a[href$="/mapa/"]')).toHaveCount(0);
+    await expect(page.locator(".ideas details, #agenda .fiestas a")).toHaveCount(8);
     await expect(page.locator("main#contenido > .atlas-home:first-child iframe")).toHaveCount(1);
     await expect(page.frameLocator(".atlas-home iframe").locator("#themes")).toHaveCount(1);
     await expect(page.getByRole("heading", { name: "Noticias de nuestra Venezuela." })).toBeVisible();
@@ -224,69 +249,25 @@ try {
       await expect.poll(()=>moving.evaluate(el=>el.scrollLeft)).toBeGreaterThan(dragBefore+75);
       await autoPage.close();
     }
-    await expect(page.locator('.cinematic-hero__timeline button[data-index="2"]')).toHaveAttribute("aria-pressed","true");
-    const box = await page.evaluate(() => {
-      const hero = document.querySelector(".cinematic-hero").getBoundingClientRect();
-      const card = document.querySelector(".directory-grid .place-card").getBoundingClientRect();
-      const title = document.querySelector(".cinematic-hero h1").getBoundingClientRect();
-      return { scrollWidth: document.documentElement.scrollWidth, heroWidth: hero.width,
-        cardWidth: card.width, titleLeft: title.left, titleRight: title.right };
-    });
-    if (box.scrollWidth > width + 1) {
-      const offenders=await page.evaluate(()=>[...document.querySelectorAll("body *")].map(el=>({tag:el.tagName,cls:typeof el.className==="string"?el.className.slice(0,75):"",text:el.textContent?.slice(0,35),x:Math.round(el.getBoundingClientRect().x),right:Math.round(el.getBoundingClientRect().right),sw:el.scrollWidth,cw:el.clientWidth})).filter(o=>o.right>innerWidth+1||o.x< -1||o.sw>o.cw+5).slice(0,20));
-      const cssInfo=await page.evaluate(()=>({margin:getComputedStyle(document.body).margin,heroDisplay:getComputedStyle(document.querySelector(".cinematic-hero")).display,styleSheets:[...document.styleSheets].map(x=>({href:x.href,disabled:x.disabled,rules:(()=>{try{return x.cssRules.length}catch{return "not available"}})()})),resources:performance.getEntriesByType("resource").filter(x=>x.name.endsWith(".css")).map(x=>({name:x.name,duration:x.duration,size:x.transferSize}))}));
-      throw Error("Portada desbordada en "+engineName+" a "+width+"px: scrollWidth "+box.scrollWidth+"; CSS "+JSON.stringify(cssInfo)+"; "+JSON.stringify(offenders));
-    }
-    const geometry = await page.evaluate(() => {
-      const bounds = selector => {
-        const b = document.querySelector(selector).getBoundingClientRect();
-        return { top:b.top, bottom:b.bottom, left:b.left, right:b.right, height:b.height };
-      };
-      return {
-        hero:bounds(".cinematic-hero"),
-        copy:bounds(".cinematic-hero__copy"),
-        bottom:bounds(".cinematic-hero__bottom"),
-        atlas:bounds(".atlas-home"),
-        header:bounds("body > header"),
-        firstSection:bounds("main .editor-picks"),
-      };
-    });
-    if (geometry.header.bottom > geometry.atlas.top + 1 ||
-        geometry.atlas.bottom > geometry.hero.top ||
-        geometry.hero.bottom > geometry.firstSection.top + 2)
-      throw Error("Superposición en la portada a " + width + "px: " + JSON.stringify(geometry));
-    if (geometry.hero.height > (width <= 620 ? 540 : 465))
-      throw Error("Banner demasiado alto a " + width + "px: " + geometry.hero.height);
-    if (geometry.copy.bottom > geometry.bottom.top + 2)
-      throw Error("Texto superpuesto a los créditos del banner a " + width + "px");
-    const gutter = Math.max(20, Math.min(width * .035, 48));
-    const expectedHeroWidth = Math.min(1220, width - gutter * 2);
-    if (Math.abs(box.heroWidth - expectedHeroWidth) > 2)
-      throw Error("Portada fuera de la retícula a " + width + "px: actual=" + box.heroWidth + ", esperado=" + expectedHeroWidth);
-
-    // Una sola retícula para banner, cabecera, tarjetas, noticias y creadores.
     const rail = await page.evaluate(() => {
-      const hero = document.querySelector(".cinematic-hero").getBoundingClientRect();
       const edges = element => {
-        const rect = element.getBoundingClientRect();
-        return {name:element.className||element.tagName,left:rect.left,right:rect.right};
+        const {left,right,top,bottom} = element.getBoundingClientRect();
+        return {name:element.className||element.tagName,left,right,top,bottom};
       };
       return {
-        hero: {left:hero.left,right:hero.right},
-        blocks:[document.querySelector("body > header"),
-          ...document.querySelectorAll("main .section, main .editorial-contribute, main .manifesto")].filter(Boolean).map(edges)
+        scroll:document.documentElement.scrollWidth,
+        atlas:edges(document.querySelector(".atlas-home")),
+        blocks:[...document.querySelectorAll("body > header, main .section, main .vem-business")].map(edges)
       };
     });
+    expect(rail.scroll).toBeLessThanOrEqual(width+1);
+    expect(rail.blocks[0].bottom).toBeLessThanOrEqual(rail.atlas.top+1);
+    expect(rail.atlas.bottom).toBeLessThanOrEqual(rail.blocks[1].top+1);
     for (const block of rail.blocks) {
-      if (Math.abs(block.left - rail.hero.left) > 2 || Math.abs(block.right - rail.hero.right) > 2) {
-        throw Error("Desalineación en " + engineName + " a " + width + "px: "
-          + JSON.stringify({banner:rail.hero,block}));
-      }
+      if (Math.abs(block.left - rail.atlas.left) > 2 || Math.abs(block.right - rail.atlas.right) > 2)
+        throw Error("Desalineación en " + engineName + " a " + width + "px: " + JSON.stringify({atlas:rail.atlas,block}));
     }
-    if (box.cardWidth < 220 || box.cardWidth > 470)
-      throw Error("Tarjeta desproporcionada a " + width + "px: " + box.cardWidth);
-    if (box.titleLeft < -1 || box.titleRight > width + 1)
-      throw Error("Título fuera del viewport a " + width + "px");
+
     await page.goto(origin + "mapa/");
     await expect(page.getByRole("heading",{name:"Mapa de Venezuela por estados"})).toBeVisible();
     await expect(page.locator("body")).toHaveCSS("background-color","rgb(255, 248, 241)");
@@ -519,7 +500,7 @@ try {
           ),
       )
       .toBe(true);
-    await page.locator('a.cinematic-hero__primary[href$="/explorar/"]').click();
+    await page.locator('header a[href$="/explorar/"]').click();
     await expect(page.getByRole("heading", {name: "Encuentra tu próximo destino"})).toBeVisible();
     // La navegación llega antes que los scripts diferidos en algunos móviles.
     // Comprobar que el filtro está inicializado antes de enviar eventos.

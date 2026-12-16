@@ -76,6 +76,7 @@ export function hostingWorker(target, files, revision, source) {
     .sort();
   const shell = allowed.filter(
     (file) =>
+      file !== "cinematic-hero.css" && file !== "js/cinematic-hero.js" && (
       file.endsWith(".css") ||
       file.endsWith(".js") ||
       [
@@ -87,7 +88,7 @@ export function hostingWorker(target, files, revision, source) {
         "contribuir/index.html",
         "icon.svg",
         "manifest.webmanifest",
-      ].includes(file),
+      ].includes(file)),
   );
   const configuration = {
     BASE: target.prefix,

@@ -27,6 +27,6 @@
   fragment.append(section);
  }
  if(directory&&!entries.length)fragment.append(el('p','Todavía no hay negocios patrocinados en el directorio.'));
- const anchor=main.querySelector('.place-intro,.cinematic-hero');
+ const anchor=main.querySelector('.place-intro,.editorial-creators');
  if(anchor)anchor.after(fragment);else main.append(fragment);
 })().catch(()=>{const status=document.querySelector('#directory-status');if(status)status.textContent='No se pudo cargar el directorio.'});

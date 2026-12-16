@@ -12,9 +12,8 @@ import { renderEditorialHighlights } from "./editorial-highlights.mjs";
 const places = catalogSchema.parse(JSON.parse(await readFile("content/places.json","utf8")));
 for (const place of places) for (const media of place.photos) await stat("docs/" + media.src);
 const css = await readFile("src/app/globals.css","utf8");
-const layout = JSON.parse(await readFile("scripts/pages-layout.json","utf8"));
 const geo=JSON.parse(await readFile("content/maps/states.geojson","utf8"));
-const files = buildDirectories(places,css,layout.hero,geo);
+const files = buildDirectories(places,css,geo);
 validateAliases(places);
 for (const [legacy, target] of catalogAliases) {
   const path = "/descubriendovenezuela/lugares/" + target + "/";

@@ -1,8 +1,12 @@
 # Atlas de viaje
 
-Desde la raíz del proyecto, el comando `npm run build:pages` genera la página en `docs/atlas/` y la enlaza en la portada y el sitemap. Se sirve desde la ruta de la guía, junto a los recursos de `media/`. Las fotos se solicitan al mostrar la postal o la ficha. El selector permite alternar entre Relieve y Vista natural. En el globo se puede girar la Tierra y volver a Venezuela.
+Desde la raíz del proyecto, el comando `npm run build:pages` genera la página en `docs/atlas/` y la muestra directamente en la portada. La URL independiente también figura en el sitemap. Se sirve desde la ruta de la guía, junto a los recursos de `media/`. Las fotos se solicitan al mostrar la postal o la ficha. El selector permite alternar entre Relieve y Vista natural. En el globo se puede girar la Tierra y volver a Venezuela.
 
 Los favoritos usan la misma clave local de la guía. El orden personal de Mi viaje se puede exportar. La aplicación no consulta servicios de navegación. Los límites son orientativos, los totales pertenecen a territorios y los aros dobles permiten desplegar agrupaciones a baja escala. El catálogo y la cartografía de estados del proyecto se vuelven a leer durante cada generación.
+
+## Integración con la guía
+
+`scripts/atlas/home.mjs` sustituye los dos menús antiguos y coloca la vista del Atlas antes del carrusel. `inicio.js` monta la ruta del mismo origen, ajusta la altura del mapa y de las fichas y utiliza `inicio.css` para integrar la cabecera. El título permite entrar en la vista independiente. Si el navegador no puede cargar el Atlas, permanecen los enlaces al mapa por estados y a la vista independiente.
 
 ## Datos y licencias
 
@@ -12,4 +16,4 @@ Los favoritos usan la misma clave local de la guía. El orden personal de Mi via
 
 ## Comprobación
 
-Ejecutar `npm run test:pages` y `node scripts/audit-accessibility.mjs`. Verificar el acceso desde el menú, la persistencia de Mi viaje y las capas tanto en escritorio como en móvil. El comando `npm run build:hosting -- https://descubriendovenezuela.pulsove.site/` adapta las rutas de la instalación estática. La distribución producida requiere las personalizaciones del dominio antes de sustituir una instalación existente.
+Ejecutar `npm run test:pages` y `node scripts/audit-accessibility.mjs`. Verificar que el mapa se ve sin pulsar ningún botón, que hay una sola barra de experiencias y que funcionan las capas y Mi viaje tanto en escritorio como en móvil. El comando `npm run build:hosting -- https://descubriendovenezuela.pulsove.site/` adapta las rutas de la instalación estática. La distribución producida requiere las personalizaciones del dominio antes de sustituir una instalación existente.

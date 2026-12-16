@@ -1,5 +1,11 @@
 # Memoria operativa · 14 de diciembre de 2026
 
+### Portada con Atlas · 16 de diciembre de 2026
+
+Base `5660303`, con [#63](https://github.com/medinacaj/descubriendo-vzla/pull/63) integrado. La rama `mejora/atlas-portada-20261216` convierte el Atlas en el primer bloque del inicio y conserva una sola barra para las experiencias. Los 313 lugares y los 25 territorios proceden del catálogo existente. El carrusel fotográfico sigue debajo, junto con las secciones editoriales.
+
+Se verificaron el inventario público, las rutas adaptadas a la raíz, la auditoría automatizada de 12 vistas y la navegación local en Chromium. Se probó también una copia local con los complementos de PulsoVE y PHP aislado en cinco anchos de 320 a 1440 px. Se comprobó el acceso alternativo sin JavaScript y ante un fallo del mapa. Consultar la validación remota para el resto de motores, la compilación Next y las pruebas de base de datos. La instalación de PulsoVE sigue siendo independiente de Pages.
+
 ### Administración de PulsoVE · 16 de diciembre de 2026
 
 Sobre `3bd0287` (atlas integrado en #62), la rama `mejora/admin-claro-20261216` unifica la navegación, el acceso y las vistas privadas del panel PHP. La interfaz observada en PulsoVE incluía catálogo, reservas y aportes. El paquete de actualización recompone los enlaces de la bandeja y cambia solo cinco archivos.

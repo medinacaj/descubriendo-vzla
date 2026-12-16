@@ -1,5 +1,7 @@
 # Cómo retomar el proyecto
 
+**16 de diciembre de 2026 · Inicio de la guía.** Base `5660303`. Revisar [la rama de portada](https://github.com/medinacaj/descubriendo-vzla/pulls?q=is%3Apr+head%3Amejora%2Fatlas-portada-20261216) y el despliegue de Pages. En PulsoVE respaldar y contrastar primero la versión instalada. Adaptar únicamente la portada, los dos recursos `atlas/inicio.*` y la revisión del worker. Conservar los retratos, los atributos del editor, el directorio y los aportes. Verificar en el dominio antes de dar la publicación por terminada. La actualización privada del administrador de #63 requiere su propia comprobación.
+
 **16 de diciembre de 2026 · Panel PHP.** Base `3bd0287`. Consultar el [cambio de administración](https://github.com/medinacaj/descubriendo-vzla/compare/3bd0287...mejora/admin-claro-20261216) y sus comprobaciones. Para PulsoVE usar el [procedimiento del panel ampliado con aportes](../panel/README.md). Contrastar el estado de los cinco archivos del alojamiento y del respaldo antes de aplicar cambios. El despliegue de Pages es independiente del panel PHP. El apartado del 14 de diciembre describe la revisión anterior.
 
 **14 de diciembre de 2026.** #59 ya está integrado. La página de aportes de PulsoVE seguía en modo borrador. Antes de instalar, contrastar una copia privada del servidor con la distribución original según [Hosting](HOSTING.md). Verificar después los nueve archivos y la entrega privada con autorización. Mantener #57 separado.

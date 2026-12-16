@@ -6,11 +6,17 @@ Los favoritos usan la misma clave local de la guía. El orden personal de Mi via
 
 ## Integración con la guía
 
-`scripts/atlas/home.mjs` coloca el Atlas al inicio, seguido de destacados, escapadas, alojamiento, creadores, fiestas, noticias y participación. `inicio.js` monta la ruta del mismo origen y utiliza `inicio.css` para integrar el buscador, los filtros y Mi viaje. El pie enlaza a la página independiente. Si el Atlas no carga, permanecen los enlaces al mapa por estados y a la vista independiente.
+`scripts/atlas/home.mjs` coloca el Atlas al inicio, seguido de alojamiento, destacados, escapadas, creadores, fiestas, noticias y participación. `inicio.js` monta la ruta del mismo origen y utiliza `inicio.css` para integrar el buscador, los filtros y Mi viaje. El pie enlaza a la página independiente. Si el Atlas no carga, permanecen los enlaces al mapa por estados y a la vista independiente.
 
 Cada escapada agrega solo las paradas que faltan. Organizar por días abre el planificador local. La consulta meteorológica abre una búsqueda externa con el nombre del destino y su territorio. Compartir utiliza la URL pública de la ficha. El calendario indica celebraciones tradicionales y enlaza las fuentes de la UNESCO. Confirmar cada programación anual antes de anunciar actividades con fecha y hora.
 
 Cerca de mí funciona en un contexto seguro después de una confirmación y del permiso del navegador. Compara localmente con centros poblados hasta 120 km en línea recta y ofrece hasta ocho fichas que tienen una localidad asociada en el Atlas. No guarda ni envía las coordenadas a la guía. El resultado carece de precisión para guiar hasta una puerta y no calcula una ruta por carretera.
+
+## Hospedajes
+
+En `scripts/atlas/stays.mjs` se genera la colección con el catálogo del Atlas. Se ven inicialmente una posada, un hotel y una estancia en distintas zonas. El resto está en «Ver los 25 hospedajes». Las posiciones iniciales son editoriales. Desde una ficha con alojamientos en el territorio se puede abrir la selección correspondiente. El acceso a `/posadas/` sigue disponible en «Posadas y planes en familia». Las páginas interiores actualizan el menú compartido al iniciarse el navegador. Sin scripts queda disponible la guía anterior.
+
+El botón «Promociona tu hospedaje» en Pages y PulsoVE abre el formulario de PulsoVE. La exportación independiente sin PHP conserva la propuesta de lugares. El panel registra «Patrocinio en Hospedajes» en **Solicitudes comerciales**. Revisar la solicitud y acordar fechas, precio, enlace y permisos. En **Crear campaña**, elegir la ubicación **Hospedajes**, completar la información y publicar únicamente tras la revisión. Se conservan el límite de tres campañas simultáneas por espacio, las fechas de vigencia, la visibilidad restringida de importes y el contador agregado de clics. El anuncio usa el área `hospedajes`. No afecta al orden de la guía. No se genera un cobro al solicitar una propuesta.
 
 ## Datos y licencias
 

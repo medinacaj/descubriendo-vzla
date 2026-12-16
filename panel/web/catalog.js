@@ -1,3 +1,9 @@
+// El enlace antiguo sigue disponible en la colección de planes familiares.
+document.querySelectorAll('header nav a[href$="/posadas/"]').forEach((a) => {
+  a.href = a.href.slice(0, -"posadas/".length) + "#hospedajes";
+  a.removeAttribute("data-vem");
+  a.textContent = "Hospedajes";
+});
 fetch("/admin/?v=blocks")
   .then((r) => r.json())
   .then((detail) => {
@@ -585,7 +591,61 @@ fetch("/admin/?v=blocks")
     }
   }
   if (path === "/" || path === "/index.html") {
-    let top = items.filter((i) => i.featured);
+    // Usar los cambios públicos del catálogo también en la sección de hospedajes.
+    const list = $("#stay-list");
+    if (list) {
+      const template = list.querySelector("li")?.cloneNode(true);
+      const known = new Map(
+        [...list.children].map((el) => [el.dataset.stayId, el]),
+      );
+      for (const [key, i] of Object.entries(changes)) {
+        let row = known.get(key);
+        if (i.removed || i.kind !== "Hospedaje") {
+          row?.remove();
+          continue;
+        }
+        if (!template || !i.title) continue;
+        if (!row) {
+          row = template.cloneNode(true);
+          row.dataset.stayId = key;
+          row.querySelector(".stay-save").remove();
+          row.dataset.type = /^posada\b/i.test(i.title)
+            ? "posada"
+            : /^(hotel|resort)\b/i.test(i.title)
+              ? "hotel"
+              : /^(estancia|finca)\b/i.test(i.title)
+                ? "campo"
+                : "otro";
+          row.querySelector(".stay-visual").innerHTML =
+            '<svg aria-hidden="true" viewBox="0 0 420 185" preserveAspectRatio="xMidYMid slice"><use href="#scene-' +
+            (row.dataset.type === "otro" ? "posada" : row.dataset.type) +
+            '"/></svg><small>Ilustración</small>';
+          for (const a of row.querySelectorAll(".stay-info a"))
+            a.href = route(i);
+          list.append(row);
+        }
+        row.dataset.region = i.region || "";
+        row.querySelector("h3 a").textContent = i.title;
+        row
+          .querySelector(".stay-view")
+          .setAttribute("aria-label", "Ver hospedaje · " + i.title);
+        row.querySelector(".stay-location span").textContent = [
+          ...new Set([i.town, i.region].filter(Boolean)),
+        ].join(" · ");
+        if (i.gallery?.length) {
+          const p = i.gallery[0],
+            pic = document.createElement("img"),
+            credit = document.createElement("small");
+          pic.src = image(p);
+          pic.alt = p.alt;
+          pic.loading = "lazy";
+          credit.textContent = p.credit;
+          row.querySelector(".stay-visual").replaceChildren(pic, credit);
+        }
+      }
+      $("#hospedajes").dispatchEvent(new Event("stays-updated"));
+    }
+    let top = items.filter((i) => i.featured && i.kind !== "Hospedaje");
     if (top.length)
       $(".editor-picks")?.insertAdjacentHTML(
         "afterend",

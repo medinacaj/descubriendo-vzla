@@ -2,7 +2,7 @@
 (() => {
   const host = document.querySelector(".atlas-home");
   if (!host || window !== window.top) return;
-  prepareStays();
+  const stayPanel = prepareStays();
   const fallback = host.querySelector(".atlas-fallback");
   const url = new URL(fallback.querySelector("a").href);
   if (url.origin !== location.origin) return;
@@ -89,6 +89,10 @@
         fit();
         host.classList.remove("loading");
         host.classList.add("ready");
+        if (location.hash === "#hospedajes")
+          requestAnimationFrame(() =>
+            document.getElementById("hospedajes")?.scrollIntoView(),
+          );
       };
       doc.head.append(sheet);
     },
@@ -97,32 +101,115 @@
   host.append(frame);
   // Mantener la lista útil si el mapa o la red no están disponibles.
   function prepareStays() {
-    const region = document.getElementById("stay-region");
-    if (!region) return;
-    const rows = [...document.querySelectorAll(".stays li")];
-    const more = document.getElementById("stay-all");
-    const label = more.textContent;
-    let expanded = false;
+    const host = document.getElementById("hospedajes");
+    if (!host || !host.querySelector(".stay-filters")) return;
+    const get = (selector) => host.querySelector(selector);
+    const region = get("#stay-region"),
+      search = get("#stay-query"),
+      count = get("#stay-count");
+    const types = [...host.querySelectorAll(".stay-types button")],
+      more = get("#stay-all"),
+      reset = get("#stay-reset");
+    const list = get("#stay-list"),
+      simplify = (s) =>
+        s
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .trim();
+    let rows = [],
+      type = "all",
+      expanded = false;
+    const limit = 3;
     function render() {
-      for (const row of rows)
-        row.hidden = region.value
-          ? row.dataset.region !== region.value
-          : !expanded && !row.hasAttribute("data-initial");
-      more.hidden = !!region.value;
+      const needle = simplify(search.value);
+      const active = !!region.value || !!needle || type !== "all";
+      const matches = rows.filter(
+        (row) =>
+          (type === "all" || row.dataset.type === type) &&
+          (!region.value || row.dataset.region === region.value) &&
+          (!needle ||
+            simplify(
+              row.querySelector("h3").textContent +
+                " " +
+                row.querySelector(".stay-location").textContent,
+            ).includes(needle)),
+      );
+      const n = matches.length,
+        territories = new Set(matches.map((r) => r.dataset.region)).size;
+      const visible = new Set(expanded ? matches : matches.slice(0, limit));
+      for (const row of rows) row.hidden = !visible.has(row);
+      for (const b of types)
+        b.setAttribute("aria-pressed", String(b.dataset.type === type));
+      count.textContent = n
+        ? `${n} ${n === 1 ? "hospedaje" : "hospedajes"} en ${territories} ${territories === 1 ? "territorio" : "territorios"}`
+        : "No encontramos hospedajes con esos filtros.";
+      reset.hidden = !active;
+      more.hidden = n <= limit;
       more.setAttribute("aria-expanded", String(expanded));
-      more.textContent = expanded ? "Mostrar menos" : label;
+      more.textContent = expanded ? "Mostrar menos" : `Ver los ${n} hospedajes`;
     }
-    region.parentElement.hidden = false;
-    region.onchange = () => {
+    function refresh() {
+      rows = [...list.querySelectorAll("li[data-stay-id]")];
+      const before = region.value;
+      const regions = [
+        ...new Set(rows.map((r) => r.dataset.region).filter(Boolean)),
+      ].sort((a, b) => a.localeCompare(b, "es"));
+      region.replaceChildren(
+        new Option("Todos los territorios", ""),
+        ...regions.map((r) => new Option(r, r)),
+      );
+      if (regions.includes(before)) region.value = before;
+      render();
+    }
+    const change = () => {
       expanded = false;
       render();
+    };
+    function clear(town = "") {
+      search.value = "";
+      type = "all";
+      region.value = town;
+      change();
+    }
+    get(".stay-filters").hidden = false;
+    types.forEach(
+      (b) =>
+        (b.onclick = () => {
+          type = b.dataset.type;
+          change();
+        }),
+    );
+    region.onchange = change;
+    search.oninput = change;
+    reset.onclick = () => {
+      clear();
+      search.focus();
     };
     more.onclick = () => {
       expanded = !expanded;
       render();
-      if (!expanded) region.focus();
+      if (!expanded) {
+        get(".stay-filters").scrollIntoView({ block: "start" });
+        types
+          .find((b) => b.dataset.type === type)
+          .focus({ preventScroll: true });
+      } else
+        rows
+          .filter((r) => !r.hidden)
+          [limit]?.querySelector("h3 a")
+          .focus({ preventScroll: true });
     };
-    render();
+    host.addEventListener("stays-updated", refresh);
+    refresh();
+    return {
+      has: (territory) => rows.some((r) => r.dataset.region === territory),
+      show(territory) {
+        clear(territory);
+        host.focus({ preventScroll: true });
+        host.scrollIntoView({ block: "start" });
+      },
+    };
   }
 
   // Comparar solo con localidades documentadas en el mapa, sin guardar la posición.
@@ -217,9 +304,50 @@
       results = get("results");
     const trip = document.querySelector(".travel-link");
     if (!trip) return;
+    const stayList = document.getElementById("stay-list");
     function syncCount() {
       trip.querySelector("b").textContent = get("totalSaved").textContent;
+      if (!stayList) return;
+      const ids = new Set();
+      try {
+        const saved = JSON.parse(
+          localStorage.getItem("venezuela-en-el-mapa.guardados.v1") || "[]",
+        );
+        if (Array.isArray(saved))
+          saved.forEach((id) => ids.add(data.aliases?.[id] || id));
+      } catch {}
+      for (const control of stayList.querySelectorAll(".stay-save")) {
+        const row = control.closest("[data-stay-id]"),
+          p = places.get(row.dataset.stayId);
+        if (!p) continue;
+        const saved = inSession.has(p.id) ? inSession.get(p.id) : ids.has(p.id);
+        control.hidden = false;
+        control.setAttribute("aria-pressed", String(saved));
+        control.title = saved ? "Quitar de Mi viaje" : "Guardar en Mi viaje";
+        control.setAttribute(
+          "aria-label",
+          control.title + " · " + row.querySelector("h3").textContent,
+        );
+        control.onclick = () => {
+          inSession.set(p.id, !saved);
+          win.toggle(p);
+          syncCount();
+        };
+      }
     }
+    const inSession = new Map();
+    win.addEventListener("storage", () => {
+      inSession.clear();
+      syncCount();
+    });
+    doc.addEventListener(
+      "click",
+      (event) => {
+        if (event.target.closest("[data-save]")) inSession.clear();
+      },
+      true,
+    );
+
     syncCount();
     new MutationObserver(syncCount).observe(get("totalSaved"), {
       childList: true,
@@ -362,6 +490,16 @@
       };
       bar.append(weather, share);
       article.append(bar);
+      if (p.category !== "Hospedaje" && stayPanel?.has(p.region)) {
+        const lodging = doc.createElement("button");
+        lodging.className = "area-stays";
+        lodging.textContent = "Hospedajes en " + p.region + " →";
+        lodging.onclick = () => {
+          if (doc.body.classList.contains("wide")) get("expand").click();
+          window.requestAnimationFrame(() => stayPanel.show(p.region));
+        };
+        article.append(lodging);
+      }
       const image = article.querySelector(".cover img");
       if (image)
         image.onclick = () => article.querySelector("[data-photo]")?.click();

@@ -34,13 +34,14 @@ $view=$_GET['v']??'';$today=date('Y-m-d');$post=$_SERVER['REQUEST_METHOD']==='PO
 $visible="live=1 AND start<='$today' AND (end='' OR end>='$today')";
 $id=(int)($_GET['id']??0);
 $types=['nota'=>'Noticia','evento'=>'Evento','ficha'=>'Ficha adicional','actualizacion'=>'Actualización de ficha','anuncio'=>'Patrocinado'];
-$plans=['Directorio comercial','Patrocinio por destino','Patrocinio de portada'];
+$plans=['Directorio comercial','Patrocinio por destino','Patrocinio de portada','Patrocinio en Hospedajes'];
+$stayOffer=$view==='anunciar'&&($_GET['espacio']??'')==='hospedajes';
 $states=['Nueva','En conversación','Propuesta enviada','Aceptada','Cerrada'];
 $catalog=json_decode(file_get_contents(__DIR__.'/catalogo.json'),true,512,JSON_THROW_ON_ERROR);
 require __DIR__.'/catalog.php';
 if($view==='feed'){
  $area=$_GET['area']??'';
- if(!is_string($area)||($area!==''&&$area!=='directorio'&&!isset($catalog[$area])))stop('Destino desconocido.');
+ if(!is_string($area)||($area!==''&&$area!=='directorio'&&$area!=='hospedajes'&&!isset($catalog[$area])))stop('Destino desconocido.');
  $q=run("SELECT id,kind,title,body,url,area,start,end,credit,photo IS NOT NULL AS image,reviewed FROM entries WHERE $visible AND (area=? OR (?='' AND kind!='actualizacion' AND kind!='anuncio')) ORDER BY id DESC",$area,$area);
  $out=[];$counts=[];
  foreach($q as $item){$k=$item['kind'];$counts[$k]=($counts[$k]??0)+1;if($counts[$k]<=($k==='anuncio'?3:($k==='actualizacion'?1:4)))$out[]=$item;}
@@ -71,12 +72,16 @@ function limitRate($scope,$max){
 }
 function options($a,$selected=''){foreach($a as $key=>$label)echo '<option value="'.h($key).'"'.((string)$selected===(string)$key?' selected':'').'>'.h($label).'</option>';}
 function page($title){
- global $view,$owner,$user;
+ global $view,$owner,$user,$stayOffer;
  $public=in_array($view,['anunciar','aportar','opinar','stay','status'],true);
  $login=!$user && !$public && in_array($title,['Acceso editorial','Activa tu panel'],true);
  $office=$user && !$public && in_array($title,['Panel de la guía','Mi establecimiento','Solicitudes y propietarios','Reservas y pagos directos','Portada y textos','Aportes de la guía'],true);
  $assets='<link rel="stylesheet" href="/admin/panel.css">';
  $attr='';
+ if($stayOffer){
+  $attr=' class="stay-offer"';
+  $assets.='<link rel="stylesheet" href="/atlas/inicio.css">';
+ }
  if($office||$login){
   $assets='<link rel="stylesheet" href="/admin/studio.css?v=261215"><script defer src="/admin/editor.js?v=261215"></script>';
   $attr=$login?' class="signin"':' data-office="'.h($user['role']).'" data-screen="'.h(is_string($view)?$view:'').'"';
@@ -91,23 +96,29 @@ if($post&&!hash_equals($_SESSION['csrf'],val('csrf',64)))stop('Actualiza la pág
 $action=$post?val('action',24):'';
 require __DIR__.'/community.php';
 if($view==='anunciar'){
- if(!$post)page('Anuncia tu negocio');
+ if(!$post)page($stayOffer?'Promociona tu hospedaje':'Anuncia tu negocio');
  if(!$ready)exit('<p>Las solicitudes aún no están abiertas.</p>');
  if($post){
   limitRate('lead',4);
   $mail=val('email',160);$plan=val('plan',1);
-  if(!filter_var($mail,FILTER_VALIDATE_EMAIL)||!isset($plans[$plan])||empty($_POST['consent'])||!empty($_POST['fax']))stop('Revisa el correo y la autorización.');
+  if(!filter_var($mail,FILTER_VALIDATE_EMAIL)||!isset($plans[$plan])||($stayOffer&&$plan!=='3')||empty($_POST['consent'])||!empty($_POST['fax']))stop('Revisa el correo y la autorización.');
   run('DELETE FROM leads WHERE created<?',date('Y-m-d',strtotime('-90 days')));
   run("INSERT INTO leads(company,email,plan,area,status,created) VALUES(?,?,?,?,?,?)",val('company',120),$mail,$plans[$plan],val('area',100),$states[0],$today);
-  go('/admin/?v=anunciar&ok=1');
+  go('/admin/?v=anunciar&ok=1'.($stayOffer?'&espacio=hospedajes':''));
  }
  if(isset($_GET['ok']))exit('<section><h2>Solicitud recibida</h2><p>Quedó registrada para revisión. No se realizó ningún cobro.</p><a href="/">Volver a la guía</a></section>');
  ?>
+ <?php if($stayOffer){ ?>
+ <div class="stay-scope"><b>Tu posada, hotel, finca o estancia en la guía</b>
+ <p>Presenta tu alojamiento con una foto autorizada, una descripción y un enlace de contacto. Tu campaña aparecerá con la etiqueta «Patrocinado» en <a href="/#hospedajes">Hospedajes</a>, justo debajo del Atlas.</p></div>
+ <p>Indica dónde está tu negocio y a qué correo podemos enviarte una propuesta con fechas y precio. Enviar esta solicitud es gratuito.</p>
+ <?php }else{ ?>
  <p>Presenta tu posada, restaurante o experiencia a quienes están preparando su viaje. Elige un espacio para solicitar una propuesta.</p>
- <div class="grid"><section><b>Directorio comercial</b><p>Una presentación en la sección de negocios con enlace a tu sitio.</p></section><section><b>Por destino</b><p>Tu negocio junto a la ficha de un lugar relacionado.</p></section><section><b>Portada</b><p>Una campaña por fechas en la página principal.</p></section></div>
+ <div class="grid"><section><b>Directorio comercial</b><p>Una presentación en la sección de negocios con enlace a tu sitio.</p></section><section><b>Por destino</b><p>Tu negocio junto a la ficha de un lugar relacionado.</p></section><section><b>Portada</b><p>Una campaña por fechas en la página principal.</p></section><section><b>Hospedajes</b><p>Una campaña para posadas, hoteles, fincas y estancias.</p></section></div>
+ <?php } ?>
  <form method="post"><?php csrf() ?><input type="hidden" name="action" value="lead"><input hidden name="fax" tabindex="-1" autocomplete="off">
- <label>Nombre del negocio<input name="company" maxlength="120" required></label><label>Ciudad o estado<input name="area" maxlength="100" required></label>
- <label>Correo comercial<input type="email" name="email" maxlength="160" required></label><label>Espacio de interés<select name="plan"><?php options($plans) ?></select></label>
+ <label><?=$stayOffer?'Nombre del hospedaje':'Nombre del negocio'?><input name="company" maxlength="120" required></label><label>Ciudad o estado<input name="area" maxlength="100" required></label>
+ <label>Correo comercial<input type="email" name="email" maxlength="160" required></label><?php if($stayOffer){ ?><input type="hidden" name="plan" value="3"><?php }else{ ?><label>Espacio de interés<select name="plan"><?php options($plans) ?></select></label><?php } ?>
  <label><input type="checkbox" required name="consent"> Autorizo el uso de estos datos para gestionar mi solicitud durante 90 días. <a href="/privacidad/">Privacidad</a></label>
  <p>Los espacios se identifican como patrocinados. Los precios se acuerdan por separado. La solicitud no garantiza publicación ni modifica las recomendaciones editoriales.</p>
  <button>Solicitar propuesta</button></form></main><?php exit;
@@ -149,7 +160,7 @@ if($post){
   $k=val('kind');$a=val('area',150,true);$url=val('url',600,true);$start=val('start');$end=val('end',10,true);$live=isset($_POST['live'])?1:0;
   $ad=$k==='anuncio';$credit=val('credit',220,true);
   if(!$owner&&($ad||$live||!empty($entry['live'])))stop('Solo administración puede publicar o cambiar contenido público.',403);
-  if(!isset($types[$k])||($id&&!$entry)||($entry&&$entry['kind']!==$k)||($a!==''&&!isset($catalog[$a])&& !($ad&&$a==='directorio'))||($k==='actualizacion'&&!isset($catalog[$a])))stop('Selecciona una categoría y destino válidos.');
+  if(!isset($types[$k])||($id&&!$entry)||($entry&&$entry['kind']!==$k)||($a!==''&&!isset($catalog[$a])&& !($ad&&in_array($a,['directorio','hospedajes'],true)))||($k==='actualizacion'&&!isset($catalog[$a])))stop('Selecciona una categoría y destino válidos.');
   if(!day($start)||($end!==''&&(!day($end)||$end<$start))||(($ad||$k==='evento')&&!$end))stop('Revisa las fechas. Campañas y eventos requieren fecha final.');
   if(($url!==''&&!urlOK($url))||($live&&(!$url||!isset($_POST['checked']))))stop('Para publicar debes verificar la fuente HTTPS, el contenido y los permisos.');
   $price=$paid=0;
@@ -228,8 +239,8 @@ if(!$owner){
  <form method="post" enctype="multipart/form-data"><?php csrf() ?><input type="hidden" name="action" value="save">
  <h2><?=$entry?'Editar publicación':'Nueva publicación'?></h2>
  <div class="grid"><label>Tipo<select name="kind" id="kind"><?php options($types,$kind) ?></select></label>
- <label>Ubicación<select name="area" id="area"><option value="">Portada</option><?php if($owner)options(['directorio'=>'Directorio comercial'],$e['area']??'');options($catalog,$e['area']??'') ?></select></label></div>
- <p>Las actualizaciones aparecen en la ficha elegida y conservan su texto y fuentes originales. Para anuncios elige portada, directorio o un destino. Cada espacio muestra las tres campañas activas más recientes.</p>
+ <label>Ubicación<select name="area" id="area"><option value="">Portada</option><?php if($owner)options(['directorio'=>'Directorio comercial','hospedajes'=>'Hospedajes'],$e['area']??'');options($catalog,$e['area']??'') ?></select></label></div>
+ <p>Las actualizaciones aparecen en la ficha elegida y conservan su texto y fuentes originales. Para anuncios elige portada, directorio, Hospedajes o un destino. En Hospedajes publica solo alojamientos y sus enlaces de contacto. Cada espacio muestra las tres campañas activas más recientes.</p>
  <label>Título o negocio<input name="title" maxlength="150" required value="<?=h($e['title']??'')?>"></label>
  <label>Descripción<textarea name="body" rows="5" maxlength="2400" required><?=h($e['body']??'')?></textarea></label>
  <label>Fuente o enlace comercial HTTPS<input type="url" name="url" maxlength="600" value="<?=h($e['url']??'')?>"></label>
@@ -256,7 +267,7 @@ $rows=run('SELECT id,kind,title,start,end,area,live,clicks,price,paid FROM entri
 if(!$rows)echo '<p>El catálogo base conserva sus '.count($catalog).' fichas. Crea una actualización para añadir información a cualquiera de ellas.</p>';
 foreach($rows as $r){
  $status=!$r['live']?'Borrador':($r['start']>$today?'Programada':($r['end']&&$r['end']<$today?'Vencida':'Vigente'));
- echo '<article data-status="'.h($status).'"><b>'.h($r['title']).'</b> · '.h($types[$r['kind']]).' · '.$status.' · '.h($catalog[$r['area']]??($r['area']==='directorio'?'Directorio':'Portada')).' · '.h($r['start']).' — '.h($r['end']?:'sin cierre');
+ echo '<article data-status="'.h($status).'"><b>'.h($r['title']).'</b> · '.h($types[$r['kind']]).' · '.$status.' · '.h($catalog[$r['area']]??(['directorio'=>'Directorio','hospedajes'=>'Hospedajes'][$r['area']]??'Portada')).' · '.h($r['start']).' — '.h($r['end']?:'sin cierre');
  if($r['kind']==='anuncio')echo '<p>'.$r['clicks'].' clics registrados · '.money($r['paid']).' de '.money($r['price']).'</p>';
  if($owner||!$r['live'])echo ' <a href="/admin/?v=editar&id='.$r['id'].'">Editar</a>';
  echo '</article>';

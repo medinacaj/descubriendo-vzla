@@ -19,6 +19,13 @@ describe("Pages con URLs permanentes",()=>{
   expect(home.match(/data-journey=/g)).toHaveLength(4);
   expect(home.match(/https:\/\/ich\.unesco\.org\/es\/RL\//g)).toHaveLength(4);
   expect(home).toContain('id="stay-region"');
+  expect(home).toContain('class="stay-nav" href="#hospedajes"');
+  expect(home).toContain('id="hospedajes"');
+  expect(home.indexOf('id="hospedajes"')).toBeLessThan(home.indexOf('id="destacados"'));
+  expect(home).not.toContain('>Posadas</a>');
+  expect(home.match(/data-stay-id=/g)).toHaveLength(rawPlaces.filter(p=>p.category==="Hospedaje").length);
+  expect(home).toContain('id="stay-sponsors" hidden');
+  expect(home).toContain('espacio=hospedajes');
   expect(index).toContain("Estados de Venezuela y Distrito Capital");
   expect(index).toContain("state-query");
   expect(index).toContain('href="/descubriendo-vzla/regiones/falcon/"');

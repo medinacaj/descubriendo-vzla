@@ -1,5 +1,7 @@
 # Decisiones del proyecto
 
+- **16 de diciembre de 2026 · Hospedajes.** Integrar las posadas dentro de la categoría de alojamiento. El enlace principal lleva a la colección justo después del Atlas. Conservar `/posadas/` para planes familiares. Mostrar las fichas de la guía de manera independiente al inventario publicitario. Solo la administración puede activar campañas y cada una se etiqueta como patrocinada. No ofrecer tarifas ni confirmar reservas desde las tarjetas.
+
 - **16 de diciembre de 2026 · Guía de viaje en la portada.** Retirar el carrusel panorámico y la promoción duplicada del mapa. Conservar los filtros en el Atlas, el enlace a los estados en el pie y los controles de las secciones de noticias y creadores. Las escapadas reutilizan favoritos. Solo solicitar ubicación al confirmarla para comparar localidades, con distancias aproximadas. El peso de una localidad en el mapa o una coordenada de referencia nunca acredita la posición del negocio.
 
 - **16 de diciembre de 2026 · Atlas en la portada.** Integrar la misma página del Atlas en la guía, con una única barra de filtros, antes del carrusel. Mantener el mapa por estados disponible incluso si el Atlas no carga. Reutilizar los datos, las licencias y el almacenamiento de Mi viaje. Las fichas y la vista ampliada ocupan la pantalla sin cambiar la selección. La rueda y el desplazamiento vertical permiten seguir leyendo la portada.

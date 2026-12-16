@@ -33,7 +33,9 @@ for f in src.rglob('*.html'):
  if place or path=='index.html':
   s=s.replace('</head>','<link rel="stylesheet" href="/guia.css"><script src="/guia.js" defer></script></head>')
  if path=='index.html':
-  s=s.replace('<a href="/posadas/">Posadas</a>', '<a href="/posadas/">Posadas</a><a href="/directorio/">Directorio</a>')
+  s=s.replace('</a><a href="#creadores">Creadores</a>','</a><a href="/directorio/">Directorio</a><a href="#creadores">Creadores</a>')
+  s=s.replace('class="stay-owner" href="/contribuir/">Propón un hospedaje','class="stay-owner" href="/admin/?v=anunciar&amp;espacio=hospedajes">Promociona tu hospedaje')
+  if s.count('espacio=hospedajes')!=1 or s.count('href="/directorio/"')!=1:raise ValueError('Revisar acceso a Hospedajes o al directorio')
   # La portada de PulsoVE conserva las fichas en el catálogo y en sus regiones.
   s=re.sub(r'<section\b[^>]*aria-labelledby="independent-title"[^>]*>.*?</section>', '', s, flags=re.S)
   if 'independent-title' in s or 'Más allá de los destinos conocidos' in s:

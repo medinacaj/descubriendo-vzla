@@ -1,3 +1,4 @@
+import { ownerLink } from "./atlas/stays.mjs";
 import { createHash } from "node:crypto";
 import { alignPublicPaths } from "./pages-paths.mjs";
 
@@ -32,6 +33,10 @@ export function hostingTarget(value) {
 
 export function hostedContent(file, text, target) {
   const result = alignPublicPaths(text, target.prefix, target.origin);
+  // El paquete estático aún no contiene el panel comercial de PulsoVE.
+  if (file === "index.html") {
+    return result.replace(ownerLink, target.prefix+"contribuir/").replace("Promociona tu hospedaje","Propón un hospedaje");
+  }
   if (file === "politica-editorial/index.html") {
     return result.replace(
       "https://github.com/medinacaj/descubriendovenezuela/blob/main/content/RESEARCH.md",

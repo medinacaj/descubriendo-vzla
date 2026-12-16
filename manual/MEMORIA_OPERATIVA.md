@@ -1,5 +1,11 @@
 # Memoria operativa · 16 de diciembre de 2026
 
+### Hospedajes y solicitudes comerciales · 16 de diciembre de 2026
+
+Base `7ae5ec6` del [PR #65](https://github.com/medinacaj/descubriendo-vzla/pull/65), ya verificado en Pages y en PulsoVE, incluidas las ocho huellas de la actualización anterior. En `mejora/hospedajes-destacados-20261216` la sección `#hospedajes` reúne 25 fichas de 11 territorios. Ofrece búsqueda por nombre y localidad, filtro por tipo y territorio, guardado y conexión desde una ficha del Atlas. La ilustración genérica se identifica como tal cuando falta una fotografía del establecimiento. Las ediciones públicas del panel tienen prioridad sobre las tarjetas iniciales.
+
+Comprobación local con Chromium entre 320 y 1920 px, 12 vistas de axe sin incidencias, compilación del panel y prueba en PHP 8.2 con SQLite desechable. Se comprobó la solicitud con consentimiento y su llegada al administrador, la aparición de un patrocinio identificado, un clic agregado y la retirada. La prueba utilizó datos ficticios sin enviar mensajes. La compilación de Next, la validación de tipos y las pruebas con PostgreSQL corresponden a Actions. Verificar la integración y el despliegue en cada destino por separado. Consultar [Hospedajes](ATLAS.md#hospedajes).
+
 ### Portada de viaje · 16 de diciembre de 2026
 
 Base `b39f3de` de [#64](https://github.com/medinacaj/descubriendo-vzla/pull/64). La entrega anterior con #63 y #64 se verificó en Pages y PulsoVE. En esta última instalación se contrastaron las huellas de los nueve archivos de la actualización anterior. La rama `mejora/guia-de-viaje-20261216` retira el carrusel, integra el buscador, los destacados, cuatro planes, el filtro de hospedaje y un calendario con fuentes. Conserva Mi viaje y el tratamiento propio de imágenes de cada instalación. Las ediciones anteriores del panel siguen en su almacén. El editor omite campos que ya no aparecen.

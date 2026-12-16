@@ -38,3 +38,7 @@ La revisión amplía 4a54541. Seguir [las instrucciones de operación](../panel/
 ### Revisión del panel · 14 de diciembre de 2026
 
 Revisar [las pruebas del panel](REVISION-36-PANEL.md) y Actions en #57. La prueba CLI local ya pasó dos veces. Siguen pendientes la prueba en alojamiento aislado, inventario externo y revisión de copias. Antes de integrar, conciliar la documentación con main (`15e79bf` al consultar), la bandeja de #59 y las comprobaciones de #60. No instalar la versión comercial sobre un panel sin identificar.
+
+## Atlas de viaje · 15 de diciembre de 2026
+
+Revisar el PR de `publicacion/atlas-claro-20261215` y sus ejecuciones de Actions sobre la base `3307a5a`. Tras generar Pages, verificar en la portada el enlace Atlas, la opción de relieve claro, el globo, las fotografías y la búsqueda de Canaima. PulsoVE debe comprobarse también en su propio dominio. No trasladar la portada de Pages a PulsoVE sin mantener los ajustes de su instalación. El PR de los retratos tiene un alcance independiente.

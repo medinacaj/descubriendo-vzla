@@ -43,6 +43,32 @@ const browser=await engine.launch({
   ...(engineName==="chromium" ? {args:["--no-sandbox"]} : {}),
 });
 try {
+  // La vista geográfica usa las mismas fichas y favoritos que la guía.
+  for (const width of [390, 1280]) {
+    const atlas = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion: "reduce" });
+    try {
+      await atlas.goto(origin);
+      await atlas.getByRole("link", {name:"Atlas",exact:true}).click();
+      await expect(atlas).toHaveURL(origin + "atlas/");
+      await expect(atlas.locator("#count")).toHaveText(allPlaces.length + " lugares en " + stateCount + " territorios");
+      await expect.poll(() => atlas.locator(".cover img").evaluate(im => im.naturalWidth > 0)).toBe(true);
+      await atlas.locator("#layers").click();
+      await expect(atlas.locator("[data-style]")).toHaveText(["Relieve","Vista natural"]);
+      await atlas.locator("#layers").click();
+      await atlas.locator("#round").click();
+      await atlas.locator("#openCountry").click();
+      await atlas.locator("#photos").click();
+      const photos = allPlaces.filter(p => p.photos.some(i => i.kind === "photograph")).length;
+      await expect(atlas.locator("#count")).toContainText(photos + " lugares");
+      await atlas.locator("#detail [data-save]").click();
+      await atlas.reload();
+      await expect(atlas.locator("#totalSaved")).toHaveText("1");
+      await atlas.locator("#query").fill("Canaima");
+      await expect(atlas.locator("#suggest")).toContainText("Parque Nacional Canaima");
+    } finally {
+      await atlas.close();
+    }
+  }
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();

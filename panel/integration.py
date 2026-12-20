@@ -21,10 +21,14 @@ with sync_playwright() as p:
  print('OK: sesión, subida WebP, publicación, imagen, ficha y búsqueda')
  t.goto(url+'/directorio/')
  t.locator('#zone').select_option(label='Aragua')
- t.locator('summary').first.click()
- t.locator('#interests').fill('Choroní playa naturaleza')
- t.locator('#buildPlan').click()
- assert t.locator('#proposal a').count()>0
+ assert t.locator('#found .card').count()>0
+ t.locator('[type=search]').fill('ranchos de chano')
+ assert t.locator('#found .card').count()==1
+ t.locator('#zone').select_option(label='Falcón')
+ assert t.locator('#found .card').count()==0
+ t.locator('#zone').select_option(label='Aragua')
+ assert t.locator('#found .card').count()==1
+ assert not t.locator('#buildPlan, #proposal').count()
  t.goto(url+'/admin/?v=studio')
  t.locator('[type=search]').fill('ranchos')
  click('edit','los-ranchos-de-chano')
@@ -54,7 +58,7 @@ with sync_playwright() as p:
  visitor.locator('button').click()
  visitor.get_by_text('Saldo USD 20,25',exact=True).wait_for()
  assert '1 huésped' in visitor.locator('section').inner_text() and '1 huéspedes' not in visitor.locator('section').inner_text()
- print('OK: recomendación, clasificación, dos sesiones independientes, reserva y saldo')
+ print('OK: filtros de directorio, clasificación, dos sesiones independientes, reserva y saldo')
  visitor.goto(url+'/admin/?v=opinar&slug=los-ranchos-de-chano&tipo=opinion')
  visitor.locator('[name=email]').fill('visitante@example.org')
  visitor.locator('[name=stars]').fill('4')

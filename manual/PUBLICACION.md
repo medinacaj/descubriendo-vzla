@@ -42,7 +42,7 @@ gh api repos/medinacaj/descubriendo-vzla/rules/branches/main
 - Revisar la [lista de fotos pendientes](FOTOS-PENDIENTES.md). Verificar cada fotografía antes de importarla.
 - Las seis noticias del 9 de noviembre permanecen en el archivo. FILVEN y DiverFest ya pasaron. Mantener la alerta de vigencia hasta disponer de una nueva selección con fuentes y revisión humana.
 - Verificar en [Search Console](https://search.google.com/search-console) la propiedad del prefijo exacto del sitio. Enviar el [sitemap](https://medinacaj.github.io/descubriendo-vzla/sitemap.xml) y revisar una ficha, la portada y la página de privacidad. Google consulta `/robots.txt` en la raíz del host. La ruta del proyecto no controla ese archivo de raíz. La presencia en el sitemap no garantiza indexación.
-- Comprobar en teléfono real la búsqueda, el mapa, los favoritos, la recarga sin conexión y el plan. Revisar teclado, lector de pantalla y zoom. Las mediciones de laboratorio y las pruebas automáticas con axe y los motores de navegador tienen alcance limitado. Consultar métricas de campo cuando haya muestras suficientes.
+- Comprobar en teléfono real la búsqueda, el mapa, el enlace comercial y la recarga sin conexión. Revisar teclado, lector de pantalla y zoom. Las mediciones de laboratorio y las pruebas automáticas con axe y los motores de navegador tienen alcance limitado. Consultar métricas de campo cuando haya muestras suficientes.
 
 ## Servidor y dominio
 

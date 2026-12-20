@@ -4,7 +4,7 @@ Guía documental de Venezuela con **313 fichas en 25 territorios**, fuentes visi
 
 ## Catálogo · 12 de diciembre de 2026
 
-[Abrir la guía](https://medinacaj.github.io/descubriendo-vzla/) · [Publicación y pendientes](manual/PUBLICACION.md) · [Revisión inicial de la auditoría #36](manual/REVISION-36.md)
+[Abrir la guía](https://medinacaj.github.io/descubriendo-vzla/) · [Publicación y pendientes](manual/PUBLICACION.md) · [Auditoría #36 y mediciones](manual/AUDITORIA-36-2026-12-20.md)
 
 El Museo de los Niños de Caracas tiene una sola ficha. Los dos identificadores anteriores se mantienen disponibles y ambos enlaces llevan a la ficha con fotografía.
 

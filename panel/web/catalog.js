@@ -370,9 +370,7 @@ fetch("/admin/?v=blocks")
           draw();
         };
     }
-    out.oninput = (e) => {
-      if (e.target.id === "zone" || finder.contains(e.target))
-        $("#proposal").replaceChildren();
+    out.oninput = () => {
       limit = 18;
       draw();
     };

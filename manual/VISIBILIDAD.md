@@ -1,0 +1,9 @@
+# Anunciantes y visibilidad · 20 de diciembre de 2026
+
+Base de PulsoVE instalada desde #72, 95252aaf83fb584c4e98fa49a15229594ebfe517. [PR de visibilidad](https://github.com/medinacaj/descubriendo-vzla/pulls?q=is%3Apr+head%3Amejora%2Fportal-visibilidad-20261220).
+
+El incremento depende del HTML final de PulsoVE. Ejecutar desde una carpeta privada vacía con panel/visibility.py y panel/visibility/ usando Python 3.11. Conservar las fuentes y el respaldo fuera de la web. El modo verify compara las huellas de origen y destino, apply crea respaldo y reemplaza los archivos, status comprueba los resultados y rollback recupera el respaldo solo si coincide todo. Usar --site con la raíz de una copia aislada en las pruebas. manifest se reserva para preparar una nueva base revisada fuera de producción. Un nuevo empaquetado desde cero requiere volver a aplicar esta capa después de Comercio y Atlas. No modifica SQLite, datos bancarios, licencias ni el catálogo fuente.
+
+Pruebas en copia desechable con PHP 8.2 WASM y Chromium. Instalación, reversión y comprobación final de 323 archivos. Resúmenes completos y BreadcrumbList en 313 fichas con URL original. XML analizado. Formulario, portada, ficha, guía y directorio sin desborde horizontal en 320, 390, 768 y 1440 px. PDF A4 de una página. Flujo commerce_checks.py con comprobaciones adicionales de ficha activa, URL canónica y Organization. Consulta filtrada y seguimiento excluidos de indexación. Anuncio retirado devuelve 404, administración anónima 403.
+
+Estas pruebas no acreditan indexación, rendimiento de campo ni accesibilidad integral. No se repitió localmente la batería de Next y Pages. Revisar CI y verificar el alojamiento por separado. Antes de contactar a un negocio, confirmar interlocutor, vigencia y permisos. Sin precios fijos ni mensajes enviados.

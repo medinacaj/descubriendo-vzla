@@ -19,6 +19,8 @@ export async function checkMaintenance(php) {
     return result.text;
   }
   await execute(`
+    $db->prepare("UPDATE leads SET created=?")->execute([date('Y-m-d', strtotime('-91 days'))]);
+    $db->exec("UPDATE ad_orders SET state='review',ref='ENSAYO',instructions='Prueba',receipt='imagen'");
     $db->exec("UPDATE stays SET state='Pendiente',deadline=1 WHERE id=3");
     $db->prepare("UPDATE stays SET start=?, end=? WHERE id=1")
        ->execute([date('Y-m-d', strtotime('-93 days')),date('Y-m-d', strtotime('-91 days'))]);
@@ -40,6 +42,7 @@ export async function checkMaintenance(php) {
     php.writeFile(db, cli.readFileAsBuffer(db));
     const report = await execute(`
       $queries = [
+        "SELECT count(*) FROM ad_orders WHERE state='expired' AND ref IS NULL AND lead_id IS NULL AND secret IS NULL AND receipt IS NULL AND instructions IS NULL",
         "SELECT count(*) FROM stays WHERE id=1 AND contact=''",
         "SELECT count(*) FROM stays WHERE id=2 AND contact<>''",
         "SELECT count(*) FROM stays WHERE id=3 AND state='Vencida'",
@@ -51,7 +54,7 @@ export async function checkMaintenance(php) {
       ];
       echo json_encode(array_map(fn($q) => (int)$db->query($q)->fetchColumn(), $queries));
     `);
-    assert.deepEqual(JSON.parse(report), [1, 1, 1, 1, 0, 2, 1, 0]);
+    assert.deepEqual(JSON.parse(report), [1, 1, 1, 1, 1, 0, 2, 1, 0]);
   }
   console.log(
     "OK PHP CLI dos veces, vencimiento, retención, opiniones, pagos y tareas",

@@ -4,24 +4,9 @@
 
 Desde el resumen se entra a las fichas, las publicaciones y el seguimiento comercial. La barra lateral se convierte en un menú desplegable en móviles. Sus opciones dependen de la cuenta. El catálogo conserva filtros, posición y orden al volver de la edición. Permite alternar entre lista y tarjetas, localizar lugares que solo tienen mapa y revisar la cobertura fotográfica de cada territorio. La búsqueda en bandejas se limita a los registros cargados. Los importes siguen siendo anotaciones manuales.
 
-### Actualizar solo el panel ampliado con aportes
+### Actualización de publicidad · 20 de diciembre de 2026
 
-Esta actualización corresponde a la versión de `3bd0287` con la integración de `pulsove.paquete.link_panel` y la bandeja privada instalada. No sirve para instalar un panel nuevo. El generador conserva los enlaces de aportes y empaqueta solo los cinco archivos de la interfaz, sin leer sesiones ni la base instalada.
-
-1. Comparar los cinco archivos instalados con la referencia. Para una comparación local usar una copia privada de esos archivos. Confirmar que existe `admin/aportes.php`. Si hay diferencias, conciliarlas antes de continuar.
-2. Respaldar en privado los archivos que se vayan a reemplazar. Generar el ZIP fuera de la web. Probarlo en un entorno aislado.
-3. Actualizar solo `admin/editor.js`, `admin/studio.css`, `admin/studio.js`, `admin/manage.php` y al final `admin/index.php` del ZIP. Conservar el resto del alojamiento. El controlador del repositorio sin empaquetar carece de los enlaces de la bandeja.
-4. Comprobar los archivos actualizados, el acceso, el resumen, el catálogo, los aportes y las reservas sin enviar datos reales de prueba. Para revertir la interfaz restaurar los cinco archivos del respaldo en conjunto.
-
-```sh
-python3 -B panel/admin_update.py --antes /ruta/privada/antes/admin
-python3 -B panel/admin_update.py --zip work/admin-pulsove.zip
-python3 -B panel/admin_update.py --despues /ruta/privada/despues/admin
-```
-
-El generador rechaza un ZIP ya existente. El ensayo con `panel/verify.sh` incluye las pruebas de navegación y de los tres perfiles en `panel/admin_checks.py`. La demostración HTML se limita al catálogo.
-
-Ampliación en revisión en el [PR 57](https://github.com/medinacaj/descubriendo-vzla/pull/57). La primera versión del panel se instaló en el alojamiento de PulsoVE. Esta ampliación se ensayó en local. La publicación de la rama no cambia el servidor.
+Usar la [entrega incremental y el glosario](../manual/COMERCIO.md) sobre la instalación ampliada posterior al PR #68. La utilidad anterior de cinco archivos se conserva para comparar versiones históricas y ya no genera paquetes.
 
 ## Cómo trabajar
 

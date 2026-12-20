@@ -1,5 +1,7 @@
 # Cómo retomar el proyecto
 
+**20 de diciembre de 2026 · [Cambio comercial sobre 63ccc4f](https://github.com/medinacaj/descubriendo-vzla/pulls?q=is%3Apr+head%3Amejora%2Fcomercio-transferencias-20261220).** Revisar el [glosario](COMERCIO.md), validar el estado del PR y comprobar el alojamiento antes de instalar. Las pruebas usan cuentas desechables. No trasladar datos de ejemplo.
+
 **20 de diciembre de 2026 · [PR #68](https://github.com/medinacaj/descubriendo-vzla/pull/68).** Verificar el resultado de la rama y cada despliegue. En PulsoVE conservar los retratos, el aviso de aportes y los datos privados. Contrastar el formulario desde ambas cabeceras sin enviar pruebas al sitio público. Ver [mediciones y seguimiento de la revisión](AUDITORIA-36-2026-12-20.md).
 
 **16 de diciembre de 2026 · Calendario y panel.** Comprobar [el cambio desde 17f1057](https://github.com/medinacaj/descubriendo-vzla/pulls?q=is%3Apr+head%3Amejora%2Fcalendario-tipos-20261216) y su ejecución de Actions. Verificar el pie con LinkedIn, los anchos de noticias, el orden de las cuatro fiestas y la selección múltiple en el catálogo de prueba. Para PulsoVE preservar las diez fotos y los aportes propios del dominio. Validar `index.html`, `atlas/inicio.js`, `atlas/inicio.css`, `layout-balance.css`, `js/script-ekptir-180.js`, `catalog.js`, `admin/studio.js`, `admin/manage.php` y `sw.js`. No publicar fichas de prueba en el entorno real.

@@ -1,5 +1,7 @@
 # Decisiones del proyecto
 
+- **20 de diciembre de 2026 · Comercio.** Separar el cobro de publicidad por transferencia de las reservas. Requerir conciliación manual en el banco y una aprobación adicional para publicar. Mantener tarifas y cuentas sin valores iniciales. [Operación y privacidad](COMERCIO.md).
+
 - **20 de diciembre de 2026 · Anuncios.** Usar «Publica tu anuncio» para abrir una solicitud sujeta a revisión. Eliminar controles personales de guardado y planificación. Mantener los destinos, sus identificadores históricos y las preferencias almacenadas sin consultarlas ni borrarlas.
 
 - **16 de diciembre de 2026 · Calendario y fichas.** Conservar la ruta `#agenda` y usar «Calendario» en ambos rótulos. Ordenar por la siguiente fecha de referencia en Caracas. Carnaval toma el lunes y martes previos a Ceniza y Corpus el jueves a los 60 días de Pascua. Son referencias de viaje, sin confirmar programas locales. Conservar la guía familiar en el pie y el acceso a Mi viaje tras retirar las escapadas. Las categorías de un hospedaje son combinables e independientes del nombre y del texto opcional de detalle. Mantener la clasificación de fichas anteriores hasta que el editor las revise.

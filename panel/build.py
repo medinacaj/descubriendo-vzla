@@ -56,6 +56,9 @@ for f in src.rglob('*.html'):
   s=s.replace('<a href="/admin/?v=anunciar">Anuncia tu negocio</a>','')
  if not place:s=annotate(s,path)
  else:s=re.sub(r'<(?:header|footer)\b.*?</(?:header|footer)>',lambda m:annotate(m[0],path),s,flags=re.S)
+ if path=='privacidad/index.html':
+  from commerce_release import with_notice
+  s=with_notice(s.encode()).decode()
  out[path]=s.encode()
 out['admin/layout.json']=json.dumps(blocks,ensure_ascii=False).encode()
 assert len(catalog)==313 and b'guia.js' in out['index.html']

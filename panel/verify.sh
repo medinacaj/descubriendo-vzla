@@ -9,6 +9,7 @@ cleanup() {
  rm -rf -- "$tmp"
 }
 trap cleanup EXIT
+python -B panel/test_commerce_release.py
 cd "$tmp"
 ln -s "$root/panel" panel
 ln -s "$root/content" content

@@ -1,1 +1,13 @@
 .vem-stream{margin:2rem auto;padding:1rem 0;max-width:1160px;width:92%;color:#173e37;text-align:left}.vem-stream h2{font:700 clamp(1.6rem,4vw,2.35rem)/1.1 Georgia,serif;margin-bottom:1rem}.vem-stream>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:1rem}.vem-stream article{background:white;border:1px solid #dfdfd2;border-radius:20px;padding:1.4rem;overflow-wrap:anywhere}.vem-stream small{display:block;color:#755013;font-weight:700;margin:.45rem 0}.vem-stream h3{font:700 1.5rem/1.2 Georgia,serif;margin:.6rem 0}.vem-stream img{width:100%;max-height:320px;object-fit:contain;border-radius:12px}.vem-stream p{white-space:pre-line}.vem-stream a{display:inline-block;color:#145849;text-decoration:underline;margin:.6rem 1rem 0 0;font-weight:bold}.vem-business{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1.2rem;margin:2rem auto;width:92%;max-width:1160px;padding:clamp(1.5rem,4vw,3rem);background:#134d41;color:white;border-radius:22px}.vem-business b{display:block;font:700 1.7rem Georgia,serif}.vem-business a{background:#ffce74;color:#243d33;padding:.85rem 1.3rem;border-radius:40px;font-weight:bold}
+/* Portada, alojamientos y espacios comerciales */
+main:has(.atlas-home) :is(.stay-info,.editorial-news__card,.editorial-creators__card,.vem-stream article){border-radius:16px;overflow-wrap:anywhere}
+main:has(.atlas-home) .stay-info{border:1px solid #d7e3de;padding:1rem;background:#fff}
+main:has(.atlas-home) :is(.stay-owner,.stay-view,.ad-link){min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+main:has(.atlas-home) :is(.stay-visual,.editorial-news__card img){border-radius:16px;overflow:hidden}
+main:has(.atlas-home) :is(.editorial-news__card,.editorial-creators__card,.stays>article){box-shadow:0 4px 18px #1636470d}
+.vem-stream article{display:flex;flex-direction:column;gap:.4rem}
+.vem-stream article a:last-child{margin-top:auto;align-self:start;padding:.7rem 1rem;border-radius:12px;background:#00675e;color:white;text-decoration:none}
+.vem-stream article img{aspect-ratio:16/10;object-fit:cover}
+.vem-business{box-sizing:border-box;background:linear-gradient(115deg,#073e40,#00675e);border-left:6px solid #ffb443}
+.vem-business a:focus-visible,.vem-stream a:focus-visible{outline:3px solid #f7972c;outline-offset:4px}
+@media(max-width:600px){.vem-business a{width:100%;text-align:center}.vem-stream>div{grid-template-columns:1fr}.vem-stream article{padding:1rem}}

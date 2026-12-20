@@ -17,6 +17,7 @@ for (let f of [
   "catalog.php",
   "community.php",
   "commerce.php",
+  "business.php",
   "commerce_views.php",
   "stays.php",
   "maintenance.php",

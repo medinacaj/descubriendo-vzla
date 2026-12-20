@@ -60,6 +60,9 @@ for f in src.rglob('*.html'):
   from commerce_release import with_notice
   s=with_notice(s.encode()).decode()
  out[path]=s.encode()
+from commerce_release import atlas_overlay
+for name in ('atlas/viaje.js','atlas/atlas.css'):
+ out[name]=atlas_overlay(src,name)
 out['admin/layout.json']=json.dumps(blocks,ensure_ascii=False).encode()
 assert len(catalog)==313 and b'guia.js' in out['index.html']
 out['admin/catalogo.json']=json.dumps(dict(sorted(catalog.items(),key=lambda x:x[1].casefold())),ensure_ascii=False).encode()

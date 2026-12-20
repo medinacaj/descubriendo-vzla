@@ -122,9 +122,11 @@ if (in_array($view,['empresas','empresa','contacto','portadaEmpresa'],true)) {
             exit($photo);
         }
         if ($view==='contacto') {
+            adCount($id,(($_GET['canal']??'')==='wa'&&$o['whatsapp'])||preg_match('~^https://(wa.me|api.whatsapp.com)/~i',$o['link'])?'wa':'web');
             run('UPDATE ad_orders SET taps=taps+1 WHERE id=?',$id);
             go(($_GET['canal']??'')==='wa' && $o['whatsapp']?'https://wa.me/'.$o['whatsapp']:$o['link']);
         }
+        adCount($id,'visit');
         run('UPDATE ad_orders SET views=views+1 WHERE id=?',$id);
         adTop($o['label']); ?>
         <section><span class="tag"><?=$o['tier']==='free'?'Ficha gratuita':'Patrocinado'?></span>
@@ -133,6 +135,8 @@ if (in_array($view,['empresas','empresa','contacto','portadaEmpresa'],true)) {
         <?php if ($o['hours']) echo '<p><b>Horario</b> · '.h($o['hours']).'</p>'; ?>
         <?php if ($o['whatsapp']) { ?><a class="cta" rel="sponsored nofollow noopener" href="?v=contacto&amp;canal=wa&amp;id=<?=$id?>">WhatsApp ↗</a><?php } ?>
         <a class="cta"  rel="sponsored nofollow noopener" href="?v=contacto&amp;id=<?=$id?>">Contactar al negocio ↗</a>
+        <?php $g=run('SELECT * FROM ad_geo WHERE id=? AND lat IS NOT NULL',$id)->fetch();
+        if ($g) { ?><p><a href="/atlas/?negocio=<?=$id?>">Ver en el Atlas</a> · <a rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=<?=h($g['lat'].','.$g['lon'])?>">Cómo llegar ↗</a></p><?php } ?>
         <p>Consulta disponibilidad y condiciones directamente con el establecimiento.</p></section></main>
         <?php exit;
     }
@@ -178,6 +182,7 @@ if (!$id) {
     ?>
     <h2>Solicitudes y anuncios</h2><p><a href="/admin/#solicitudes">Ver contactos y negociaciones</a> · <a href="?v=anunciar">Vista del anunciante</a></p>
     <?php
+    adReport();
     $rows=run('SELECT a.id,a.tier,a.starts,a.ends,a.enabled,a.state,a.label,a.zone,a.created,l.company,l.area FROM ad_orders a LEFT JOIN leads l ON a.lead_id=l.id ORDER BY a.id DESC');
     if (!$metrics['total']) echo '<p>Aquí llegarán las nuevas solicitudes. Los contactos anteriores siguen disponibles en Solicitudes.</p>';
     foreach ($rows as $r) { ?>
@@ -254,6 +259,7 @@ if (in_array($o['state'],['paid','waived'],true)) {
     if (!$o['starts']) {
         adForm($o,true); ?>
         <h2>Preparar ficha pública</h2>
+        <?php adGeoForm($id); ?>
         <div class="pair"><label>Nombre del negocio<input name="label" maxlength="120" required value="<?=h($o['company']??'')?>"></label>
         <label>Localidad<input name="zone" maxlength="100" required value="<?=h($o['area']??'')?>"></label></div>
         <label>Descripción pública<textarea name="details" rows="4" maxlength="900" required></textarea></label>
@@ -275,6 +281,9 @@ if (in_array($o['state'],['paid','waived'],true)) {
         <button name="action" value="publish">Publicar ficha</button></form>
     <?php } elseif ($o['ends']>=$today) {
         adForm($o); ?>
+        <?php adGeoForm($id); ?>
+        <button name="action" value="geo">Guardar ubicación</button></form>
+        <?php adForm($o); ?>
         <button name="action" value="<?=$o['enabled']?'pause':'resume'?>"><?=$o['enabled']?'Suspender anuncio':'Reactivar anuncio'?></button></form>
     <?php }
     if ($o['state']==='paid') {
@@ -283,5 +292,6 @@ if (in_array($o['state'],['paid','waived'],true)) {
         <label><input type="checkbox" name="verified" required> Ya devolví el importe completo por fuera de la plataforma. Se retirará el anuncio.</label>
         <button class="secondary" name="action" value="refund">Registrar devolución</button></details></form>
     <?php }
-} ?>
+}
+adFollow($o); ?>
 </main>

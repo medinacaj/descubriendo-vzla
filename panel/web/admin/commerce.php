@@ -31,6 +31,7 @@ CREATE TRIGGER IF NOT EXISTS ad_remove_contact AFTER DELETE ON leads BEGIN
  state=CASE WHEN state IN ('new','due','review','correct') THEN 'expired' ELSE state END,
  version=version+1 WHERE lead_id=old.id;
 END;");
+require __DIR__.'/business.php';
 function adMoney($amount,$currency) {
     return $currency.' '.number_format($amount/100,2,',','.');
 }
@@ -95,6 +96,7 @@ if ($view==='anunciar' && $post) {
     $db->beginTransaction();
     run("INSERT INTO leads(company,email,plan,area,status,created) VALUES(?,?,?,?,?,?)",val('company',120),$mail,$plans[$plan].' · '.$tiers[$tier][0],val('area',100),$states[0],$today);
     run('INSERT INTO ad_orders(lead_id,secret,created,tier,sector,requested) VALUES(?,?,?,?,?,?)',(int)$db->lastInsertId(),hash('sha256',$code),$today,$tier,$sectors[$sector],$plans[$plan]);
+    adHistory((int)$db->lastInsertId(),'lead');
     $db->commit();
     $_SESSION['new_ad_code']=$code;
     go('/admin/?v=anunciar&ok=1'.($stayOffer?'&espacio=hospedajes':''));
@@ -117,6 +119,7 @@ if ($view==='seguimiento' && $post) {
             stop('No se pudo registrar la referencia. Solicita una revisión.',409);
         adRequire(run("UPDATE ad_orders SET state='review', ref=?, paid_day=?, receipt=?,note=NULL,version=version+1 WHERE id=? AND version=? AND secret IS NOT NULL",
             $ref,$paidDay,$receipt,$order['id'],$order['version'])->rowCount()===1);
+        adHistory($order['id'],'submitProof');
         $db->exec('COMMIT');
         $order=adCode();
     } elseif ($action!=='track') stop('Acción inválida.');
@@ -151,7 +154,18 @@ if ($view==='comercio' && $post) {
     $o=run('SELECT * FROM ad_orders WHERE id=?',$id)->fetch();
     adRequire($o && $o['tier']===$tier && (string)$o['version']===val('version',12));
     $state=$o['state'];
-    if ($action==='approve') {
+    $detail='';
+    if ($action==='follow'){
+        adRequire($o['lead_id']&&!in_array($state,['refunded','rejected','expired'],true));
+        $due=val('due',10,true);
+        if ($due!==''&&!adDate($due)) stop('Fecha inválida.');
+        if ($due) run('INSERT OR REPLACE INTO ad_follow VALUES(?,?)',$id,$due);
+        else run('DELETE FROM ad_follow WHERE id=?',$id);
+        $detail=$due?:'cancelado';
+    } elseif ($action==='geo'){
+        adRequire($o['starts']&&in_array($state,['paid','waived'],true));
+        adCoordinates($id);
+    } elseif ($action==='approve') {
         adRequire($state==='new' && $o['lead_id'] && !empty($_POST['checked']));
         $method=val('method',12);
         if (!isset($methods[$method])||(($tier==='free')!==($method==='free'))) stop('Revisa la modalidad.');
@@ -176,6 +190,7 @@ if ($view==='comercio' && $post) {
         run("UPDATE ad_orders SET state='paid',receipt=NULL,instructions=NULL WHERE id=?",$id);
     } elseif ($action==='publish') {
         adRequire(in_array($state,['paid','waived'],true)&&!$o['enabled']&&!empty($_POST['checked']));
+        adCoordinates($id);
         $label=val('label',120); $zone=val('zone',100); $details=val('details',900); $link=val('link',600);
         $hours=val('hours',150,true);
         $whatsapp=val('whatsapp',15,true);
@@ -215,6 +230,8 @@ if ($view==='comercio' && $post) {
         run('UPDATE ad_orders SET enabled=? WHERE id=?',(int)$resume,$id);
     } else stop('Acción no reconocida.');
     run('UPDATE ad_orders SET version=version+1 WHERE id=?',$id);
+    if (in_array($action,['refund','reject'],true)) run('DELETE FROM ad_follow WHERE id=?',$id);
+    adHistory($id,$action,$detail);
     audit('Publicidad #'.$id.' · '.$action);
     $db->exec('COMMIT');
     go('/admin/?v=comercio&id='.$id.'&saved=1');

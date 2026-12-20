@@ -1,0 +1,10 @@
+#themes .shop-toggle{background:#07574f;color:white;border-radius:18px;padding-inline:16px;white-space:nowrap}
+#pins .shop-pin{position:absolute;pointer-events:auto;transform:translate(-50%,-50%);width:38px;height:38px;border:2px solid white;border-radius:50%;background:#00675e;color:white;box-shadow:0 2px 7px #16364755;font:bold 16px DM,system-ui;cursor:pointer}
+#pins .shop-pin.paid{background:#ffc253;color:#143044}
+#pins .shop-pin:focus-visible{outline:4px solid #102746;outline-offset:2px}
+#pins .shop-pin[hidden]{display:none}
+#modal[data-type=shops] #body{padding:1rem;color:#132f42;background:#fbfaf4;overflow-wrap:anywhere}
+#modal[data-type=shops] :is(select,article button,#body>button,#body a){display:inline-block;font:600 15px DM,system-ui;border:1px solid #00675e;border-radius:12px;padding:.8rem;margin:4px;color:#005750;background:white;max-width:100%;cursor:pointer}
+#modal[data-type=shops] article{margin:1rem 0;background:white;padding:1rem;border:1px solid #ceddd9;border-radius:16px}
+#modal[data-type=shops] article :is(p,h3,small){color:#193b4a;margin:.5rem 0}
+#modal[data-type=shops] article a{background:#005750!important;color:white!important}

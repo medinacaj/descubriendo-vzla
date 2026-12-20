@@ -33,3 +33,7 @@ main [hidden]{display:none!important}
 @media(min-width:880px){.coast{display:block;width:27%;max-height:105px;float:right;height:78px;margin:-78px 0 0}main:has(.coast) h1{width:73%;min-height:74px;margin-bottom:0}main:has(.coast) nav.adbar{position:relative;margin-top:.4rem}}
 figure{margin:1.4rem 0}.cover{width:100%;height:auto;max-height:440px;object-fit:contain;border-radius:12px;background:#f5f4ed}.cards .cover{aspect-ratio:16/10;object-fit:cover}
 .cta{margin:.3rem .4rem .3rem 0}
+
+.comparisons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:1rem}
+.comparisons h2{color:#00675e;margin-top:0}.comparisons h3{border-top:1px solid #d7e3de;padding-top:.8rem}
+.comparisons p{font-variant-numeric:tabular-nums}.count{border-top:4px solid #00847a}.count:nth-child(2n){border-top-color:#ffac39}

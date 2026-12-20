@@ -12,6 +12,7 @@ class ReleaseTest(unittest.TestCase):
             home = Path(temp)
             site, backup, pack = home / 'site', home / 'backup', home / 'test.zip'
             (site / 'admin').mkdir(parents=True)
+            (site / 'atlas').mkdir()
             (site / 'negocios').mkdir()
             (site / 'privacidad').mkdir()
             (site / 'admin/aportes.php').write_bytes(b'test')

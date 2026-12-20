@@ -1,5 +1,7 @@
 # Memoria operativa · 20 de diciembre de 2026
 
+**20 de diciembre de 2026 · Atlas y seguimiento.** Base `7ec4ce9`, [PR #71 integrado](https://github.com/medinacaj/descubriendo-vzla/pull/71). El módulo de [Atlas y seguimiento](COMERCIO.md) pasó el panel genérico y la instalación con aportes en copias aisladas. Ensayo de instalación y reversión de 12 archivos. Pendiente comprobar el servidor.
+
 ### Publicidad por transferencia · 20 de diciembre de 2026
 
 Base `63ccc4f`. [Glosario de pruebas y entrega](COMERCIO.md). Pasaron el ensayo de reversión, el panel de 313 fichas y el recorrido de publicidad con dos sesiones, tanto en el panel genérico como en la copia con aportes. Pendientes instalación en PulsoVE y configuración comercial autorizada.

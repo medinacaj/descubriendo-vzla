@@ -31,15 +31,9 @@ const executablePath=process.env.CHROMIUM_PATH;
 const browser=await chromium.launch({...(executablePath?{executablePath}:{}),args:["--no-sandbox"]});
 let failures=0;
 try{
- const entries=[["portada",""],["explorar","explorar/"],["plan","explorar/?guardados=1&plan=1"],["posadas","posadas/"],["territorios","estados/"],["mapa","mapa/"],["atlas","atlas/"],["mapa filtrado","mapa/"],["región","regiones/falcon/"],["ficha","lugares/colonia-tovar/"],["aportes","contribuir/"],["privacidad","privacidad/"]];
+ const entries=[["portada",""],["explorar","explorar/"],["explorar en lista","explorar/?vista=lista"],["posadas","posadas/"],["territorios","estados/"],["mapa","mapa/"],["atlas","atlas/"],["mapa filtrado","mapa/"],["región","regiones/falcon/"],["ficha","lugares/colonia-tovar/"],["aportes","contribuir/"],["privacidad","privacidad/"]];
  for(const [label,url] of entries){
   const page=await browser.newPage({viewport:{width:390,height:844},bypassCSP:true});
-  if(label==="plan"){
-   await page.addInitScript(()=>{
-    localStorage.setItem("venezuela-en-el-mapa.guardados.v1",JSON.stringify(["merida-ciudad","parque-nacional-morrocoy"]));
-    localStorage.setItem("venezuela-en-el-mapa.plan.v1",JSON.stringify({"merida-ciudad":2}));
-   });
-  }
   // La CSP productiva se comprueba por separado; aquí axe necesita inyección temporal.
   // CSP se omite solo en este contexto de auditoría, no en la web pública.
   const missing=[];
@@ -49,7 +43,6 @@ try{
   const response=await page.goto(origin+url);
   if(!response?.ok())throw Error("No se cargó "+label);
   if(label==="mapa filtrado")await page.getByLabel("Buscar territorio").fill("merida");
-  if(label==="plan")await page.locator("#trip-planner .trip-planner__place").first().waitFor();
   if(missing.length)throw Error("Recursos sin cargar en "+label+": "+missing.join(", "));
   await page.addScriptTag({content:axe});
   const results=await page.evaluate(async()=>window.axe.run(document,{

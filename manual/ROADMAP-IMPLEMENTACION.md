@@ -18,6 +18,6 @@ Actualizada: 2026-11-06.
 
 ## Posterior al lanzamiento editorial
 - Panel de propietarios y gestión de medios con permiso.
-- Rutas, eventos, creadores, favoritos, publicaciones patrocinadas identificadas y servicios inteligentes.
+- Rutas, eventos, creadores, publicaciones patrocinadas identificadas y servicios inteligentes.
 
 El estado de la demo Next no equivale al de la web estática ni demuestra que los negocios estén abiertos.

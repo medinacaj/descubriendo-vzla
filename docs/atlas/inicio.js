@@ -1,4 +1,4 @@
-// El mapa de portada y la vista independiente comparten catálogo, motor y Mi viaje.
+// El mapa de portada y la vista independiente comparten catálogo y motor.
 (() => {
   const host = document.querySelector(".atlas-home");
   if (!host || window !== window.top) return;
@@ -94,6 +94,7 @@
   const recover = () => {
     clearTimeout(timeout);
     host.classList.remove("loading", "ready");
+    host.classList.add("unavailable");
     frame.remove();
   };
   // Conservar enlaces alternativos si falla la carga o el servidor impide integrar el mapa.
@@ -390,61 +391,6 @@
     const modal = get("modal"),
       themes = get("themes"),
       results = get("results");
-    const trip = document.querySelector(".travel-link");
-    if (!trip) return;
-    const stayList = document.getElementById("stay-list");
-    function syncCount() {
-      trip.querySelector("b").textContent = get("totalSaved").textContent;
-      if (!stayList) return;
-      const ids = new Set();
-      try {
-        const saved = JSON.parse(
-          localStorage.getItem("venezuela-en-el-mapa.guardados.v1") || "[]",
-        );
-        if (Array.isArray(saved))
-          saved.forEach((id) => ids.add(data.aliases?.[id] || id));
-      } catch {}
-      for (const control of stayList.querySelectorAll(".stay-save")) {
-        const row = control.closest("[data-stay-id]"),
-          p = places.get(row.dataset.stayId);
-        if (!p) continue;
-        const saved = inSession.has(p.id) ? inSession.get(p.id) : ids.has(p.id);
-        control.hidden = false;
-        control.setAttribute("aria-pressed", String(saved));
-        control.title = saved ? "Quitar de Mi viaje" : "Guardar en Mi viaje";
-        control.setAttribute(
-          "aria-label",
-          control.title + " · " + row.querySelector("h3").textContent,
-        );
-        control.onclick = () => {
-          inSession.set(p.id, !saved);
-          win.toggle(p);
-          syncCount();
-        };
-      }
-    }
-    const inSession = new Map();
-    win.addEventListener("storage", () => {
-      inSession.clear();
-      syncCount();
-    });
-    doc.addEventListener(
-      "click",
-      (event) => {
-        if (event.target.closest("[data-save]")) inSession.clear();
-      },
-      true,
-    );
-
-    syncCount();
-    new MutationObserver(syncCount).observe(get("totalSaved"), {
-      childList: true,
-    });
-    trip.onclick = (e) => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      get("trip").click();
-    };
     const make = (name, label, svg) => {
       const b = doc.createElement("button");
       b.className = "square " + name;
@@ -582,13 +528,7 @@
       if (body.querySelector(".guide-extra")) return;
       const extra = doc.createElement("a");
       extra.className = "guide-extra";
-      if (type === "trip" && get("export")) {
-        extra.href = new URL(
-          "../explorar/?guardados=1&plan=1",
-          doc.location.href,
-        );
-        extra.textContent = "Organizar por días →";
-      } else if (type === "detail") {
+      if (type === "detail") {
         const id = body.querySelector("[data-locate]")?.dataset.locate;
         if (
           !id ||

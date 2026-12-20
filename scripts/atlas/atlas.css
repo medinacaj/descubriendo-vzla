@@ -126,8 +126,7 @@ nav,
 .tag,
 .btns,
 .meta,
-.space,
-.tripRow {
+.space {
   display: flex;
   align-items: center;
 }
@@ -230,19 +229,13 @@ kbd {
 .actions #surprise svg {
   color: var(--orange);
 }
-#trip {
+.actions .ad-link {
+  min-height: 44px;
   background: var(--navy);
   color: white;
   border-radius: 28px;
   padding: 11px 15px;
   gap: 9px;
-}
-#trip b {
-  font-size: 12px;
-  background: #ffffff24;
-  border-radius: 16px;
-  padding: 2px 6px;
-  min-width: 21px;
 }
 .square {
   width: 40px;
@@ -788,14 +781,6 @@ h1 {
   width: 16px;
   height: 16px;
 }
-[data-save][aria-pressed="true"] svg,
-#trip.marked svg {
-  fill: #fa7046;
-  color: #b13d14;
-}
-#trip.marked svg {
-  color: #ff965a;
-}
 .credit {
   font-size: 11px;
   line-height: 1.4;
@@ -860,8 +845,7 @@ h1 {
   flex: 1;
   min-width: 0;
 }
-.item small,
-.tripRow small {
+.item small {
   font-size: 12px;
   color: var(--muted);
   font-weight: 400;
@@ -1035,27 +1019,6 @@ dialog.lightbox {
 dialog.lightbox .large {
   max-height: 61dvh !important;
 }
-.tripRow {
-  border-bottom: 1px solid var(--line);
-  padding: 10px 0;
-  gap: 5px;
-}
-.tripRow button.item {
-  flex: 1;
-  min-width: 0;
-  border: none !important;
-}
-.tripRow .square {
-  width: 34px;
-  height: 34px;
-}
-.tripRow .thumb {
-  width: 53px;
-  height: 46px;
-}
-.tripRow .item > svg {
-  display: none;
-}
 #body summary {
   cursor: pointer;
   color: var(--rust);
@@ -1080,7 +1043,7 @@ dialog.lightbox .large {
     border-radius: 12px;
   }
   .btn:hover,
-  #trip:hover {
+  .ad-link:hover {
     filter: brightness(1.1);
   }
   #surprise:hover,
@@ -1204,7 +1167,7 @@ dialog.lightbox .large {
   kbd {
     display: none;
   }
-  #trip {
+  .actions .ad-link {
     font-size: 13px;
     gap: 6px;
     padding: 9px 12px;
@@ -1355,15 +1318,6 @@ dialog.lightbox .large {
   .modalTop h2 {
     font-size: 18px;
   }
-  .tripRow {
-    gap: 0;
-  }
-  .tripRow .item {
-    gap: 6px;
-  }
-  .tripRow .thumb {
-    display: none;
-  }
 }
 @media (max-width: 420px) {
   :root {
@@ -1372,11 +1326,11 @@ dialog.lightbox .large {
   .actions {
     gap: 5px;
   }
-  #trip {
+  .actions .ad-link {
     padding: 8px 9px;
   }
-  #trip svg {
-    width: 16px;
+  .ad-link svg {
+    display: none;
   }
   .brand {
     font-size: 18px;
@@ -1485,3 +1439,19 @@ dialog.lightbox .large {
 }
 
 :root{color-scheme:light}.foot{color:#102746}#openCountry:active:not(:disabled){transform:translateX(-50%)}
+
+@media (max-width: 390px) {
+  .actions .ad-link { padding-inline: 8px; font-size: 12px; }
+  header .brand { font-size: 16px; gap: 5px; }
+  header .brand small { letter-spacing: 1.6px; }
+}
+
+/* Reservar el alto de los filtros y la ficha durante la carga del catálogo. */
+#themes:empty::before {
+  content: "";
+  height: 40px;
+}
+#detail:empty { min-height: 380px; }
+@media (max-width: 850px) {
+  #themes:empty::before { height: 36px; }
+}

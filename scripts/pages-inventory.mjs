@@ -10,7 +10,7 @@ const publicPaths = [
   /^(?:explorar|mapa|posadas|contribuir|privacidad|politica-editorial|estados)\/index\.html$/,
   /^(?:lugares|regiones)\/[a-z0-9-]+\/index\.html$/,
   /^media\/[a-z0-9-]+\.webp$/,
-  /^js\/(?:script-[a-z0-9]+-[0-9]+|cinematic-hero|contribute|editorial-highlights|explore-experiences|trip-planner)\.js$/,
+  /^js\/(?:script-[a-z0-9]+-[0-9]+|cinematic-hero|contribute|editorial-highlights|explore-experiences)\.js$/,
   /^(?:base|layout-balance|states|contribute|cinematic-hero|editorial-highlights)\.css$/,
 ];
 export function isPublicPath(file) {

@@ -2,13 +2,13 @@
 
 Desde la raíz del proyecto, el comando `npm run build:pages` genera la página en `docs/atlas/` y la muestra directamente en la portada. La URL independiente también figura en el sitemap. Se sirve desde la ruta de la guía, junto a los recursos de `media/`. Las fotos se solicitan al mostrar la postal o la ficha. El selector permite alternar entre Relieve y Vista natural. En el globo se puede girar la Tierra y volver a Venezuela.
 
-Los favoritos usan la misma clave local de la guía. El orden personal de Mi viaje se puede exportar. La aplicación no consulta servicios de navegación. Los límites son orientativos, los totales pertenecen a territorios y los aros dobles permiten desplegar agrupaciones a baja escala. El catálogo y la cartografía de estados del proyecto se vuelven a leer durante cada generación.
+La aplicación no consulta servicios de navegación. Los límites son orientativos, los totales pertenecen a territorios y los aros dobles permiten desplegar agrupaciones a baja escala. El catálogo y la cartografía de estados del proyecto se vuelven a leer durante cada generación.
 
 ## Integración con la guía
 
-`scripts/atlas/home.mjs` coloca el Atlas al inicio, seguido de alojamiento, destacados, escapadas, creadores, fiestas, noticias y participación. `inicio.js` monta la ruta del mismo origen y utiliza `inicio.css` para integrar el buscador, los filtros y Mi viaje. El pie enlaza a la página independiente. Si el Atlas no carga, permanecen los enlaces al mapa por estados y a la vista independiente.
+`scripts/atlas/home.mjs` coloca el Atlas al inicio, seguido de alojamiento, creadores, fiestas, noticias y participación. `inicio.js` monta la ruta del mismo origen y utiliza `inicio.css` para integrar el buscador y los filtros. El pie enlaza a la página independiente. Si el Atlas no carga, permanecen los enlaces al mapa por estados y a la vista independiente.
 
-Cada escapada agrega solo las paradas que faltan. Organizar por días abre el planificador local. La consulta meteorológica abre una búsqueda externa con el nombre del destino y su territorio. Compartir utiliza la URL pública de la ficha. El calendario indica celebraciones tradicionales y enlaza las fuentes de la UNESCO. Confirmar cada programación anual antes de anunciar actividades con fecha y hora.
+«Publica tu anuncio» abre el formulario comercial de PulsoVE. La consulta meteorológica abre una búsqueda externa con el nombre del destino y su territorio. Compartir utiliza la URL pública de la ficha. El calendario indica celebraciones tradicionales y enlaza las fuentes de la UNESCO. Confirmar cada programación anual antes de anunciar actividades con fecha y hora.
 
 Cerca de mí funciona en un contexto seguro después de una confirmación y del permiso del navegador. Compara localmente con centros poblados hasta 120 km en línea recta y ofrece hasta ocho fichas que tienen una localidad asociada en el Atlas. No guarda ni envía las coordenadas a la guía. El resultado carece de precisión para guiar hasta una puerta y no calcula una ruta por carretera.
 
@@ -26,4 +26,4 @@ El botón «Promociona tu hospedaje» en Pages y PulsoVE abre el formulario de P
 
 ## Comprobación
 
-Ejecutar `npm run test:pages` y `node scripts/audit-accessibility.mjs`. Verificar que el mapa se ve sin pulsar ningún botón, que hay una sola barra de experiencias y que funcionan las capas y Mi viaje tanto en escritorio como en móvil. El comando `npm run build:hosting -- https://descubriendovenezuela.pulsove.site/` adapta las rutas de la instalación estática. La distribución producida requiere las personalizaciones del dominio antes de sustituir una instalación existente.
+Ejecutar `npm run test:pages` y `node scripts/audit-accessibility.mjs`. Verificar que el mapa se ve sin pulsar ningún botón, que hay una sola barra de experiencias y que funcionan las capas y el enlace comercial tanto en escritorio como en móvil. El comando `npm run build:hosting -- https://descubriendovenezuela.pulsove.site/` adapta las rutas de la instalación estática. La distribución producida requiere las personalizaciones del dominio antes de sustituir una instalación existente.

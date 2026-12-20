@@ -10,7 +10,6 @@ const paths = {
   search: "M16 16l5 5 M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0",
   shuffle:
     "M3 6h3c5 0 7 12 12 12h3m-3-3 3 3-3 3M3 18h3c2 0 3-2 4-4m4-6c1-1 2-2 4-2h3m-3-3 3 3-3 3",
-  heart: "M12 21 3.7 13C-2.2 6.8 6 0 12 6.6 18 0 26.2 6.8 20.3 13Z",
   info: "M21.5 12a9.5 9.5 0 1 1-19 0a9.5 9.5 0 1 1 19 0M12 11v6m0-10v.3",
   globe:
     "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2c-6 6-6 14 0 20 6-6 6-14 0-20",
@@ -110,12 +109,9 @@ let mode = 0,
   pool = [],
   groups = {},
   needle = "",
-  saved = [],
-  stored = true,
   flat = true,
   background = "relief";
-const storageKey = "venezuela-en-el-mapa.guardados.v1",
-  modal = $("modal"),
+const modal = $("modal"),
   mobile = matchMedia("(max-width:850px)"),
   reduced = matchMedia("(prefers-reduced-motion:reduce)");
 const fields = ["photosOnMap", "borders", "cities", "water", "airports"];
@@ -144,73 +140,6 @@ function notify(s) {
   $("mapNote").textContent = s;
   clearTimeout(noticeTimer);
   noticeTimer = setTimeout(() => ($("mapNote").hidden = true), 2800);
-}
-function readTrip() {
-  try {
-    let ids = JSON.parse(localStorage.getItem(storageKey) || "[]");
-    if (!Array.isArray(ids)) throw Error();
-    saved = Array.from(
-      new Set(
-        ids
-          .filter((id) => typeof id === "string")
-          .map((id) =>
-            Object.hasOwn(data.aliases, id) ? data.aliases[id] : id,
-          ),
-      ),
-    );
-  } catch {
-    stored = false;
-  }
-}
-const entries = () => saved.map((id) => byId.get(id)).filter(Boolean);
-function refreshSaved() {
-  $("totalSaved").textContent = entries().length;
-  $("trip").classList.toggle("marked", !!entries().length);
-  document.querySelectorAll("[data-save]").forEach((b) => {
-    let p = byId.get(b.dataset.save),
-      v = saved.includes(p.id);
-    b.setAttribute("aria-pressed", v);
-    b.setAttribute(
-      "aria-label",
-      (v ? "Quitar de mi viaje · " : "Guardar en mi viaje · ") + p.name,
-    );
-    b.title = v ? "Quitar de mi viaje" : "Guardar en mi viaje";
-    if (b.querySelector("span"))
-      b.querySelector("span").textContent = v ? "Guardado" : "Guardar";
-  });
-}
-function persist() {
-  if (stored)
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(saved));
-    } catch {
-      stored = false;
-    }
-  refreshSaved();
-}
-function toggle(p) {
-  const on = !saved.includes(p.id);
-  if (on) saved.push(p.id);
-  else saved = saved.filter((id) => id !== p.id);
-  persist();
-  if (modal.open && modal.dataset.type === "trip") trip();
-  else if (!modal.open)
-    toast(
-      (on ? "Guardado en Mi viaje" : "Quitado de Mi viaje") +
-        (!stored ? " · Solo en esta sesión" : ""),
-    );
-}
-function saveBtn(p, full = false) {
-  return (
-    '<button class="' +
-    (full ? "btn secondary" : "square") +
-    '" data-save="' +
-    p.id +
-    '">' +
-    icon("heart") +
-    (full ? "<span>Guardar</span>" : "") +
-    "</button>"
-  );
 }
 function credit(p) {
   let f = p.photo;
@@ -340,7 +269,6 @@ function renderDetail() {
         icon("expand") +
         "</button>"
       : "") +
-    saveBtn(p) +
     '</div><div class="coverName">' +
     (p.photo
       ? ""
@@ -385,7 +313,6 @@ function renderDetail() {
   $("moreTitle").textContent = area
     ? "En este territorio"
     : "Más para descubrir";
-  refreshSaved();
 }
 function setFocus(p) {
   if (!flat) setGlobe(false);
@@ -532,17 +459,12 @@ function suggestions() {
   $("suggest").hidden = false;
 }
 function panel(title, content, type) {
-  const top =
-    modal.open && type === "trip" && modal.dataset.type === "trip"
-      ? modal.scrollTop
-      : 0;
   modal.dataset.type = type;
   modal.classList.toggle("lightbox", type === "photo");
   $("heading").textContent = title;
   $("body").innerHTML = content;
-  refreshSaved();
   if (!modal.open) modal.showModal();
-  modal.scrollTop = top;
+  modal.scrollTop = 0;
 }
 function details(p, large = false) {
   let media = p.photo
@@ -562,7 +484,6 @@ function details(p, large = false) {
         '</p><div class="btns"><button class="btn" data-view="' +
         p.id +
         '">Ver ficha</button>' +
-        saveBtn(p, true) +
         "</div>",
       "photo",
     );
@@ -618,7 +539,6 @@ function details(p, large = false) {
       '">' +
       icon("fold") +
       "Ver territorio</button>" +
-      saveBtn(p, true) +
       '</div><div class="note"><b>Ubicación de referencia</b><br>' +
       txt(
         p.city
@@ -641,72 +561,6 @@ function details(p, large = false) {
       "</ul>",
     "detail",
   );
-}
-function trip() {
-  const f = entries();
-  panel(
-    "Mi viaje · " + f.length,
-    f.length
-      ? "<p>Ordena tus paradas y descarga una lista con las fichas de la guía.</p>" +
-          f
-            .map(
-              (p, i) =>
-                '<div class="tripRow">' +
-                item(p, "view") +
-                '<button data-move="-1" data-idx="' +
-                i +
-                '" class="square" aria-label="Subir ' +
-                txt(p.name) +
-                '" ' +
-                (!i ? "disabled" : "") +
-                ">" +
-                icon("up") +
-                '</button><button data-move="1" data-idx="' +
-                i +
-                '" class="square" aria-label="Bajar ' +
-                txt(p.name) +
-                '" ' +
-                (i === f.length - 1 ? "disabled" : "") +
-                ">" +
-                icon("down") +
-                "</button>" +
-                saveBtn(p) +
-                "</div>",
-            )
-            .join("") +
-          '<div class="btns"><button class="btn" id="export">' +
-          icon("download") +
-          'Descargar viaje</button><button class="btn secondary" id="continue">Seguir explorando</button></div><p class="note">' +
-          (stored
-            ? "Tu lista se guarda en este navegador."
-            : "El almacenamiento está desactivado. Descarga tu lista antes de cerrar.") +
-          " El orden es personal. No indica rutas ni tiempos de viaje.</p>"
-      : '<div class="empty">' +
-          icon("heart") +
-          '<p>Guarda un lugar tocando el corazón de su foto o ficha.</p><button id="continue">Explorar lugares</button></div>',
-    "trip",
-  );
-}
-function download() {
-  const content = [
-    "Mi viaje por Venezuela",
-    "Venezuela en el Mapa",
-    "",
-    ...entries().map(
-      (p, i) =>
-        i + 1 + ". " + p.name + " · " + p.region + "\n" + live(p) + "\n",
-    ),
-    "Confirma horarios, permisos y disponibilidad con cada responsable antes de viajar.",
-  ].join("\n");
-  let a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob(["\ufeff" + content], { type: "text/plain;charset=utf-8" }),
-  );
-  a.download = "Mi-viaje-por-Venezuela.txt";
-  $("body").append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function about() {
   panel(
@@ -758,7 +612,6 @@ function start() {
         .filter(Boolean)
         .join(" "),
     );
-  readTrip();
   document
     .querySelectorAll("i[data-icon]")
     .forEach((n) => (n.innerHTML = icon(n.dataset.icon)));
@@ -817,7 +670,6 @@ function start() {
     }
   };
   $("clear").onclick = reset;
-  $("trip").onclick = trip;
   $("expand").onclick = expand;
   $("credits").onclick = $("info").onclick = about;
   $("seeResults").onclick = () => {
@@ -882,7 +734,6 @@ function start() {
     const b = e.target.closest("button");
     if (!b) return;
     const a = b.dataset;
-    if (a.save) toggle(byId.get(a.save));
     if (a.view) details(byId.get(a.view));
     if (a.photo) details(byId.get(a.photo), true);
     if (a.show) {
@@ -906,18 +757,6 @@ function start() {
       document
         .querySelector('[data-shift="' + a.shift + '"]')
         ?.focus({ preventScroll: true });
-    }
-    if (a.move) {
-      const f = entries(),
-        i = +a.idx,
-        j = i + Number(a.move);
-      if (!f[j]) return;
-      const l = saved.indexOf(f[i].id),
-        r = saved.indexOf(f[j].id);
-      [saved[l], saved[r]] = [saved[r], saved[l]];
-      persist();
-      trip();
-      document.querySelector('[data-idx="' + j + '"]:not([disabled])')?.focus();
     }
     if (a.zone !== undefined) choose(a.zone);
     if (a.scope) {
@@ -947,15 +786,6 @@ function start() {
       redraw();
     }
     if (b.id === "reset") reset();
-    if (b.id === "export") download();
-    if (b.id === "continue") modal.close();
-  });
-  window.addEventListener("storage", (e) => {
-    if (e.key === storageKey) {
-      readTrip();
-      refreshSaved();
-      if (modal.open && modal.dataset.type === "trip") trip();
-    }
   });
   mobile.addEventListener("change", () => {
     if (document.body.classList.contains("wide")) expand();

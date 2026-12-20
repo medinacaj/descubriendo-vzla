@@ -313,140 +313,6 @@ fetch("/admin/?v=blocks")
           .toLowerCase()
           .normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "");
-    const finder = document.createElement("details");
-    finder.className = "dv-block";
-    finder.innerHTML =
-      '<summary>Planificar un viaje por intereses</summary><p>Elige un territorio en los filtros y escribe lo que te interesa. El plan propone hasta dos visitas por día según el texto de las fichas. Comprueba distancias, horarios y accesos antes de viajar.</p><div class="line"><input id="interests" maxlength="240" placeholder="Ej. playas, historia, pueblos y gastronomía" aria-label="Intereses"><label>Días <select id="length">' +
-      [1, 2, 3, 4, 5, 6, 7].map((k) => "<option>" + k + "</option>").join("") +
-      '</select></label><button type="button" id="buildPlan">Proponer plan</button></div><div id="proposal" aria-live="polite"></div>';
-    $("#found").before(finder);
-    const terms = (s) =>
-      (norm(s).match(/[a-z]{3,}/g) || [])
-        .filter(
-          (w) =>
-            ![
-              "con",
-              "para",
-              "por",
-              "las",
-              "los",
-              "del",
-              "que",
-              "una",
-              "ver",
-              "quiero",
-            ].includes(w),
-        )
-        .map((w) => w.replace(/s$/, ""));
-    // Weight distinctive words by inverse document frequency in this catalog.
-    function vector(words) {
-      let counts = new Map();
-      for (let w of words) counts.set(w, (counts.get(w) || 0) + 1);
-      return counts;
-    }
-    let df = new Map(),
-      docs = items.map((i) => {
-        let words = vector(
-          terms(
-            [
-              i.title,
-              i.title,
-              i.summary,
-              i.description,
-              i.town,
-              i.kind,
-              i.kind,
-              i.tags,
-              i.services,
-            ].join(" "),
-          ),
-        );
-        for (let w of words.keys()) df.set(w, (df.get(w) || 0) + 1);
-        return { i, words };
-      });
-    function weight(v) {
-      let length = 0;
-      for (let [w, f] of v) {
-        let x =
-          (1 + Math.log(f)) *
-          (1 + Math.log((1 + items.length) / (1 + (df.get(w) || 0))));
-        v.set(w, x);
-        length += x * x;
-      }
-      for (let [w, x] of v) v.set(w, x / (Math.sqrt(length) || 1));
-      return v;
-    }
-    docs.forEach((r) => weight(r.words));
-    $("#buildPlan").onclick = () => {
-      const target = $("#proposal"),
-        zone = $("#zone").value,
-        query = weight(vector(terms($("#interests").value)));
-      if (!zone || !query.size) {
-        target.textContent =
-          "Selecciona un territorio y escribe tus intereses.";
-        return;
-      }
-      let ranked = docs
-        .filter(({ i }) => i.region === zone && i.kind !== "Hospedaje")
-        .map(({ i, words }) => ({
-          i,
-          score: [...query].reduce(
-            (a, [w, v]) => a + v * (words.get(w) || 0),
-            0,
-          ),
-        }))
-        .filter((r) => r.score > 0)
-        .sort((a, b) => b.score - a.score);
-      if (!ranked.length) {
-        target.textContent =
-          "No hay coincidencias documentadas. Prueba otros intereses.";
-        return;
-      }
-      let html = "<h3>" + esc(zone) + "</h3>";
-      for (let day = 1; day <= +$("#length").value && ranked.length; day++) {
-        const first = ranked.shift().i;
-        const pair = first.town
-          ? ranked.findIndex((r) => r.i.town === first.town)
-          : -1;
-        const visits = [first];
-        if (pair >= 0) visits.push(ranked.splice(pair, 1)[0].i);
-        html +=
-          "<p><b>Día " +
-          day +
-          "</b> · " +
-          visits
-            .map((i) => '<a href="' + route(i) + '">' + esc(i.title) + "</a>")
-            .join(" → ") +
-          "</p>";
-      }
-      target.innerHTML =
-        html + '<button id="savePlan">Descargar itinerario</button>';
-      $("#savePlan").onclick = () => {
-        let a = document.createElement("a");
-        a.href = URL.createObjectURL(
-          new Blob(
-            [
-              [
-                zone,
-                ...Array.from(
-                  target.querySelectorAll("p"),
-                  (p) =>
-                    p.innerText +
-                    "\n" +
-                    Array.from(p.querySelectorAll("a"), (x) => x.href).join(
-                      "\n",
-                    ),
-                ),
-              ].join("\n\n"),
-            ],
-            { type: "text/plain;charset=utf-8" },
-          ),
-        );
-        a.download = "itinerario.txt";
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      };
-    };
     function draw() {
       let sel = (k) => $("#" + k).value,
         n = sel("pax"),
@@ -504,9 +370,7 @@ fetch("/admin/?v=blocks")
           draw();
         };
     }
-    out.oninput = (e) => {
-      if (e.target.id === "zone" || finder.contains(e.target))
-        $("#proposal").replaceChildren();
+    out.oninput = () => {
       limit = 18;
       draw();
     };
@@ -620,7 +484,6 @@ fetch("/admin/?v=blocks")
         if (!row) {
           row = template.cloneNode(true);
           row.dataset.stayId = key;
-          row.querySelector(".stay-save").remove();
           for (const a of row.querySelectorAll(".stay-info a"))
             a.href = route(i);
           list.append(row);

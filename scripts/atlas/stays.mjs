@@ -21,7 +21,6 @@ const icons = {
   bed: "M3 19V5m0 11h18v3m0-3v-5a2 2 0 0 0-2-2h-7v7M3 13h9M6 9a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0",
   search: "M18 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 5 6",
   pin: "M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Zm-4 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
-  heart: "M12 21 3.7 13C-2.2 6.8 6 0 12 6.6 18 0 26.2 6.8 20.3 13Z",
   up: "M6 18 18 6M6 6h12v12",
   arrow: "M3 12h17m-6-6 6 6-6 6",
 };
@@ -101,7 +100,7 @@ export function staySection(catalog, base, escape, commercial = false) {
       <div class="stay-info"><span class="stay-location">${icon("pin")}<span>${escape(town)}</span></span>
       <h3><a href="${href}">${escape(p.name)}</a></h3>
       <a class="stay-view" aria-label="Ver hospedaje · ${escape(p.name)}" href="${href}">Ver hospedaje ${icon("arrow")}</a></div>
-      <button type="button" class="stay-save" hidden>${icon("heart")}</button></li>`;
+    </li>`;
   };
   return `<section class="section lodging" id="hospedajes" aria-labelledby="stay-title" tabindex="-1">
   ${vignettes}

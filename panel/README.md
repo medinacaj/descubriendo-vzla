@@ -80,4 +80,4 @@ La apertura de Reservas actualiza la lista de confirmaciones, llegadas, saldos, 
 
 ## Asistencia local
 
-El directorio propone itinerarios por territorio mediante similitud TF-IDF y agrupa visitas que comparten localidad. No calcula distancias ni comprueba horarios. La sugerencia editorial utiliza un clasificador bayesiano entrenado en el navegador con las fichas disponibles. El editor elige la categoría final. No se emplean modelos externos ni se generan descripciones, imágenes o precios automáticamente.
+El directorio permite buscar alojamientos y destinos por nombre, localidad, territorio, categoría y servicios.

@@ -27,6 +27,22 @@ if (is_readable($homePath)) {
         }
     }
 }
+// Tras una actualización parcial, conservar los registros del editor sin
+// mostrar campos que ya no tienen destino en estas dos páginas públicas.
+foreach (["/explorar/", "/privacidad/"] as $scope) {
+    $path = dirname(__DIR__) . $scope . "index.html";
+    if (!isset($sections[$scope]) || !is_readable($path)) continue;
+    $html = file_get_contents($path);
+    if (!$html || !str_contains($html, "data-vem=")) continue;
+    $visible = [];
+    preg_match_all('/<(h[12]|p)\b[^>]* data-vem="(b[a-f0-9]{16})"[^>]*>([^<>]+)<\/\1>/u', $html, $fields, PREG_SET_ORDER);
+    foreach ($fields as [, $tag, $key, $value]) {
+        if ($key === "b" . substr(hash("sha256", $scope . $tag . $value), 0, 16)) {
+            $visible[$key] = html_entity_decode($value, ENT_QUOTES | ENT_HTML5, "UTF-8");
+        }
+    }
+    if ($visible) $sections[$scope] = $visible;
+}
 $name = $_GET["section"] ?? "Portada";
 if (!is_string($name) || !isset($sections[$name])) {
     stop("Sección inválida");

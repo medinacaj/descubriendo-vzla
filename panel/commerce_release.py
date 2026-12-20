@@ -13,6 +13,11 @@ BASE = {
     "admin/editor.js": "c3b44eef3a471896a0a9e9f050929eca76ed2704defa78b6c7de4bb1375539d5",
     "negocios/index.html": "365ad907d64c7164864d037ed516af27db0cef75e786ae33a8b3aea333ab80e2",
     "privacidad/index.html": "312dd0eff931c466fe4ef0e861d6c15551a02cb03ca046538e253e820fd91b04",
+    "admin/business.php": None,
+    "guia.css": "ae4cbdb648a9022b6eaf537bea476e02fcf99037b56fe0c92280a9c1cfee3e9a",
+    "guia.js": "5319785434373968f5ccd54e262e9ed30b482039fe4f66bdd48b8fdab7344c42",
+    "atlas/atlas.css": "adee079a61ccf59d95977efefe143f9b587e3495ede47d15305523110b7c1e80",
+    "atlas/viaje.js": "d7ed06d3896b7d1c5baefd76881c7138f7fb917907c814386dcfb332254e0154",
     "admin/commerce.css": None,
     "admin/commerce_views.php": None,
     "admin/commerce.php": None,
@@ -31,6 +36,17 @@ def with_notice(page):
     return page.replace(b'</main>', notice + b'</main>')
 
 
+def atlas_overlay(site,name):
+    raw=(site/name).read_bytes()
+    if digest(raw)!=BASE[name]:
+        raise ValueError('Verificar Atlas antes de actualizar '+name)
+    if name.endswith('.css'):
+        return raw+b'\n'+Path(__file__).with_name('atlas_business.css').read_bytes()
+    raw=raw.replace(b'else drawGlobe();',b'else drawGlobe();\n    drawShops();')
+    raw=raw.replace(b'.querySelectorAll("button")\n    .forEach((b, i)',b'.querySelectorAll("button[data-mode]")\n    .forEach((b, i)')
+    return raw+b'\n'+Path(__file__).with_name('atlas_business.js').read_bytes()
+
+
 def build(output, site):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from pulsove.paquete import link_panel
@@ -40,7 +56,10 @@ def build(output, site):
         raise ValueError('La referencia del aviso de privacidad ha cambiado')
     with ZipFile(output, 'x', ZIP_DEFLATED) as z:
         for name in BASE:
-            data = with_notice(privacy) if name == 'privacidad/index.html' else (root / name).read_bytes()
+            if name.startswith('atlas/'):
+                data = atlas_overlay(site,name)
+            else:
+                data = with_notice(privacy) if name == 'privacidad/index.html' else (root / name).read_bytes()
             if name == 'admin/index.php':
                 data = link_panel(data.decode()).encode()
             z.writestr(name, data)

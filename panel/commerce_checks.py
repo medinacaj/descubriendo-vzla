@@ -129,6 +129,9 @@ def check_sales(browser, admin, origin):
     def publish(photo=False):
         if photo:
             admin.locator('summary').filter(has_text='Agregar una foto').click()
+            admin.locator('summary').filter(has_text='Ubicación pública').click()
+            fill(admin,lat='8.59',lon='-71.14',region='Mérida',municipality='Libertador')
+            admin.locator('[name=geoOK]').check()
             fill(admin,hours='Solo con cita',whatsapp='10000000000',credit='Ensayo local autorizado')
             admin.locator('[name=cover]').set_input_files('ensayo.png')
             admin.locator('[name=authorized]').check()
@@ -149,7 +152,45 @@ def check_sales(browser, admin, origin):
     for private in ['PRUEBA010','Beneficiario de prueba','anuncio@example.invalid','23,05',code]:
         assert private not in public.content()
     assert public.request.get(base+'?v=contacto&id='+num,max_redirects=0).status==303
+    admin.locator('summary').filter(has_text='Programar seguimiento').click()
+    fill(admin,due=today)
+    click(admin,'follow')
+    assert 'Recordatorio' in admin.content()
+    url=admin.url
+    go(admin,'comercio')
+    admin.locator('#reporte summary').click()
+    admin.locator('#reporte button').click()
+    assert admin.locator('.comparisons section').count()==2
+    assert 'Confirmado EUR 23,05' in admin.locator('.comparisons').inner_text()
+    assert 'Seguimiento '+today in admin.content()
+    assert '1 por WhatsApp' in admin.content() and 'Libertador' in admin.content()
+    admin.goto(url)
+    assert 'Cómo llegar' in public.locator('body').inner_text()
+    public.get_by_text('Ver en el Atlas',exact=True).click()
+    public.locator('.shop-pin').first.wait_for(timeout=8500)
+    public.locator('.shop-pin').first.click()
+    assert 'Comercio del ensayo' in public.locator('#modal').inner_text()
+    assert public.locator('#modal article a').first.get_attribute('href').endswith('id='+num)
+    public.keyboard.press('Escape')
+    public.locator('.shop-toggle').click()
+    public.locator('#modal select').select_option('Gastronomía')
+    assert public.locator('#modal article').count()==1
+    public.locator('#modal article button').first.click()
+    assert public.locator('.shop-pin').first.is_visible()
+    public.goto(origin+'/')
+    frame=public.frame_locator('.atlas-home iframe')
+    frame.locator('.shop-toggle').wait_for(timeout=10000)
+    for width in [390,1280]:
+        public.set_viewport_size({'width':width,'height':880})
+        assert public.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        if os.getenv('VEM_SCREEN'):
+            public.screenshot(path='portal'+str(width)+'.jpg',quality=85)
+    frame.locator('.shop-toggle').click()
+    assert frame.locator('#modal article').count()==1
+    public.goto(origin+'/admin/?v=empresas')
+    print('OK Atlas, filtro, marcador, ubicación, informe y recordatorio')
     click(admin,'pause')
+    assert public.request.get(base+'?v=mapaEmpresas').text()=='window.vemPublicShops=[];'
     assert public.request.get(photo).status==404
     assert public.request.get(base+'?v=empresa&id='+num).status==404
     click(admin,'resume')

@@ -106,7 +106,7 @@ $owner=$user&&$user['role']==='admin';
 if($post&&!hash_equals($_SESSION['csrf'],val('csrf',64)))stop('Actualiza la página para continuar.',403);
 $action=$post?val('action',24):'';
 require __DIR__.'/community.php';
-if(in_array($view,['anunciar','comercio','seguimiento','recibo','empresa','empresas','contacto','portadaEmpresa','ventas'],true)){
+if(in_array($view,['anunciar','comercio','seguimiento','recibo','empresa','empresas','contacto','portadaEmpresa','mapaEmpresas','ventas'],true)){
  require __DIR__.'/commerce.php';
  exit;
 }

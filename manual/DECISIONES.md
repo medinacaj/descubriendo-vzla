@@ -1,5 +1,7 @@
 # Decisiones del proyecto
 
+**20 de diciembre de 2026 · Atlas y seguimiento.** El Atlas usa exclusivamente puntos públicos autorizados y conserva el mapa editorial. Medir clics por canal sin identificar visitantes. Las alertas son internas y los textos se revisan antes de enviarse.
+
 - **20 de diciembre de 2026 · Comercio.** Separar el cobro de publicidad por transferencia de las reservas. Requerir conciliación manual en el banco y una aprobación adicional para publicar. Mantener tarifas y cuentas sin valores iniciales. [Operación y privacidad](COMERCIO.md).
 
 - **20 de diciembre de 2026 · Anuncios.** Usar «Publica tu anuncio» para abrir una solicitud sujeta a revisión. Eliminar controles personales de guardado y planificación. Mantener los destinos, sus identificadores históricos y las preferencias almacenadas sin consultarlas ni borrarlas.

@@ -1,5 +1,7 @@
 # Cómo retomar el proyecto
 
+**20 de diciembre de 2026 · Atlas y seguimiento.** Revisar la [rama de Atlas y seguimiento](https://github.com/medinacaj/descubriendo-vzla/pulls?q=is%3Apr+head%3Amejora%2Fatlas-y-seguimiento-20261220) y el [glosario](COMERCIO.md). Usar el paquete acumulativo desde la instalación de #68. Si se instaló el anterior, volver a comparar versiones antes de actualizar.
+
 **20 de diciembre de 2026 · [Cambio comercial sobre 63ccc4f](https://github.com/medinacaj/descubriendo-vzla/pulls?q=is%3Apr+head%3Amejora%2Fcomercio-transferencias-20261220).** Revisar el [glosario](COMERCIO.md), validar el estado del PR y comprobar el alojamiento antes de instalar. Las pruebas usan cuentas desechables. No trasladar datos de ejemplo.
 
 **20 de diciembre de 2026 · [PR #68](https://github.com/medinacaj/descubriendo-vzla/pull/68).** Verificar el resultado de la rama y cada despliegue. En PulsoVE conservar los retratos, el aviso de aportes y los datos privados. Contrastar el formulario desde ambas cabeceras sin enviar pruebas al sitio público. Ver [mediciones y seguimiento de la revisión](AUDITORIA-36-2026-12-20.md).

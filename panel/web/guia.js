@@ -19,7 +19,7 @@
     };
     const names = {
       nota: "Noticias",
-      evento: "Agenda",
+      evento: "Calendario",
       anuncio: "Espacios patrocinados",
       ficha: "Nuevas fichas",
       actualizacion: "Actualización editorial",

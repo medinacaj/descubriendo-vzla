@@ -15,7 +15,7 @@ describe("Pages con URLs permanentes",()=>{
   expect(home).toContain("/descubriendo-vzla/estados/");
   expect(home).toContain("Destinos destacados");
   expect(home).not.toContain("territory-map-promo");
-  expect(home).toContain('class="travel-link"');
+  expect(home).toContain('class="ad-link"');
   expect(home).not.toContain("data-journey=");
   expect(home.match(/data-feast=/g)).toHaveLength(4);
   expect(home).toContain('href="#agenda">Calendario</a>');
@@ -137,18 +137,15 @@ describe("Pages con URLs permanentes",()=>{
      }
    }
  });
- it("botón de guardar usa el mismo almacenamiento local que el explorador",async()=>{
-  const shared=await readFile("docs/js/script-ekptir-180.js","utf8");
-  const explorer=await readFile("docs/js/explore-experiences.js","utf8");
-  const generator=await readFile("scripts/build-pages.mjs","utf8");
-  expect(shared).toContain("place-save-button");
-  expect(shared).toContain("Ver destinos guardados");
-  expect(shared).toContain("venezuela-en-el-mapa.guardados.v1");
-  expect(explorer).toContain("venezuela-en-el-mapa.guardados.v1");
-  expect(explorer).toContain('window.addEventListener("pageshow"');
-  expect(generator).toContain('scripts/detail-favorites.js');
-  const styles=await readFile("docs/layout-balance.css","utf8");
-  expect(styles).toContain(".place-intro__actions");
+ it("enlaza a anuncios y retira los controles de planificación de la guía",async()=>{
+  for (const path of ["index.html","atlas/index.html","atlas/viaje.js","atlas/inicio.js","explorar/index.html","privacidad/index.html","js/script-ekptir-180.js","js/explore-experiences.js","layout-balance.css","sw.js"]) {
+    const text=await readFile("docs/"+path,"utf8");
+    expect(text).not.toMatch(/Mi viaje|trip-planner|guardados[.=]|place-save-button|stay-save|data-save|place-favorite|organizar mi plan|viaje por intereses/i);
+    if(path==="index.html"||path==="atlas/index.html"){
+      expect(text).toContain('href="https://descubriendovenezuela.pulsove.site/admin/?v=anunciar"');
+      expect(text.split("Publica tu anuncio")).toHaveLength(2);
+    }
+  }
  });
  it("mapa SVG con enlaces a los territorios del catálogo",async()=>{
   const html=await readFile("docs/mapa/index.html","utf8");
@@ -239,7 +236,7 @@ describe("Pages con URLs permanentes",()=>{
   const sw=await readFile("docs/sw.js","utf8");
   expect(sw).toContain('BASE+"editorial-highlights.css"');
   expect(sw).toContain('BASE+"js/editorial-highlights.js"');
-  expect(sw).toContain('BASE+"js/trip-planner.js"');
+  expect(sw).not.toContain('trip-planner');
  });
   it("SEO estático y hojas de estilo cacheables",async()=>{
   const home=await readFile("docs/index.html","utf8");
@@ -248,39 +245,12 @@ describe("Pages con URLs permanentes",()=>{
   expect(home).not.toContain("<style>");
   expect(explore).toContain('id="show-more"');
 
-  expect(explore).toContain('id="trip-planner-toggle"');
-  expect(explore).toContain('id="trip-planner"');
-  expect(explore).toContain('src="/descubriendo-vzla/js/trip-planner.js"');
-  expect(explore).toContain("sin una ruta calculada".replace("sin una ruta calculada","no una ruta calculada"));
-  const planner=await readFile("docs/js/trip-planner.js","utf8");
-  expect(planner).toContain("venezuela-en-el-mapa.guardados.v1");
-  expect(planner).toContain("venezuela-en-el-mapa.plan.v1");
-  expect(planner).toContain("Sin asignar");
-  expect(planner).toContain("Jornadas asignadas personalmente");
-
-  expect(planner).toContain("venezuela-en-el-mapa.verificaciones.v1");
-  expect(planner).toContain("Consultar fuente documental");
-  expect(planner).toContain("no certifica que el lugar esté operativo");
-  expect(planner).toContain('"merida-ciudad":');
-  expect(planner).toContain("Acceso y permisos");
-  const plannerGenerator=await readFile("scripts/build-pages.mjs","utf8");
-  expect(plannerGenerator).toContain("const tripEvidence =");
-  const privacy=await readFile("docs/privacidad/index.html","utf8");
-  expect(privacy).toContain("comprobaciones personales de preparación");
-  const detailJs=await readFile("docs/js/script-ekptir-180.js","utf8");
-  expect(detailJs).toContain("Organizar mi plan");
-  expect(detailJs).toContain("guardados=1&plan=1");
   const experienceJS=await readFile("docs/js/explore-experiences.js","utf8");
   expect(experienceJS).toContain("batchSize=30");
   expect(experienceJS).toContain("experiencia");
-  expect(experienceJS).toContain("localStorage.setItem");
-  expect(experienceJS).toContain("place-favorite");
   expect(experienceJS).toContain("Ordenar por");
-  expect(experienceJS).toContain('queryParams.set("guardados","1")');
   expect(experienceJS).toContain('queryParams.set("orden",order)');
-  const balance=await readFile("docs/layout-balance.css","utf8");
-  expect(balance).toContain(".explorer-saved-toggle");
-  expect(balance).toContain(".trip-planner__checks");
+  expect(experienceJS).not.toContain("localStorage");
   expect(home).toContain('<main id="contenido"><section class="atlas-home"');
   expect(home).toContain('src="/descubriendo-vzla/atlas/inicio.js"');
   expect(home).toContain('href="/descubriendo-vzla/atlas/inicio.css"');

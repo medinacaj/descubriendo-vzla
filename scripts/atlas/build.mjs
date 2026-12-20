@@ -3,7 +3,6 @@ import { atlasFirst } from "./home.mjs";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { experiencesFor } from "../experiences.mjs";
-import { catalogAliases } from "../../content/catalog-aliases.mjs";
 
 const local=(name)=>readFileSync(new URL(name,import.meta.url),"utf8");
 const json = (s) =>
@@ -112,7 +111,6 @@ export function addAtlas(files,places,geo) {
         };
       });
   data.catalog = catalog;
-  data.aliases = Object.fromEntries(catalogAliases);
   data.territories = territories;
 
   files["docs/index.html"] = atlasFirst(files["docs/index.html"],catalog);

@@ -103,7 +103,7 @@ it.each([
 it("detecta un recurso ausente incluso si ambas copias del HTML lo enlazan", async () => {
   const html =
     '<link rel="canonical" href="https://medinacaj.github.io/descubriendo-vzla/">' +
-    '<script src="/descubriendo-vzla/js/trip-planner.js"></script>';
+    '<script src="/descubriendo-vzla/js/explore-experiences.js"></script>';
   for (const dir of [docs, artifact])
     await writeFile(dir + "/index.html", html);
   await expect(verifyPagesParity(docs, artifact, media)).rejects.toThrow(

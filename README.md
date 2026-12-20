@@ -6,12 +6,12 @@ Guía documental de Venezuela con **313 fichas en 25 territorios**, fuentes visi
 
 [Abrir la guía](https://medinacaj.github.io/descubriendo-vzla/) · [Publicación y pendientes](manual/PUBLICACION.md) · [Revisión inicial de la auditoría #36](manual/REVISION-36.md)
 
-El Museo de los Niños de Caracas tiene una sola ficha. Los dos identificadores anteriores se mantienen disponibles y los favoritos y planes se reúnen en la ficha con fotografía.
+El Museo de los Niños de Caracas tiene una sola ficha. Los dos identificadores anteriores se mantienen disponibles y ambos enlaces llevan a la ficha con fotografía.
 
 - **113 fichas con fotografía del lugar, 5 solo con mapa y 195 sin imagen propia.** Las fichas pendientes muestran una ausencia explícita; no usan imágenes de otros destinos como fotografías del sitio.
 - **6 publicaciones de archivo** revisadas por última vez el 9 de noviembre. Las dos agendas muestran sus fechas pasadas. La nueva selección sigue pendiente. Las fotos de noticias son ilustrativas y no documentan los eventos. Las noticias anteriores se conservan en `content/editorial-news-archive.json`.
 - **12 perfiles de creadores**, selección independiente sin afiliación ni respaldo implícitos; las imágenes son de destinos, no retratos de esas personas.
-- Tarjetas, lista y fichas; búsqueda, filtros, favoritos y plan personal guardados solo en este navegador. Las comprobaciones del plan son del visitante, no de la plataforma.
+- Tarjetas, lista y fichas; búsqueda y filtros. La portada y el Atlas enlazan al formulario de anuncios de PulsoVE.
 - URLs permanentes, metadatos sociales, sitemap, fuentes y créditos; Next redirige UUID importados a los IDs públicos. Borradores ocultos; DEMO y admin con noindex.
 - Paleta viva conservada. Tarjetas revisadas en móvil/escritorio y créditos visibles.
 

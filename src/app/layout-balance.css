@@ -384,83 +384,16 @@ footer > small { font-size: 11px; }
   .explorer .filter-bar{padding:12px}
 }
 
-/* Explorar: ordenación clara y destinos guardados únicamente en el navegador. */
+/* Ordenación del explorador. */
 .explorer .catalog-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 .explorer-preferences{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-inline:auto}
 .explorer-sort{display:flex;align-items:center;gap:8px}
 .explorer-sort label{font-size:12px;font-weight:700;color:#344c5d;white-space:nowrap}
 .explorer-sort select{min-height:40px;max-width:190px;padding:8px 27px 8px 10px;font-size:12px;border-radius:9px;background:#fffdfa;border:1px solid #dacbbd;color:#173754}
-.explorer-saved-toggle{min-height:40px;padding:7px 11px;border:1px solid #d5c6b6;border-radius:999px;background:#fffdfa;color:#173754;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
-.explorer-saved-toggle[aria-pressed="true"]{background:#173754;color:#fff;border-color:#173754}
-.explorer #results .place-card{position:relative}
-.explorer #results .place-favorite{position:absolute;z-index:3;top:10px;right:10px;display:grid;place-items:center;width:40px;height:40px;min-width:40px;padding:0;border-radius:50%;border:1px solid #d5c6b6;background:#fffdf9f2;color:#183750;box-shadow:0 3px 11px #10274624;cursor:pointer;font:700 24px/1 Arial,sans-serif}
-.explorer #results .place-favorite[aria-pressed="true"]{color:#a63726;background:#fff4ed;border-color:#b65943}
-.explorer #results .place-favorite:hover{background:#fff0e1}
-.explorer #results .place-favorite:focus-visible,.explorer-saved-toggle:focus-visible,.explorer-sort select:focus-visible{outline:3px solid #a85137;outline-offset:3px}
+.explorer-sort select:focus-visible{outline:3px solid #a85137;outline-offset:3px}
 @media(max-width:700px){.explorer-preferences{width:100%;justify-content:space-between;gap:7px;margin:0}.explorer-sort{flex:1 1 165px}.explorer-sort select{min-width:0;max-width:100%;flex:1}.explorer .catalog-toolbar .view-switch{width:100%}}
-@media(max-width:380px){.explorer-preferences{align-items:stretch}.explorer-sort{flex:1 1 100%}.explorer-saved-toggle{flex:1 1 100%}}
+@media(max-width:380px){.explorer-preferences{align-items:stretch}.explorer-sort{flex:1 1 100%}}
 
-/* Fichas documentales: favoritos locales compartidos con Explorar. */
-.place-intro__actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px 16px;margin:16px 0 8px}
-.place-save-button{min-height:44px;padding:10px 16px;border:1px solid #25445b;border-radius:999px;background:#173754;color:#fff;cursor:pointer;font:750 13px/1.35 "Segoe UI",Arial,sans-serif}
-.place-save-button:hover{background:#2f5368}
-.place-save-button[aria-pressed="true"]{background:#fff2e8;border-color:#b75c3f;color:#a83e23}
-.place-save-link{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:700;color:#702b19;text-decoration:underline;text-underline-offset:3px}
-.place-save-note{flex:1 1 100%;font-size:11px;color:#526373;line-height:1.45}
-.place-save-button:focus-visible,.place-save-link:focus-visible{outline:3px solid #a85137;outline-offset:3px}
-@media(max-width:420px){.place-intro__actions{gap:6px 12px}.place-save-button,.place-save-link{font-size:12px}}
-
-/* Fichas con imagen: controles sobre cabecera azul oscura, no sobre fondo crema. */
-.place-detail:has(.place-cover:not(.place-cover--pending)) .place-save-link,
-.place-detail:has(.place-cover:not(.place-cover--pending)) .place-save-link:hover{color:#ffffff}
-.place-detail:has(.place-cover:not(.place-cover--pending)) .place-save-note{color:#eaf4ff}
-
-/* Itinerario voluntario: asignaciones manuales, sin rutas ni datos geográficos inferidos. */
-.trip-planner-trigger{min-height:42px;display:inline-flex;align-items:center;justify-content:center;padding:8px 15px;border-radius:999px;border:1px solid #173754;background:#173754;color:#fff;font:750 12px/1.3 "Segoe UI",Arial,sans-serif;cursor:pointer;white-space:nowrap}
-.trip-planner-trigger:hover{background:#2e5068}
-.trip-planner-trigger[aria-expanded="true"]{background:#fffdfa;color:#173754}
-.trip-planner{margin:12px 0 25px;padding:clamp(17px,3vw,30px);background:#fffdf9;border:1px solid #dfd1c3;border-radius:16px;box-shadow:0 8px 24px #1027460c;min-width:0}
-.trip-planner__head h2{font-size:clamp(23px,2.3vw,30px);margin:6px 0 8px;color:#173754}
-.trip-planner__head p{max-width:790px;font-size:13px;line-height:1.65;color:#41576b;margin:0}
-.trip-planner__count{font-size:12px;font-weight:750;color:#40596d;margin:17px 0 9px}
-.trip-planner__groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.trip-planner__group{min-width:0;border-radius:12px;border:1px solid #e8dace;background:#fffaf4;padding:14px}
-.trip-planner__group h3{font-size:16px;color:#173754;margin:0 0 10px}
-.trip-planner__list{display:grid;gap:9px;list-style:none;padding:0;margin:0}
-.trip-planner__place{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid #eaded1;border-radius:9px;background:#fff;min-width:0}
-.trip-planner__destination{display:flex;flex-direction:column;gap:3px;min-width:0}
-.trip-planner__destination a{color:#173754;font-size:13px;font-weight:750;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
-.trip-planner__destination small{color:#40566b;font-size:11px}
-.trip-planner__day-control{flex:0 0 106px;display:flex;flex-direction:column;gap:4px}
-.trip-planner__day-control label{font-size:11px;font-weight:700;color:#40546a}
-.trip-planner__day-control select{width:100%;min-width:0;min-height:42px;padding:7px 8px;border:1px solid #9eadb8;border-radius:7px;color:#173754;background:#fff;font-size:12px}
-.trip-planner__empty{color:#40566b;font-size:13px;padding:14px;background:#fffaf4;border-radius:9px}
-.trip-planner__actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:17px 0 0}
-.trip-planner__actions button{min-height:44px;padding:9px 15px;border-radius:9px;border:1px solid #173754;color:#fff;background:#173754;cursor:pointer;font-size:12px;font-weight:750}
-.trip-planner__actions button:disabled{opacity:.52;cursor:not-allowed}
-.trip-planner__actions p{font-size:12px;color:#40566b;line-height:1.4;margin:0}
-.trip-planner__export{display:block;margin-top:10px;width:100%;min-height:130px;padding:10px;border-radius:8px;border:1px solid #9eadb8;font-size:12px;line-height:1.5;color:#173754;background:#fff}
-.trip-planner__disclaimer{margin:16px 0 0;padding-top:13px;border-top:1px solid #e6d9c9;color:#40566b;font-size:12px;line-height:1.6}
-.trip-planner-trigger:focus-visible,.trip-planner__actions button:focus-visible,.trip-planner__day-control select:focus-visible,.trip-planner__destination a:focus-visible{outline:3px solid #a85137;outline-offset:3px}
-.place-plan-link{display:inline-flex;align-items:center;min-height:44px;color:#702b19;font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.place-plan-link:focus-visible{outline:3px solid #a85137;outline-offset:3px}
-.place-detail:has(.place-cover:not(.place-cover--pending)) .place-plan-link,.place-detail:has(.place-cover:not(.place-cover--pending)) .place-plan-link:hover{color:#fff}
-@media(max-width:900px){.trip-planner__groups{grid-template-columns:1fr}}
-@media(max-width:700px){.trip-planner-trigger{width:100%;order:2}.explorer .catalog-toolbar .view-switch{order:3}}
-@media(max-width:400px){.trip-planner__place{flex-wrap:wrap}.trip-planner__day-control{flex:1 1 100%}.place-plan-link{font-size:12px}}
-
-/* Preparación por destino: fuente documental y lista de revisión personal. */
-.trip-planner__place{flex-wrap:wrap}
-.trip-planner__review{flex:1 1 100%;min-width:0;padding-top:10px;border-top:1px solid #e2d7cc}
-.trip-planner__review summary{width:fit-content;min-height:36px;display:list-item;cursor:pointer;color:#173754;font-size:12px;font-weight:750;line-height:1.5;padding:7px 6px 5px 2px}
-.trip-planner__review>p{font-size:11px;line-height:1.55;color:#3c5062;margin:5px 0 9px}
-.trip-planner__checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.trip-planner__checks label{display:flex;align-items:flex-start;gap:9px;padding:9px;border:1px solid #e2d6c9;border-radius:8px;background:#fffdf9;color:#243e53;font-size:12px;line-height:1.4;cursor:pointer}
-.trip-planner__checks input{flex:0 0 auto;width:18px;height:18px;margin:0;accent-color:#173754}
-.trip-planner__source{display:inline-flex;min-height:40px;align-items:center;margin-top:9px;color:#173754;font-weight:750;font-size:12px;text-decoration:underline;text-underline-offset:3px}
-.trip-planner__source-note{margin:0 0 3px!important;color:#43576a!important}
-.trip-planner__review summary:focus-visible,.trip-planner__checks input:focus-visible,.trip-planner__source:focus-visible{outline:3px solid #a85137;outline-offset:3px}
-@media(max-width:540px){.trip-planner__checks{grid-template-columns:1fr}}
 
 /* Pie de la guía y las fichas. */
 body footer:has(> .footer-brand) {

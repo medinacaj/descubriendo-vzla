@@ -120,7 +120,7 @@ export function atlasFirst(html, catalog, base = "/descubriendovenezuela/") {
   const header =
     oldHeader.slice(0, oldHeader.indexOf("<nav")) +
     `<nav aria-label="Principal">${nav("explorar")}${stayNav}${nav("directorio")}<a href="#creadores">Creadores</a><a href="#agenda">Calendario</a></nav>
- <a class="travel-link" href="${base}explorar/?guardados=1&amp;plan=1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21 3.7 13C-2.2 6.8 6 0 12 6.6 18 0 26.2 6.8 20.3 13Z"/></svg>Mi viaje <b>0</b></a></header>`;
+ <a class="ad-link" href="https://descubriendovenezuela.pulsove.site/admin/?v=anunciar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M3 9h5l11-5v15L8 14H3zM8 9v5m-3 0 2 6h3l-2-6m14-5v5"/></svg>Publica tu anuncio</a></header>`;
   const intro = `<section class="atlas-home" aria-label="Atlas de viaje">
  <h1 class="sr-title">Atlas de viaje de Venezuela</h1>
  <a class="skip" href="#hospedajes">Saltar a hospedajes</a>

@@ -25,9 +25,15 @@ def annotate(s,path):
 for f in src.rglob('*.html'):
  s=f.read_text()
  path=str(f.relative_to(src))
+ if path in ('index.html','atlas/index.html'):
+  s,n=re.subn('ad-link" href="/contribuir/"','ad-link" href="/admin/?v=anunciar"',s)
+  if n!=1:raise ValueError('Falta el acceso al formulario comercial en '+path)
+  if path=='atlas/index.html':
+   out[path]=s.encode()
+   continue
  if '<footer>' not in s:continue
  s=s.replace('</head>','<link rel="stylesheet" href="/catalog.css"><script defer src="/catalog.js"></script></head>').replace('<a href="/explorar/">Explorar</a></nav>','<a href="/explorar/">Explorar</a><a href="/directorio/">Directorio</a></nav>')
- if path=='privacidad/index.html':s=s.replace('</main>','<section class="dv-block"><h2>Directorio y participación</h2><p>Al solicitar reserva, se comparte el correo con el gestor asignado y se depura al transcurrir 90 días desde la salida durante la siguiente ejecución de mantenimiento. Se conservan los registros de estancia y movimientos sin datos bancarios. El código de seguimiento es privado. Los itinerarios se calculan en el navegador.</p><p>Las fichas registran visitas y clics de contacto agregados. Las consultas se comparten con el gestor asignado. Las opiniones se publican tras moderación. El correo se depura al tramitar actividad después de 90 días. Evita datos privados en el texto de opiniones públicas.</p></section></main>')
+ if path=='privacidad/index.html':s=s.replace('</main>','<section class="dv-block"><h2>Directorio y participación</h2><p>Al solicitar reserva, se comparte el correo con el gestor asignado y se depura al transcurrir 90 días desde la salida durante la siguiente ejecución de mantenimiento. Se conservan los registros de estancia y movimientos sin datos bancarios. El código de seguimiento es privado.</p><p>Las fichas registran visitas y clics de contacto agregados. Las consultas se comparten con el gestor asignado. Las opiniones se publican tras moderación. El correo se depura al tramitar actividad después de 90 días. Evita datos privados en el texto de opiniones públicas.</p></section></main>')
  place=path.startswith('lugares/') and '<h1>' in s
  if place:catalog[f.parent.name]=html.unescape(re.search('<h1>(.*?)</h1>',s)[1])
  if place or path=='index.html':

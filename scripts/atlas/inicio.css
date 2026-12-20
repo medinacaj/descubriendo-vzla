@@ -91,8 +91,12 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.home-guide .travel-link {
+.home-guide .ad-link {
   flex: none;
+  min-height: 44px;
+  white-space: nowrap;
+  justify-content: center;
+  text-decoration: none;
   border-radius: 40px;
   background: var(--navy);
   display: flex;
@@ -103,14 +107,7 @@
   font-weight: 700;
   padding: 10px 14px;
 }
-.travel-link b {
-  background: #ffffff26;
-  padding: 2px 7px;
-  font-size: 12px;
-  line-height: 1.4;
-  border-radius: 20px;
-}
-.travel-link:hover {
+.home-guide .ad-link:hover {
   background: #164b61;
 }
 .home-guide .section {
@@ -319,7 +316,7 @@
     gap: 0;
     width: 100%;
   }
-  .home-guide .travel-link {
+  .home-guide .ad-link {
     padding: 8px 11px;
     font-size: 13px;
     gap: 7px;
@@ -362,7 +359,7 @@
   .home-guide > header nav a:first-child {
     font-size: 11px;
   }
-  .home-guide .travel-link {
+  .home-guide .ad-link {
     gap: 4px;
     padding-inline: 8px;
   }
@@ -417,7 +414,7 @@ html:has(.atlas-home.expanded) {
 
 /* Herramientas del Atlas, solo en la vista integrada. */
 .atlas-inline .brand,
-.atlas-inline #trip,
+.atlas-inline .ad-link,
 .atlas-inline header #info {
   display: none;
 }
@@ -738,8 +735,7 @@ html:has(.atlas-home.expanded) {
 .stay-select,
 .stay-foot,
 .stay-location,
-.stay-view,
-.stay-save {
+.stay-view {
   display: flex;
   align-items: center;
 }
@@ -920,27 +916,6 @@ html:has(.atlas-home.expanded) {
   font: inherit;
   color: white;
   text-decoration: underline;
-}
-.stay-save {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  border-radius: 50%;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid #10274612;
-  background: #fffdfa;
-  color: var(--navy);
-  box-shadow: 0 2px 12px #12273b20;
-  cursor: pointer;
-}
-.stay-save:hover {
-  color: var(--orange);
-}
-.stay-save[aria-pressed="true"] svg {
-  stroke: #ba4114;
-  fill: #ba4114;
 }
 .stay-info {
   display: flex;
@@ -1164,14 +1139,6 @@ html:has(.atlas-home.expanded) {
     padding: 12px 10px 11px 13px;
     gap: 6px;
     min-width: 0;
-  }
-  .stay-save {
-    top: 7px;
-    right: 7px;
-    width: 35px;
-    height: 35px;
-    box-shadow: none;
-    border: 1px solid #e4dfd8;
   }
   .stay-location {
     font-size: 12px;
@@ -1518,4 +1485,20 @@ main.stay-offer {
  .home-guide .editorial-news__body{padding:8px 12px 12px;}
  .home-guide .editorial-news__body h3{font-size:16px}
  .home-guide .editorial-news__body .editorial-news__meta,.home-guide .editorial-news__body p.editorial-news__kind{font-size:11px;}
+}
+
+.home-guide .ad-link:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+@media (max-width: 375px) {
+  .home-guide .ad-link svg { display: none; }
+  .home-guide .ad-link { font-size: 12px; }
+}
+
+/* Reservar el espacio del mapa antes de que el script inserte el marco. */
+@media (scripting: enabled) {
+  .atlas-home:not(.loading, .ready, .unavailable) {
+    min-height: clamp(615px, calc(100svh - 92px), 865px);
+  }
 }

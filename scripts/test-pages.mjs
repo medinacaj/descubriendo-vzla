@@ -43,11 +43,20 @@ const browser=await engine.launch({
   ...(engineName==="chromium" ? {args:["--no-sandbox"]} : {}),
 });
 try {
-  // La vista geográfica usa las mismas fichas y favoritos que la guía.
+  const ads=hosting?prefix+"contribuir/":"https://descubriendovenezuela.pulsove.site/admin/?v=anunciar";
+  const checkAds=async page=>{
+    const action=page.getByRole("link",{name:"Publica tu anuncio",exact:true});
+    await expect(action).toBeVisible();
+    await expect(action).toHaveAttribute("href",ads);
+    await action.focus();
+    await expect(action).toBeFocused();
+    await expect(page.locator("#trip, [data-save], .stay-save, .travel-link")).toHaveCount(0);
+  };
   for (const width of [390, 1280]) {
     const atlas = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion: "reduce" });
     try {
       await atlas.goto(origin);
+      await checkAds(atlas);
       const home = atlas.frameLocator(".atlas-home iframe");
       await expect(home.locator("#count")).toHaveText(allPlaces.length + " lugares en " + stateCount + " territorios");
       await expect(home.locator("#map")).toBeInViewport({ratio:0.5});
@@ -90,37 +99,29 @@ try {
       await atlas.locator("#photos").click();
       const photos = allPlaces.filter(p => p.photos.some(i => i.kind === "photograph")).length;
       await expect(atlas.locator("#count")).toContainText(photos + " lugares");
-      await atlas.locator("#detail [data-save]").click();
-      await atlas.reload();
-      await expect(atlas.locator("#totalSaved")).toHaveText("1");
+      await checkAds(atlas);
+      await atlas.locator("#plus").click();
+      await atlas.locator("#minus").click();
       await atlas.locator("#query").fill("Canaima");
       await expect(atlas.locator("#suggest")).toContainText("Parque Nacional Canaima");
     } finally {
       await atlas.close();
     }
   }
-  const tripPage = await browser.newPage({viewport:{width:390,height:820},reducedMotion:"reduce"});
+  const guidePage = await browser.newPage({viewport:{width:390,height:820},reducedMotion:"reduce"});
   try {
-    await tripPage.goto(origin);
-    const home = tripPage.frameLocator(".atlas-home iframe");
+    await guidePage.goto(origin);
+    const home = guidePage.frameLocator(".atlas-home iframe");
     await expect(home.locator(".destination-links a")).toHaveAttribute("href",/^https:\/\/www\.google\.com\/search\?q=/);
-    await expect(tripPage.locator(".journey, .ideas, [data-journey], .stay-foot a")).toHaveCount(0);
-    await expect(tripPage.locator('header a[href="#agenda"]')).toHaveText("Calendario");
-    await expect(tripPage.locator('footer a.site-author')).toHaveAttribute("href","https://www.linkedin.com/in/medinacaj/");
-    for(let i=0;i<3;i++) await tripPage.locator(".stay-save").nth(i).click();
-    await expect(tripPage.locator(".travel-link b")).toHaveText("3");
-    await tripPage.locator(".travel-link").click();
-    await expect(home.locator("#modal .tripRow")).toHaveCount(3);
-    await expect(home.locator(".guide-extra")).toHaveAttribute("href",origin+"explorar/?guardados=1&plan=1");
-    await home.locator("#close").click();
-    await tripPage.reload();
-    await expect(tripPage.locator(".travel-link b")).toHaveText("3");
-    await tripPage.locator(".travel-link").click();
-    await expect(home.locator("#modal .tripRow")).toHaveCount(3);
-    await home.locator("#close").click();
-    const stays=tripPage.locator("#hospedajes");
-    await expect(tripPage.locator(".atlas-home + #hospedajes")).toHaveCount(1);
-    await expect(tripPage.locator('header nav a[href="#hospedajes"]')).toHaveText("Hospedajes");
+    await expect(guidePage.locator(".journey, .ideas, [data-journey], .stay-foot a")).toHaveCount(0);
+    await expect(guidePage.locator('header a[href="#agenda"]')).toHaveText("Calendario");
+    await expect(guidePage.locator('footer a.site-author')).toHaveAttribute("href","https://www.linkedin.com/in/medinacaj/");
+    await checkAds(guidePage);
+    await expect(home.locator(".ad-link")).toBeHidden();
+    await expect(home.locator("[data-save]")).toHaveCount(0);
+    const stays=guidePage.locator("#hospedajes");
+    await expect(guidePage.locator(".atlas-home + #hospedajes")).toHaveCount(1);
+    await expect(guidePage.locator('header nav a[href="#hospedajes"]')).toHaveText("Hospedajes");
     await expect(stays.locator("li:visible")).toHaveCount(3);
     await expect(stays.locator("li img[alt]")).toHaveCount(allPlaces.filter(p=>p.category==="Hospedaje" && p.photos.some(m=>m.kind==="photograph")).length);
     await expect(stays.locator("#stay-sponsors")).toBeHidden();
@@ -139,17 +140,12 @@ try {
     await expect(stays.locator("li:visible")).toHaveCount(2);
     await stays.locator("#stay-reset").click();
     await stays.locator("#stay-all").click();
-    const favorite=stays.locator(".stay-save").nth(3);
-    await favorite.click();
-    await expect(favorite).toHaveAttribute("aria-pressed","true");
-    await expect(tripPage.locator(".travel-link b")).toHaveText("4");
-    await favorite.click();
-    await expect(tripPage.locator(".travel-link b")).toHaveText("3");
-    await expect(tripPage.locator(".stays li:visible")).toHaveCount(allPlaces.filter(p=>p.category==="Hospedaje").length);
-    await tripPage.locator("#stay-region").selectOption("Falcón");
-    await expect(tripPage.locator(".stays li:visible:not([data-region='Falcón'])")).toHaveCount(0);
-    await expect(tripPage.locator(".stays li:visible").first()).toBeVisible();
-  } finally { await tripPage.close(); }
+    await expect(stays.locator(".stay-save")).toHaveCount(0);
+    await expect(guidePage.locator(".stays li:visible")).toHaveCount(allPlaces.filter(p=>p.category==="Hospedaje").length);
+    await guidePage.locator("#stay-region").selectOption("Falcón");
+    await expect(guidePage.locator(".stays li:visible:not([data-region='Falcón'])")).toHaveCount(0);
+    await expect(guidePage.locator(".stays li:visible").first()).toBeVisible();
+  } finally { await guidePage.close(); }
   for (const width of [320, 390, 768, 1024, 1440, 1920]) {
     const context = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await context.newPage();
@@ -360,63 +356,14 @@ try {
     await expect(page.locator(".filter-bar")).toHaveCSS("background-color","rgb(255, 253, 250)");
 
     await expect(page.getByLabel("Ordenar por")).toHaveValue("destacados");
-    await expect(page.locator("#results .place-favorite")).toHaveCount(allPlaces.length);
-    const savedToggle=page.locator(".explorer-saved-toggle");
-    await expect(savedToggle).toHaveAttribute("aria-pressed","false");
+    await expect(page.locator(".place-favorite, .explorer-saved-toggle, #trip-planner")).toHaveCount(0);
     if(engineName==="chromium"&&width===390){
-      const first=page.locator("#results .place-card").first();
-      const savedHref=await first.locator("a.card-main").getAttribute("href");
-      await first.locator("button.place-favorite").click();
-      await expect(savedToggle).toContainText("Solo guardados (1)");
-
-      await page.getByRole("button",{name:"Mi plan de visitas"}).click();
-      await expect(page.locator("#trip-planner")).toBeVisible();
-      await expect(page.locator("#trip-planner .trip-planner__place")).toHaveCount(1);
-      await expect(page.getByRole("button",{name:"Copiar resumen del plan"})).toBeEnabled();
-      await page.locator(".trip-planner__day-control select").selectOption("2");
-      await expect(page.locator("#trip-planner .trip-planner__group h3")).toHaveText("Jornada 2");
-
-      const review=page.locator(".trip-planner__review").first();
-      await review.locator("summary").click();
-      await expect(review.locator("input[type=checkbox]")).toHaveCount(4);
-      await expect(review.getByRole("link",{name:"Consultar fuente documental"})).toHaveAttribute("href",/^https:\/\//);
-      await review.getByRole("checkbox",{name:/Acceso y permisos/}).check();
-      await expect(review.getByRole("checkbox",{name:/Acceso y permisos/})).toBeChecked();
-      await expect(page).toHaveURL(/plan=1/);
-      await page.reload();
-      await expect(page.locator("#trip-planner")).toBeVisible();
-      await expect(page.locator(".trip-planner__day-control select")).toHaveValue("2");
-
-      await page.locator(".trip-planner__review summary").first().click();
-      await expect(page.getByRole("checkbox",{name:/Acceso y permisos/})).toBeChecked();
-      await expect(page.getByRole("checkbox",{name:/Transporte y llegada/})).not.toBeChecked();
-      await page.getByRole("button",{name:"Cerrar mi plan"}).click();
-      await savedToggle.click();
-      await expect(page.locator("#count")).toHaveText("1 lugar");
-      await expect(page.locator("#results .place-card:visible a.card-main")).toHaveAttribute("href",savedHref);
-      await page.reload();
-      await expect(page.locator("#count")).toHaveText("1 lugar");
-      await expect(page.locator(".explorer-saved-toggle")).toHaveAttribute("aria-pressed","true");
-      await page.locator(".explorer-saved-toggle").click();
       await page.getByLabel("Ordenar por").selectOption("nombre");
       const names=await page.locator("#results .place-card:visible h3").allTextContents();
       if(names.some((name,i)=>i>0&&names[i-1].localeCompare(name,"es",{sensitivity:"base",numeric:true})>0))
         throw Error("La ordenación alfabética no coincide con los nombres visibles");
       await expect(page).toHaveURL(/orden=nombre/);
       await page.getByLabel("Ordenar por").selectOption("destacados");
-      await page.getByRole("button",{name:"Mi plan de visitas"}).click();
-      await page.locator(".trip-planner__day-control select").focus();
-      const otherTab=await page.context().newPage();
-      try {
-        await otherTab.goto(origin + "explorar/");
-        await otherTab.evaluate(()=>localStorage.clear());
-        await expect(page.locator("#trip-planner .trip-planner__place")).toHaveCount(0);
-        await expect(page.locator("#trip-planner .trip-planner__empty")).toBeVisible();
-        await expect(page.getByRole("button",{name:"Copiar resumen del plan"})).toBeDisabled();
-        await expect(page.getByRole("button",{name:"Cerrar mi plan"})).toBeFocused();
-        await expect(page).toHaveURL(/plan=1/);
-      } finally { await otherTab.close(); }
-      await page.getByRole("button",{name:"Cerrar mi plan"}).click();
     }
     await expect(page.getByRole("button",{name:"Buscar",exact:true})).toHaveCSS("background-image",/linear-gradient/);
     await page.getByLabel("Fotografías").selectOption("foto");
@@ -470,41 +417,7 @@ try {
     await page.goto(origin + "lugares/merida-ciudad/");
     await expect(page.locator(".place-facts")).toHaveCSS("background-color","rgb(255, 250, 244)");
 
-    await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","false");
-    await expect(page.getByRole("link",{name:"Ver destinos guardados"})).toHaveAttribute("href",prefix+"explorar/?guardados=1");
-    await expect(page.getByRole("link",{name:"Organizar mi plan"})).toHaveAttribute("href",prefix+"explorar/?guardados=1&plan=1");
-    if(width===390){
-      // Escenario de continuidad: guardar desde una ficha, recargar y ver la selección.
-      await page.evaluate(()=>localStorage.removeItem("venezuela-en-el-mapa.guardados.v1"));
-      await page.reload();
-      await page.getByRole("button",{name:"Guardar destino: Mérida"}).click();
-      await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","true");
-      await page.reload();
-      await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","true");
-      await page.getByRole("link",{name:"Ver destinos guardados"}).click();
-      await expect(page.locator("#count")).toHaveText("1 lugar");
-      await expect(page.locator("#results .place-card:visible a.card-main")).toHaveAttribute("href",prefix+"lugares/merida-ciudad/");
-      await page.goBack();
-      await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","true");
-      await page.getByRole("button",{name:"Guardar destino: Mérida"}).click();
-      await expect(page.getByRole("button",{name:"Guardar destino: Mérida"})).toHaveAttribute("aria-pressed","false");
-      await page.getByRole("link",{name:"Ver destinos guardados"}).click();
-      await expect(page.locator("#count")).toHaveText("0 lugares");
-
-      // En Solo guardados, retirar el resultado enfocado debe continuar en el
-      // siguiente destino o devolver al filtro cuando ya no queda ninguno.
-      await page.evaluate(ids=>localStorage.setItem("venezuela-en-el-mapa.guardados.v1",JSON.stringify(ids)),allPlaces.slice(0,2).map(place=>place.id));
-      await page.reload();
-      const savedCards=page.locator("#results .place-card:visible");
-      await expect(savedCards).toHaveCount(2);
-      await savedCards.first().locator(".place-favorite").focus();
-      await page.keyboard.press("Enter");
-      await expect(savedCards).toHaveCount(1);
-      await expect(savedCards.first().locator(".place-favorite")).toBeFocused();
-      await page.keyboard.press("Enter");
-      await expect(savedCards).toHaveCount(0);
-      await expect(page.getByRole("button",{name:/Solo guardados/})).toBeFocused();
-    }
+    await expect(page.locator(".place-save-button, .place-plan-link")).toHaveCount(0);
 
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
       throw Error("Ficha desbordada a " + width + "px");
@@ -552,22 +465,6 @@ try {
     await expect(page.locator(".place-cover img")).toHaveJSProperty("naturalWidth",900);
     await expect(page.locator(".place-intro h1")).toBeVisible();
     await expect(page.locator(".place-facts")).toBeVisible();
-    const save = page.getByRole("button", {name:"Guardar destino: Mérida", exact:true});
-    await expect(save).toHaveAttribute("aria-pressed","false");
-    await save.focus();
-    await page.keyboard.press("Space");
-    await expect(save).toHaveAttribute("aria-pressed","true");
-    await expect(save).toBeFocused();
-    const otherTab = await page.context().newPage();
-    try {
-      await otherTab.goto(page.url());
-      await expect(otherTab.getByRole("button", {name:"Guardar destino: Mérida", exact:true})).toHaveAttribute("aria-pressed","true");
-      await otherTab.evaluate(() => localStorage.clear());
-      await expect(save).toHaveAttribute("aria-pressed","false");
-      await expect(page.locator(".place-save-note")).toHaveText("Se guardan solamente en este navegador.");
-    } finally {
-      await otherTab.close();
-    }
     await expect(page.getByRole("link", {name:"Dominio público",exact:true})).toBeVisible();
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href",/lugares\/merida-ciudad\/$/);
     if (
@@ -578,23 +475,12 @@ try {
       throw Error("Desbordamiento horizontal");
     if(width===390){
       const previous="museo-de-los-ninos-de-caracas", current="museo-de-los-ninos-caracas";
-      await page.evaluate(({previous,current})=>{
-        localStorage.setItem("venezuela-en-el-mapa.guardados.v1", JSON.stringify([previous,current]));
-        localStorage.setItem("venezuela-en-el-mapa.plan.v1", JSON.stringify({[previous]:3}));
-        localStorage.setItem("venezuela-en-el-mapa.verificaciones.v1",
-          JSON.stringify({[previous]:{access:true},[current]:{transport:true}}));
-      }, {previous,current});
       await page.goto(origin+"lugares/"+previous+"/");
       await expect(page).toHaveURL(origin+"lugares/"+current+"/");
-      await expect(page.locator(".place-save-button")).toHaveAttribute("aria-pressed","true");
+      await expect(page.locator(".place-intro h1")).toBeVisible();
       await page.goto(origin+"explorar/?guardados=1&plan=1");
-      await expect(page.locator("#results .place-card:visible")).toHaveCount(1);
-      await expect(page.locator(".trip-planner__day-control select")).toHaveValue("3");
-      await page.locator(".trip-planner__review summary").click();
-      await expect(page.locator(".trip-planner__review input:checked")).toHaveCount(2);
-      await page.locator("#results .place-card:visible .place-favorite").click();
-      await page.reload();
-      await expect(page.locator("#count")).toHaveText("0 lugares");
+      await expect(page.locator("#count")).toHaveText(allPlaces.length+" lugares");
+      await expect(page).toHaveURL(origin+"explorar/");
     }
     await page.goto(origin + "contribuir/");
     await expect(page.locator('a[href^="mailto:"], a[href*="github.com"]')).toHaveCount(0);
@@ -664,7 +550,6 @@ try {
       await page.waitForFunction(() => !!navigator.serviceWorker?.controller);
       expect(await page.evaluate(async () => (await navigator.serviceWorker.ready).scope)).toBe(origin);
       await page.goto(place);
-      await page.locator(".place-save-button").click();
       await page.waitForFunction(async url => !!(await caches.match(url)), place);
       await page.evaluate(async url => {
         const response = await fetch(url + "privacidad/?consulta=prueba");
@@ -678,14 +563,14 @@ try {
       await page.getByLabel("Buscar lugar").fill("museo de los ninos");
       await expect(page.locator("#results .place-card:visible")).toHaveCount(1);
       await page.goto(place);
-      await expect(page.locator(".place-save-button")).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".place-intro h1")).toBeVisible();
       const cached = await page.evaluate(async () => {
         const all = await Promise.all((await caches.keys()).map(async key => (await caches.open(key)).keys()));
         return all.flat().map(request => request.url);
       });
       expect(cached).toContain(place);
       expect(cached.some(url => url.includes("?") || url === origin + "privacidad/")).toBe(false);
-      console.log("Hosting sin conexión · mapa, búsqueda, ficha, favorito y caché sin consultas OK");
+      console.log("Hosting sin conexión · mapa, búsqueda, ficha y caché sin consultas OK");
     } finally {
       await context.close();
     }

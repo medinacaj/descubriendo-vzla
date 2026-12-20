@@ -32,7 +32,8 @@ export function hostingTarget(value) {
 }
 
 export function hostedContent(file, text, target) {
-  const result = alignPublicPaths(text, target.prefix, target.origin);
+  const result = alignPublicPaths(text, target.prefix, target.origin)
+    .replace('ad-link" href="https://descubriendovenezuela.pulsove.site/admin/?v=anunciar"', 'ad-link" href="'+target.prefix+'contribuir/"');
   // El paquete estático aún no contiene el panel comercial de PulsoVE.
   if (file === "index.html") {
     return result.replace(ownerLink, target.prefix+"contribuir/").replace("Promociona tu hospedaje","Propón un hospedaje");

@@ -1,0 +1,18 @@
+
+/* La tarjeta conserva el enlace, los créditos y los avisos editoriales. */
+body .place-card,.lodging .stays>article{border:1px solid #d7e3df;border-radius:20px;overflow:hidden;box-shadow:0 5px 18px #123c5010}
+.place-detail .place-intro__summary{max-width:67ch;line-height:1.65;color:#304d5e}
+.place-detail .breadcrumbs{display:flex;flex-wrap:wrap;gap:.55em;align-items:center}
+.place-detail .breadcrumbs a{color:#00655c;text-underline-offset:4px}
+body .place-card:focus-within,.lodging .stays>article:focus-within{outline:3px solid #00716a;outline-offset:3px}
+body .vem-business .learn{background:white;color:#005b54}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ body .place-card,.lodging .stays>article{transition:transform .2s,box-shadow .2s}
+ body .place-card:hover,.lodging .stays>article:hover{transform:translateY(-3px);box-shadow:0 12px 26px #123c5020}
+}
+@media(max-width:720px){
+ body.home-guide>header nav a,.place-detail .breadcrumbs a{display:inline-flex;align-items:center;min-height:44px}
+ .place-detail .breadcrumbs{font-size:.89rem;gap:.36em}
+ body .vem-business{gap:.75rem}
+ .stay-filters :is(input,select){font-size:16px;min-height:44px}
+}

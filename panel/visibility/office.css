@@ -1,0 +1,9 @@
+
+.rail a[aria-current]{box-shadow:inset 4px 0 #fba337}
+main .card{border-radius:16px;border:1px solid #dbe4df;box-shadow:0 4px 14px #10274608}
+main .card:focus-within{border-color:#00675e}
+main :is(button,a,input,select,textarea):focus-visible{outline:3px solid #008077;outline-offset:3px}
+@media(max-width:720px){
+ main :is(input:not([type=checkbox],[type=radio]),textarea,select){font-size:16px}
+ main :is(button,.rail a,.adbar a){min-height:44px}
+}

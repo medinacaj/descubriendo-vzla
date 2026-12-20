@@ -1,5 +1,7 @@
 # Cómo retomar el proyecto
 
+**20 de diciembre de 2026 · [Visibilidad, PR y pruebas](VISIBILIDAD.md)** · Base 95252aa. Verificar integración y alojamiento por separado. Aplicar después de #72 y conservar el respaldo privado.
+
 **20 de diciembre de 2026 · Atlas y seguimiento.** Revisar la [rama de Atlas y seguimiento](https://github.com/medinacaj/descubriendo-vzla/pulls?q=is%3Apr+head%3Amejora%2Fatlas-y-seguimiento-20261220) y el [glosario](COMERCIO.md). Usar el paquete acumulativo desde la instalación de #68. Si se instaló el anterior, volver a comparar versiones antes de actualizar.
 
 **20 de diciembre de 2026 · [Cambio comercial sobre 63ccc4f](https://github.com/medinacaj/descubriendo-vzla/pulls?q=is%3Apr+head%3Amejora%2Fcomercio-transferencias-20261220).** Revisar el [glosario](COMERCIO.md), validar el estado del PR y comprobar el alojamiento antes de instalar. Las pruebas usan cuentas desechables. No trasladar datos de ejemplo.

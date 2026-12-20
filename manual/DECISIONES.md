@@ -1,5 +1,7 @@
 # Decisiones del proyecto
 
+**20 de diciembre de 2026 · [Visibilidad, PR y pruebas](VISIBILIDAD.md)** · Base 95252aa. Conservar las URL. Indexar solo el directorio sin filtros y las fichas comerciales activas. Mantener negociación y conciliación manual.
+
 **20 de diciembre de 2026 · Atlas y seguimiento.** El Atlas usa exclusivamente puntos públicos autorizados y conserva el mapa editorial. Medir clics por canal sin identificar visitantes. Las alertas son internas y los textos se revisan antes de enviarse.
 
 - **20 de diciembre de 2026 · Comercio.** Separar el cobro de publicidad por transferencia de las reservas. Requerir conciliación manual en el banco y una aprobación adicional para publicar. Mantener tarifas y cuentas sin valores iniciales. [Operación y privacidad](COMERCIO.md).

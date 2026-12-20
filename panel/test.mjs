@@ -16,6 +16,8 @@ php.writeFile("/home/web/admin/catalogo.json", '{"coro":"Coro"}');
 for (let f of [
   "catalog.php",
   "community.php",
+  "commerce.php",
+  "commerce_views.php",
   "stays.php",
   "maintenance.php",
   "manage.php",
@@ -276,7 +278,8 @@ try {
     start: "2020-01-01",
     end: "2099-01-01",
     price: "100",
-    paid: "75",
+    paid: "100",
+    verified: "on",
     checked: "on",
     live: "on",
   };
@@ -285,6 +288,8 @@ try {
     (await request("", { ...ad, url: "javascript:void(0)" })).httpStatusCode,
     400,
   );
+  assert.equal((await request("", { ...ad, paid: "75" })).httpStatusCode, 409);
+  assert.equal((await request("", { ...ad, verified: "" })).httpStatusCode, 409);
   assert.equal((await request("", ad)).httpStatusCode, 303);
   assert.equal(
     (await request("", { ...ad, end: "2021-01-01" })).httpStatusCode,
@@ -313,7 +318,7 @@ try {
   );
   const dash = (await request()).text;
   assert.match(dash, /Posada &lt;demo&gt;/);
-  assert.match(dash, /225,00/);
+  assert.match(dash, /300,00/);
   for (const expected of [303, 303, 303, 409])
     assert.equal(
       (await request("", { ...ad, area: "directorio" })).httpStatusCode,
@@ -339,6 +344,9 @@ try {
     (await request(path, { ...save, mode: "live", rev: "4" })).httpStatusCode,
     403,
   );
+  for (const route of ["comercio", "recibo", "ventas"]) {
+    assert.equal((await request("?v=" + route)).httpStatusCode, 403);
+  }
   const editor = (await request()).text;
   assert.ok(!editor.includes("test@example.org"));
   assert.equal((await request("", ad)).httpStatusCode, 403);

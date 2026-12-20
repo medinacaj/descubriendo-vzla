@@ -70,3 +70,5 @@ with sync_playwright() as p:
 
  from admin_checks import verify_admin
  verify_admin(b, t)
+ from commerce_checks import check_sales
+ check_sales(b,t,url)

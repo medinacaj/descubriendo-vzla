@@ -1,5 +1,9 @@
 # Memoria operativa · 20 de diciembre de 2026
 
+### Publicidad por transferencia · 20 de diciembre de 2026
+
+Base `63ccc4f`. [Glosario de pruebas y entrega](COMERCIO.md). Pasaron el ensayo de reversión, el panel de 313 fichas y el recorrido de publicidad con dos sesiones, tanto en el panel genérico como en la copia con aportes. Pendientes instalación en PulsoVE y configuración comercial autorizada.
+
 ### Acceso para anunciantes · 20 de diciembre de 2026
 
 Base `d5295c9`, [PR #68](https://github.com/medinacaj/descubriendo-vzla/pull/68). Ver [matriz de la auditoría](AUDITORIA-36-2026-12-20.md). La guía dirige al formulario comercial desde la portada y el Atlas. Se comprobaron el filtrado y la recepción en una copia temporal. Revisar el despliegue de PulsoVE por separado.

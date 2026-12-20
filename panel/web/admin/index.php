@@ -16,6 +16,16 @@ function val($key,$len=200,$optional=false){
 }
 function run($sql,...$args){global $db;$q=$db->prepare($sql);$q->execute($args);return $q;}
 function go($path='/admin/'){header('Location: '.$path,true,303);exit;}
+function adRoom($placement,$start,$end,$exclude) {
+    $periods=run("SELECT start,end FROM entries WHERE kind='anuncio' AND area=? AND live=1 AND id<>? AND end>=? AND start<=?", $placement,$exclude,$start,$end)->fetchAll();
+    foreach (array_merge([$start],array_column($periods,'start')) as $day) {
+        if ($day<$start) continue;
+        $n=0;
+        foreach ($periods as $p) if ($p['start']<=$day && $day<=$p['end']) $n++;
+        if ($n>=3) stop('Ya hay tres campañas para este espacio. Elige otras fechas.',409);
+    }
+}
+
 function day($d){return preg_match('/^\d{4}-\d{2}-\d{2}$/D',$d)&&date('Y-m-d',strtotime($d)?:0)===$d;}
 function urlOK($u){return filter_var($u,FILTER_VALIDATE_URL)&&str_starts_with($u,'https://')&&!str_contains($u,'@');}
 function jsonOut($v){header('Content-Type: application/json');exit(json_encode($v,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));}
@@ -73,17 +83,18 @@ function limitRate($scope,$max){
 function options($a,$selected=''){foreach($a as $key=>$label)echo '<option value="'.h($key).'"'.((string)$selected===(string)$key?' selected':'').'>'.h($label).'</option>';}
 function page($title){
  global $view,$owner,$user,$stayOffer;
- $public=in_array($view,['anunciar','aportar','opinar','stay','status'],true);
+ $public=in_array($view,['anunciar','seguimiento','empresa','empresas','aportar','opinar','stay','status'],true);
  $login=!$user && !$public && in_array($title,['Acceso editorial','Activa tu panel'],true);
  $office=$user && !$public && in_array($title,['Panel de la guía','Mi establecimiento','Solicitudes y propietarios','Reservas y pagos directos','Portada y textos','Aportes de la guía'],true);
  $assets='<link rel="stylesheet" href="/admin/panel.css">';
  $attr='';
+ if(in_array($view,['anunciar','comercio','seguimiento','empresa','empresas'],true))$assets.='<link rel="stylesheet" href="/admin/commerce.css">';
  if($stayOffer){
   $attr=' class="stay-offer"';
-  $assets.='<link rel="stylesheet" href="/atlas/inicio.css">';
+  // La oferta de alojamiento usa el mismo formulario y estilos que el resto de anunciantes.
  }
  if($office||$login){
-  $assets='<link rel="stylesheet" href="/admin/studio.css?v=261215"><script defer src="/admin/editor.js?v=261215"></script>';
+  $assets='<link rel="stylesheet" href="/admin/studio.css?v=261215"><script defer src="/admin/editor.js?v=261220"></script>';
   $attr=$login?' class="signin"':' data-office="'.h($user['role']).'" data-screen="'.h(is_string($view)?$view:'').'"';
   if($office&&$owner&&is_file(__DIR__.'/aportes.php'))$attr.=' data-inbox';
  }
@@ -95,33 +106,9 @@ $owner=$user&&$user['role']==='admin';
 if($post&&!hash_equals($_SESSION['csrf'],val('csrf',64)))stop('Actualiza la página para continuar.',403);
 $action=$post?val('action',24):'';
 require __DIR__.'/community.php';
-if($view==='anunciar'){
- if(!$post)page($stayOffer?'Promociona tu hospedaje':'Anuncia tu negocio');
- if(!$ready)exit('<p>Las solicitudes aún no están abiertas.</p>');
- if($post){
-  limitRate('lead',4);
-  $mail=val('email',160);$plan=val('plan',1);
-  if(!filter_var($mail,FILTER_VALIDATE_EMAIL)||!isset($plans[$plan])||($stayOffer&&$plan!=='3')||empty($_POST['consent'])||!empty($_POST['fax']))stop('Revisa el correo y la autorización.');
-  run('DELETE FROM leads WHERE created<?',date('Y-m-d',strtotime('-90 days')));
-  run("INSERT INTO leads(company,email,plan,area,status,created) VALUES(?,?,?,?,?,?)",val('company',120),$mail,$plans[$plan],val('area',100),$states[0],$today);
-  go('/admin/?v=anunciar&ok=1'.($stayOffer?'&espacio=hospedajes':''));
- }
- if(isset($_GET['ok']))exit('<section><h2>Solicitud recibida</h2><p>Quedó registrada para revisión. No se realizó ningún cobro.</p><a href="/">Volver a la guía</a></section>');
- ?>
- <?php if($stayOffer){ ?>
- <div class="stay-scope"><b>Tu posada, hotel, finca o estancia en la guía</b>
- <p>Presenta tu alojamiento con una foto autorizada, una descripción y un enlace de contacto. Tu campaña aparecerá con la etiqueta «Patrocinado» en <a href="/#hospedajes">Hospedajes</a>, justo debajo del Atlas.</p></div>
- <p>Indica dónde está tu negocio y a qué correo podemos enviarte una propuesta con fechas y precio. Enviar esta solicitud es gratuito.</p>
- <?php }else{ ?>
- <p>Presenta tu posada, restaurante o experiencia a quienes están preparando su viaje. Elige un espacio para solicitar una propuesta.</p>
- <div class="grid"><section><b>Directorio comercial</b><p>Una presentación en la sección de negocios con enlace a tu sitio.</p></section><section><b>Por destino</b><p>Tu negocio junto a la ficha de un lugar relacionado.</p></section><section><b>Portada</b><p>Una campaña por fechas en la página principal.</p></section><section><b>Hospedajes</b><p>Una campaña para posadas, hoteles, fincas y estancias.</p></section></div>
- <?php } ?>
- <form method="post"><?php csrf() ?><input type="hidden" name="action" value="lead"><input hidden name="fax" tabindex="-1" autocomplete="off">
- <label><?=$stayOffer?'Nombre del hospedaje':'Nombre del negocio'?><input name="company" maxlength="120" required></label><label>Ciudad o estado<input name="area" maxlength="100" required></label>
- <label>Correo comercial<input type="email" name="email" maxlength="160" required></label><?php if($stayOffer){ ?><input type="hidden" name="plan" value="3"><?php }else{ ?><label>Espacio de interés<select name="plan"><?php options($plans) ?></select></label><?php } ?>
- <label><input type="checkbox" required name="consent"> Autorizo el uso de estos datos para gestionar mi solicitud durante 90 días. <a href="/privacidad/">Privacidad</a></label>
- <p>Los espacios se identifican como patrocinados. Los precios se acuerdan por separado. La solicitud no garantiza publicación ni modifica las recomendaciones editoriales.</p>
- <button>Solicitar propuesta</button></form></main><?php exit;
+if(in_array($view,['anunciar','comercio','seguimiento','recibo','empresa','empresas','contacto','portadaEmpresa','ventas'],true)){
+ require __DIR__.'/commerce.php';
+ exit;
 }
 if(!$user){
  $file=$dir.'/activar.txt';
@@ -153,6 +140,11 @@ if(in_array($view,['studio','records','write','previous','proof'],true))require 
 if($action==='logout'){$_SESSION=[];session_destroy();go();}
 if($owner)run('DELETE FROM leads WHERE created<?',date('Y-m-d',strtotime('-90 days')));
 $entry=run('SELECT * FROM entries WHERE id=?',$id)->fetch();
+if($owner&&$entry&&$entry['kind']==='anuncio'&&run("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ad_orders'")->fetchColumn()){
+ $managed=run('SELECT id FROM ad_orders WHERE entry_id=?',$id)->fetchColumn();
+ if($managed&&$action==='save')stop('Gestiona esta campaña desde Publicidad y pagos.',409);
+ if($managed&&$view==='editar')go('/admin/?v=comercio&id='.$managed);
+}
 if(!$owner&&($entry['kind']??'')==='anuncio')stop('Solo administración.',403);
 if($post){
  if($action==='save'){
@@ -169,6 +161,7 @@ if($post){
     $n=val($f,12);if(!preg_match('/^\d{1,8}(\.\d{1,2})?$/D',$n))stop('Importe inválido.');
     $$f=(int)round((float)$n*100);
    }
+   if($live&&$price>0&&($paid!==$price||empty($_POST['verified'])))stop('Verifica el abono completo antes de publicar una campaña de pago.',409);
    if($paid>$price)stop('El importe recibido supera lo acordado.');
   }
   $photo=isset($_POST['remove'])?null:($entry['photo']??null);
@@ -184,16 +177,7 @@ if($post){
   if($photo&&!$credit)stop('Indica autor y licencia o autorización.');
   $args=[$k,val('title',150),val('body',2400),$url,$a,$start,$end,$live,$credit,$photo,$today,$price,$paid];
   $db->beginTransaction();
-  if($ad&&$live){
-   $days=[$start];
-   $periods=run("SELECT start,end FROM entries WHERE kind='anuncio' AND area=? AND live=1 AND id<>? AND end>=? AND start<=?",$a,$id,$start,$end)->fetchAll();
-   foreach($periods as $period)if($period['start']>$start)$days[]=$period['start'];
-   foreach($days as $date){
-    $occupied=0;
-    foreach($periods as $period)if($period['start']<=$date&&$period['end']>=$date)$occupied++;
-    if($occupied>=3){$db->rollBack();stop('Ya hay tres campañas en ese espacio el '.$date.'. Elige otras fechas.',409);}
-   }
-  }
+  if($ad&&$live)adRoom($a,$start,$end,$id);
   if($entry)run('UPDATE entries SET kind=?,title=?,body=?,url=?,area=?,start=?,end=?,live=?,credit=?,photo=?,reviewed=?,price=?,paid=? WHERE id=?',...array_merge($args,[$id]));
   else{run('INSERT INTO entries(kind,title,body,url,area,start,end,live,credit,photo,reviewed,price,paid) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',...$args);$id=(int)$db->lastInsertId();}
   audit(($live?'Publicación':'Borrador').' #'.$id);$db->commit();go('/admin/?saved=1');
@@ -230,7 +214,7 @@ if(!$owner){
 }
 ?>
 <nav><a href="/admin/?v=studio">Catálogo y galerías</a><?php if($owner){ ?><a href="/admin/?v=desk">Propietarios y consultas</a><a href="/admin/?v=bookings">Reservas y pagos</a><a href="/admin/?v=layout">Portada y textos</a><?php } ?><a href="/admin/">Resumen</a><a href="/admin/?v=editar">Crear contenido</a>
-<?php if($owner){ ?><a href="/admin/?v=editar&ad=1">Crear campaña</a><a href="/admin/#solicitudes">Solicitudes</a><a href="/admin/#equipo">Equipo</a><?php } ?>
+<?php if($owner){ ?><a href="/admin/?v=editar&ad=1">Crear campaña</a><a href="/admin/#solicitudes">Solicitudes</a><a href="/admin/?v=comercio">Publicidad y pagos</a><a href="/admin/#equipo">Equipo</a><?php } ?>
 <form class="inline" method="post"><?php csrf() ?><button name="action" value="logout">Salir · <?=h($user['name'])?></button></form></nav>
 <?php if($view==='editar'){
  $e=$entry?:[];$kind=$e['kind']??(isset($_GET['ad'])&&$owner?'anuncio':'nota');
@@ -249,7 +233,7 @@ if(!$owner){
  <?php if(!empty($e['photo'])){ ?><label><input type="checkbox" name="remove"> Quitar foto actual</label><?php } ?>
  <label>Autor y licencia o autorización<input name="credit" maxlength="220" value="<?=h($e['credit']??'')?>"></label>
  <?php if($owner){ ?>
- <fieldset id="amounts"><legend>Importes privados de la campaña · USD</legend><div class="grid"><label>Precio acordado<input type="number" name="price" min="0" step=".01" value="<?=(int)($e['price']??0)/100?>"></label><label>Cobrado acumulado<input type="number" name="paid" min="0" step=".01" value="<?=(int)($e['paid']??0)/100?>"></label></div><p>Registro manual. El panel no procesa pagos.</p></fieldset>
+ <fieldset id="amounts"><legend>Importes privados de la campaña · USD</legend><div class="grid"><label>Precio acordado<input type="number" name="price" min="0" step=".01" value="<?=(int)($e['price']??0)/100?>"></label><label>Cobrado acumulado<input type="number" name="paid" min="0" step=".01" value="<?=(int)($e['paid']??0)/100?>"></label></div><p>Para nuevas transferencias usa <a href="/admin/?v=comercio">Publicidad y pagos</a>. Aquí puedes registrar acuerdos manuales en USD.</p><label><input type="checkbox" name="verified"> Verifiqué en el banco el abono completo de esta campaña de pago.</label></fieldset>
  <label><input type="checkbox" name="checked"> Revisé la fuente, las fechas, el consentimiento y los derechos de publicación.</label>
  <label><input type="checkbox" name="live" <?=!empty($e['live'])?'checked':''?>> Publicar durante las fechas indicadas. Desmarca para guardar como borrador o retirar.</label>
  <?php } ?><button>Guardar</button></form></main><?php exit;
@@ -258,7 +242,7 @@ if(isset($_GET['saved']))echo '<section>Cambios guardados.</section>';
 if($owner){
  $total=run("SELECT coalesce(sum(paid),0) paid,coalesce(sum(price-paid),0) due FROM entries WHERE kind='anuncio'")->fetch();
  $metrics=['Solicitudes nuevas'=>run("SELECT count(*) FROM leads WHERE status='Nueva'")->fetchColumn(),'Campañas vigentes'=>run("SELECT count(*) FROM entries WHERE kind='anuncio' AND $visible")->fetchColumn(),'Cobrado · USD'=>money($total['paid']),'Por cobrar · USD'=>money($total['due'])];
- echo '<div class="grid">';foreach($metrics as $label=>$amount)echo '<section>'.h($label).'<strong>'.h($amount).'</strong></section>';echo '</div><p>Importes acumulados de todos los acuerdos, incluidos borradores y campañas vencidas. <a href="/admin/?v=anunciar">Ver formulario comercial</a></p>';
+ echo '<div class="grid">';foreach($metrics as $label=>$amount)echo '<section>'.h($label).'<strong>'.h($amount).'</strong></section>';echo '</div><p>Importes de acuerdos manuales en USD. Las transferencias se consultan en <a href="/admin/?v=comercio">Publicidad y pagos</a>. <a href="/admin/?v=anunciar">Ver formulario comercial</a></p>';
 }
 ?>
 <section><h2>Contenido y campañas</h2>
@@ -268,13 +252,13 @@ if(!$rows)echo '<p>El catálogo base conserva sus '.count($catalog).' fichas. Cr
 foreach($rows as $r){
  $status=!$r['live']?'Borrador':($r['start']>$today?'Programada':($r['end']&&$r['end']<$today?'Vencida':'Vigente'));
  echo '<article data-status="'.h($status).'"><b>'.h($r['title']).'</b> · '.h($types[$r['kind']]).' · '.$status.' · '.h($catalog[$r['area']]??(['directorio'=>'Directorio','hospedajes'=>'Hospedajes'][$r['area']]??'Portada')).' · '.h($r['start']).' — '.h($r['end']?:'sin cierre');
- if($r['kind']==='anuncio')echo '<p>'.$r['clicks'].' clics registrados · '.money($r['paid']).' de '.money($r['price']).'</p>';
+ if($r['kind']==='anuncio')echo '<p>'.$r['clicks'].' clics registrados'.($r['price']?' · '.money($r['paid']).' de '.money($r['price']):'').'</p>';
  if($owner||!$r['live'])echo ' <a href="/admin/?v=editar&id='.$r['id'].'">Editar</a>';
  echo '</article>';
 }
 ?></section>
 <?php if($owner){ ?>
-<section id="solicitudes"><h2>Solicitudes comerciales</h2><p>Conservación de 90 días. Contacta solo por la propuesta solicitada.</p>
+<section id="solicitudes"><h2>Solicitudes comerciales</h2><p>Conservación de 90 días. Contacta solo por la propuesta solicitada. <a href="/admin/?v=comercio">Gestionar anuncios y transferencias</a>.</p>
 <?php foreach(run('SELECT * FROM leads ORDER BY id DESC') as $l){ ?>
 <form method="post" action="/admin/?id=<?=$l['id']?>"><?php csrf() ?><b><?=h($l['company'].' · '.$l['area'])?></b>
 <p><?=h($l['created'].' · '.$l['plan'].' · '.$l['email'])?></p>

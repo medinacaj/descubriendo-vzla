@@ -3,7 +3,6 @@ import argparse
 import hashlib
 from pathlib import Path
 import sys
-from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -51,13 +50,7 @@ def main():
     if args.despues:
         check(args.despues, {name: hashlib.sha256(data).hexdigest() for name, data in files.items()})
         return
-    out = args.zip.resolve()
-    if out.suffix != ".zip" or any(out.is_relative_to(ROOT / d) for d in ("panel/web", "docs", "public", "work/hosting")):
-        parser.error("Usa un ZIP fuera de la web.")
-    with ZipFile(out, "x", ZIP_DEFLATED) as archive:
-        for name, data in files.items():
-            archive.writestr("admin/" + name, data)
-    print("Actualización de cinco archivos para el panel ampliado con aportes.")
+    parser.error("El paquete antiguo de cinco archivos quedó incompleto. Usa panel/commerce_release.py sobre la base de #68.")
 
 
 if __name__ == "__main__":

@@ -125,6 +125,7 @@
         : "") +
       (owner
         ? group("Administración", [
+            ["comercio", "dollar", "Publicidad y pagos", "/admin/?v=comercio"],
             ["solicitudes", "campaign", "Solicitudes", "/admin/#solicitudes"],
             ["equipo", "users", "Equipo", "/admin/#equipo"],
             ["actividad", "clock", "Actividad", "/admin/#actividad"],

@@ -1,5 +1,7 @@
 # Venezuela en el Mapa
 
+[Glosario de publicidad, transferencias manuales y directorio](manual/COMERCIO.md) · Entrega en pruebas para PulsoVE.
+
 Guía documental de Venezuela con **313 fichas en 25 territorios**, fuentes visibles y fotografías con licencia. El catálogo estático de GitHub Pages y la aplicación Next.js/PostgreSQL comparten IDs públicos y datos versionados. No hay pagos ni reservas ni se acredita operación actual de negocios.
 
 ## Catálogo · 12 de diciembre de 2026

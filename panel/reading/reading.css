@@ -39,3 +39,7 @@
  .home-guide .editorial-highlight-head,.home-guide .editor-picks .section-head,.home-guide .festivities .section-head{border-width:4px}
 }
 @media print{.place-detail .vem-tools{display:none}}
+@media(max-width:700px){
+ .place-detail figure.place-cover.place-cover--photo{display:block;height:auto;min-height:0;aspect-ratio:auto}
+ .place-detail figure.place-cover.place-cover--photo>img{display:block;width:100%;height:auto;min-height:0;max-height:65vh;max-height:65svh;aspect-ratio:auto;object-fit:contain;background:#edf2ef}
+}

@@ -1,5 +1,7 @@
 # Cómo retomar el proyecto
 
+**20 de diciembre de 2026 · [Ajuste móvil](https://github.com/medinacaj/descubriendo-vzla/pulls?q=is%3Apr+head%3Amejora%2Fencuadre-20261220)** · Base 483816b. Para revertir el lote completo restaurar primero la hoja de estilo de #75 desde la copia privada. Se probaron 24 combinaciones en Chromium aislado. Confirmar el resultado en el dominio.
+
 **20 de diciembre de 2026 · [Lectura, pruebas y PR](LECTURA.md)** · Base dffe98e. Comprobar huellas de las fichas y preservación de las fotos tras #74.
 
 **20 de diciembre de 2026 · [Conversión, pruebas y PR](CONVERSION.md)** · Base 203807e. Verificar la publicación de los cinco archivos tras la integración.

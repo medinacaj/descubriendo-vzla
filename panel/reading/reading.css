@@ -43,3 +43,19 @@
  .place-detail figure.place-cover.place-cover--photo{display:block;height:auto;min-height:0;aspect-ratio:auto}
  .place-detail figure.place-cover.place-cover--photo>img{display:block;width:100%;height:auto;min-height:0;max-height:65vh;max-height:65svh;aspect-ratio:auto;object-fit:contain;background:#edf2ef}
 }
+/* La plantilla en producción fuerza una altura y un recorte en las portadas. */
+@media screen and (max-width:700px){
+ html body main article.place-detail figure.place-cover.place-cover--photo{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
+ html body main article.place-detail figure.place-cover.place-cover--photo>img{width:100%!important;height:auto!important;min-height:0!important;max-height:65vh!important;max-height:65svh!important;aspect-ratio:auto!important;object-fit:contain!important}
+}
+.place-detail .place-intro .vem-tools{pointer-events:auto;text-shadow:none}
+.place-detail .place-intro .vem-tools [role=status]:not(:empty){padding:5px 10px;border-radius:10px;background:#fff}
+@media screen and (max-width:700px){
+ main article.place-detail:has(.place-cover--photo) {display:block!important}
+ main article.place-detail:has(.place-cover--photo) .place-intro{margin:0 0 20px;padding:0;pointer-events:auto;width:100%;box-sizing:border-box}
+ main article.place-detail:has(.place-cover--photo) .place-intro :is(h1,.eyebrow,.place-intro__summary,.place-intro__meta){color:#102746!important;text-shadow:none!important}
+ main article.place-detail:has(.place-cover--photo) .place-intro .place-intro__meta span{color:#115747;background:#e3f3ed;border-color:#afd5c8;text-shadow:none}
+ main article.place-detail:has(.place-cover--photo) .place-cover::before{display:none}
+ main article.place-detail:has(.place-cover--photo) figure.place-cover>img{position:static;z-index:auto}
+ main article.place-detail:has(.place-cover--photo) figure.place-cover figcaption{position:static}
+}

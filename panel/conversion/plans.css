@@ -1,0 +1,5 @@
+
+.plans article{display:flex;flex-direction:column;align-items:start}
+.plans p{margin:0 0 1em}
+.plans a{margin-top:auto;display:inline-flex;align-items:center;min-height:44px}
+@media print{.plans a{display:none}.plans p{margin:0}}

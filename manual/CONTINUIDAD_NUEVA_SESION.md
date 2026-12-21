@@ -1,5 +1,7 @@
 # Cómo retomar el proyecto
 
+**20 de diciembre de 2026 · [Conversión, pruebas y PR](CONVERSION.md)** · Base 203807e. Verificar la publicación de los cinco archivos tras la integración.
+
 **20 de diciembre de 2026 · [Visibilidad, PR y pruebas](VISIBILIDAD.md)** · Base 95252aa. Verificar integración y alojamiento por separado. Aplicar después de #72 y conservar el respaldo privado.
 
 **20 de diciembre de 2026 · Atlas y seguimiento.** Revisar la [rama de Atlas y seguimiento](https://github.com/medinacaj/descubriendo-vzla/pulls?q=is%3Apr+head%3Amejora%2Fatlas-y-seguimiento-20261220) y el [glosario](COMERCIO.md). Usar el paquete acumulativo desde la instalación de #68. Si se instaló el anterior, volver a comparar versiones antes de actualizar.

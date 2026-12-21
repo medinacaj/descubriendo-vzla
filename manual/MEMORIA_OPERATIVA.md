@@ -1,5 +1,7 @@
 # Memoria operativa · 20 de diciembre de 2026
 
+**20 de diciembre de 2026 · [Conversión, pruebas y PR](CONVERSION.md)** · Base 203807e. Guía con selección de modalidad, resumen y reporte privado. Pruebas en entorno aislado.
+
 **20 de diciembre de 2026 · [Visibilidad, PR y pruebas](VISIBILIDAD.md)** · Base 95252aa. Pruebas en copia aislada de 323 archivos, 313 fichas, anuncios y PDF. Pendientes CI y comprobación de producción al redactar.
 
 **20 de diciembre de 2026 · Atlas y seguimiento.** Base `7ec4ce9`, [PR #71 integrado](https://github.com/medinacaj/descubriendo-vzla/pull/71). El módulo de [Atlas y seguimiento](COMERCIO.md) pasó el panel genérico y la instalación con aportes en copias aisladas. Ensayo de instalación y reversión de 12 archivos. Pendiente comprobar el servidor.

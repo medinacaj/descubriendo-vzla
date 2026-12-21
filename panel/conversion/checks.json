@@ -1,0 +1,22 @@
+{
+ "admin/commerce.css": [
+  "83689cf40eb9a9d251b0cc769e3ad15b11bf5ad1685f1b5f6f67b1d5acdc7240",
+  "e087fe0427e13d222f425aa873a180d7bab5e3adab0d403446868b9c11b42dc6"
+ ],
+ "admin/commerce_views.php": [
+  "b25dbb59411331f12bf1be38f07ea9995732b2eea829ebe94133a37fb3401d72",
+  "9744832ed7725b3fd0f559d3e0d065773ae870f1b6cfcf9afa93795b41fcf7f0"
+ ],
+ "admin/resumen.js": [
+  null,
+  "71e081a220ccec33df2dfe996d1f200772dfcb0c73e02396a0f2b53ac33b3547"
+ ],
+ "anunciantes/guia.css": [
+  "fb543851c24d3e42ea26e3957b1f0b251824a02dc1e62a5a64afdf6dc1ee9274",
+  "e580f9b231ef4bb2ae04da83f8be7bd2fc7eb347805d2f14d56d3123a038d95f"
+ ],
+ "anunciantes/index.html": [
+  "4c69a487f94e3f47a91116a9a80f1eadbb104756139f2afff4d66a8fcde5fd39",
+  "21cca190861b6729e4293f8ac8db597e04ddd3da611b6b55f6f1ec0a4686112e"
+ ]
+}

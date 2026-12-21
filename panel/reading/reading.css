@@ -43,3 +43,8 @@
  .place-detail figure.place-cover.place-cover--photo{display:block;height:auto;min-height:0;aspect-ratio:auto}
  .place-detail figure.place-cover.place-cover--photo>img{display:block;width:100%;height:auto;min-height:0;max-height:65vh;max-height:65svh;aspect-ratio:auto;object-fit:contain;background:#edf2ef}
 }
+/* La plantilla en producción fuerza una altura y un recorte en las portadas. */
+@media screen and (max-width:700px){
+ html body main article.place-detail figure.place-cover.place-cover--photo{display:block!important;height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
+ html body main article.place-detail figure.place-cover.place-cover--photo>img{width:100%!important;height:auto!important;min-height:0!important;max-height:65vh!important;max-height:65svh!important;aspect-ratio:auto!important;object-fit:contain!important}
+}

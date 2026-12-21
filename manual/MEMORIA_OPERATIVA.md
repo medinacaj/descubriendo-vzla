@@ -1,5 +1,7 @@
 # Memoria operativa · 20 de diciembre de 2026
 
+**20 de diciembre de 2026 · [Ajuste móvil](https://github.com/medinacaj/descubriendo-vzla/pulls?q=is%3Apr+head%3Amejora%2Fencuadre-20261220)** · Base 483816b. Se verificaron 322 archivos. En Chrome persistía el recorte móvil, reproducido después con estilos prioritarios. Se probaron 24 combinaciones en Chromium aislado. Confirmar el resultado en el dominio.
+
 **20 de diciembre de 2026 · [Lectura, pruebas y PR](LECTURA.md)** · Base dffe98e. Navegación, copia y menú probados en entorno aislado. Comprobar el estado de producción por separado.
 
 **20 de diciembre de 2026 · [Conversión, pruebas y PR](CONVERSION.md)** · Base 203807e. Guía con selección de modalidad, resumen y reporte privado. Pruebas en entorno aislado.

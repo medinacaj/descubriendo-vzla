@@ -21,7 +21,7 @@ def render(s, home):
     limit = '464px' if home else '400px'
     sizes = 'auto, (max-width: 700px) 100vw, (max-width: 1100px) 50vw, min(33vw, '+limit+')'
     s = s.replace('sizes="'+CARD+'"','sizes="'+sizes+'"')
-    extra = '<link rel="stylesheet" href="/lectura-74.css">'
+    extra = '<link rel="stylesheet" href="/lectura-76.css">'
     if home:
         photo = '/media/foto-hotel-humboldt'
         variants = ', '.join(photo+suffix for suffix in ['-480.webp 480w','-800.webp 800w','.webp 1200w'])
@@ -62,7 +62,7 @@ def build(site):
     bad=[k for k,v in expected.items() if release.digest(release.read(site/k))!=v]
     if bad or len(expected)!=316:
         raise ValueError(('Base distinta',len(bad),bad[:3]))
-    out={'lectura-74.css':asset('reading.css').encode(),'ficha-74.js':asset('place.js').encode()}
+    out={'lectura-76.css':asset('reading.css').encode(),'ficha-74.js':asset('place.js').encode()}
     old=new=0
     for stem in PROFILES:
         name='media/perfil-'+stem

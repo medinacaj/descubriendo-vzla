@@ -1,0 +1,25 @@
+
+.offer .review-choice,.conversion .ratio,.conversion .empty-report{background:#e7f6ee;color:#114940;border-left:4px solid #00716a;padding:1rem 1.2rem;border-radius:12px;margin:.6rem 0 1rem}
+.review-choice span,.review-choice b{display:block}
+.review-choice p,.conversion .ratio span{margin:.5rem 0 0;font-size:.96rem}
+.review-choice a{display:inline-block;margin-top:.65rem}
+.conversion form{display:flex;gap:1rem;align-items:end;flex-wrap:wrap;background:none;padding:0;border:0}
+.conversion form label{margin:0;min-width:0}
+.conversion .ratio{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.conversion .ratio b{font-size:2rem;font-variant-numeric:tabular-nums}
+.conversion progress{width:100%;height:12px;accent-color:#00675e;margin-bottom:1rem}
+.conversion .breakdown{padding:1rem;background:#f6f7f4;border-radius:12px}
+.breakdown span{display:flex;justify-content:space-between;gap:.5rem;font-size:.94rem;margin-top:.4rem}
+.breakdown b{color:#00594f}
+.offer :is(button,select,input:not([type=radio],[type=checkbox])){min-height:46px;font-size:1rem}
+.offer .tiers{scroll-margin-top:1rem}
+@media(max-width:650px){
+ .offer .cards .tier{grid-template-columns:22px 1fr auto;grid-template-rows:auto auto;padding:.84rem;gap:.4rem .5rem}
+ .offer .tier strong{grid-column:3;grid-row:1;max-width:7.5rem;font-size:.86rem;text-align:right}
+ .offer .tier span{font-size:.94rem;line-height:1.4}
+ .offer .tier b{font-size:1rem}
+ .offer button,.conversion form button{width:100%}
+ .offer fieldset{min-width:0;padding:1rem}
+ .offer .tiers{padding:0}
+ .conversion .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+}

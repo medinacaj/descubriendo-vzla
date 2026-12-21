@@ -1,5 +1,7 @@
 # Cómo retomar el proyecto
 
+**20 de diciembre de 2026 · [Lectura, pruebas y PR](LECTURA.md)** · Base dffe98e. Comprobar huellas de las fichas y preservación de las fotos tras #74.
+
 **20 de diciembre de 2026 · [Conversión, pruebas y PR](CONVERSION.md)** · Base 203807e. Verificar la publicación de los cinco archivos tras la integración.
 
 **20 de diciembre de 2026 · [Visibilidad, PR y pruebas](VISIBILIDAD.md)** · Base 95252aa. Verificar integración y alojamiento por separado. Aplicar después de #72 y conservar el respaldo privado.

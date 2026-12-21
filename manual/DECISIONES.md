@@ -1,5 +1,7 @@
 # Decisiones del proyecto
 
+**20 de diciembre de 2026 · [Lectura, pruebas y PR](LECTURA.md)** · Base dffe98e. Adaptar la descarga al ancho de tarjeta y conservar los originales y sus créditos.
+
 **20 de diciembre de 2026 · [Conversión, pruebas y PR](CONVERSION.md)** · Base 203807e. Medir abonos por mes de solicitud, sin contar fichas gratuitas, intercambios o cortesías.
 
 **20 de diciembre de 2026 · [Visibilidad, PR y pruebas](VISIBILIDAD.md)** · Base 95252aa. Conservar las URL. Indexar solo el directorio sin filtros y las fichas comerciales activas. Mantener negociación y conciliación manual.

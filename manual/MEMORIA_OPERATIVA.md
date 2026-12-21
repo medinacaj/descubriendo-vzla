@@ -1,5 +1,7 @@
 # Memoria operativa · 20 de diciembre de 2026
 
+**20 de diciembre de 2026 · [Lectura, pruebas y PR](LECTURA.md)** · Base dffe98e. Navegación, copia y menú probados en entorno aislado. Comprobar el estado de producción por separado.
+
 **20 de diciembre de 2026 · [Conversión, pruebas y PR](CONVERSION.md)** · Base 203807e. Guía con selección de modalidad, resumen y reporte privado. Pruebas en entorno aislado.
 
 **20 de diciembre de 2026 · [Visibilidad, PR y pruebas](VISIBILIDAD.md)** · Base 95252aa. Pruebas en copia aislada de 323 archivos, 313 fichas, anuncios y PDF. Pendientes CI y comprobación de producción al redactar.

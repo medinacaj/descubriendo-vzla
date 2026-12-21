@@ -1,0 +1,7 @@
+
+.rail .section-search{width:100%;font:inherit;font-size:16px;padding:10px 12px;min-height:44px;box-sizing:border-box;margin:14px 0 2px;border:1px solid #93b4ad;border-radius:12px;background:#f5faf8;color:#102746}
+.rail .section-search:focus-visible{outline:3px solid #007368;outline-offset:2px}
+.rail .menu-result{font-size:.9rem;color:#38546a}
+.rail .menu-result:empty,.rail [hidden]{display:none!important}
+.rail .nav-group small{color:#456072}
+.rail a[aria-current=page]{background:#e4f5ef;color:#004e48}

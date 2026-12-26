@@ -226,8 +226,10 @@ function proximosDescansos(?string $hoy = null, int $meses = 12): array {
         if ($fin < $hoy || $i > $tope) continue;
         if (isset($r[$i])) { $r[$i]['feriados'][$d] = $n; continue; }
         $t = $dias($i, $fin);
-        $antes = $dias($extremo($mas($i, -1), -1), $fin); $despues = $dias($i, $extremo($mas($fin, 1), 1));
-        $r[$i] = ['desde' => $i, 'hasta' => $fin, 'dias' => $t, 'feriados' => [$d => $n], 'puente' => $t < 3 && max($antes, $despues) > 3 ? max($antes, $despues) : 0,
+        $antes = $dias($ini = $extremo($mas($i, -1), -1), $fin); $despues = $dias($i, $ult = $extremo($mas($fin, 1), 1));
+        $pide = $t < 3 && max($antes, $despues) > 3 ? ($antes >= $despues ? $mas($i, -1) : $mas($fin, 1)) : null;
+        $r[$i] = ['desde' => $i, 'hasta' => $fin, 'dias' => $t, 'feriados' => [$d => $n], 'puente' => $pide ? max($antes, $despues) : 0, 'pide' => $pide,
+            'tramo' => $pide ? ($pide < $i ? [$ini, $fin] : [$i, $ult]) : [$i, $fin],
             'faltan' => max(0, (int)round((strtotime($i) - strtotime($hoy)) / 86400))];
     }
     ksort($r);
@@ -238,6 +240,22 @@ function nombresDescanso(array $d): string {
     if ($n === ['Lunes de Carnaval', 'Martes de Carnaval']) return 'Carnaval';
     if ($n === ['Jueves Santo', 'Viernes Santo']) return 'Semana Santa';
     return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' y ' . end($n) : $n[0];
+}
+/** Ilustración y color de cada feriado. Un grupo usa los de su primer día. */
+const ARTE_FERIADOS = ['Nochebuena' => ['navidad', '#b3262b'], 'Navidad' => ['navidad', '#b3262b'], 'Fin de Año' => ['ano-nuevo', '#4a3f9e'], 'Año Nuevo' => ['ano-nuevo', '#4a3f9e'],
+    'Lunes de Carnaval' => ['carnaval', '#0b7480'], 'Martes de Carnaval' => ['carnaval', '#0b7480'], 'Jueves Santo' => ['semana-santa', '#7b3fa3'], 'Viernes Santo' => ['semana-santa', '#7b3fa3'],
+    'Proclamación de la Independencia' => ['cabildo', '#b14f1d'], 'Día del Trabajador' => ['trabajo', '#1d7a5f'], 'Batalla de Carabobo' => ['carabobo', '#5b7a2a'], 'Día de la Independencia' => ['acta', '#1f5fa8'],
+    'Natalicio del Libertador' => ['libertador', '#b3422a'], 'Día de la Resistencia Indígena' => ['resistencia', '#14804a']];
+function arteDescanso(array $d): array { return ARTE_FERIADOS[explode(' y ', reset($d['feriados']))[0]] ?? ['acta', '#1f5fa8']; }
+/** Siete días alrededor del descanso, para ver de un vistazo cuáles quedan libres. @return array<string,string> fecha => clase */
+function semanaDescanso(array $d): array {
+    [$i, $fin] = $d['tramo'];
+    $n = (int)round((strtotime($fin) - strtotime($i)) / 86400) + 1; $antes = intdiv(max(0, 7 - $n), 2); $r = [];
+    for ($k = -$antes; $k < max(7, $n) - $antes; $k++) {
+        $f = date('Y-m-d', strtotime("$i $k days"));
+        $r[$f] = isset($d['feriados'][$f]) ? 'feriado' : ($f === $d['pide'] ? 'pide' : ($f >= $i && $f <= $fin ? 'libre' : ''));
+    }
+    return $r;
 }
 function diaSemana(string $f): string { return ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'][date('N', strtotime($f)) - 1]; }
 

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 160" width="360" height="160" preserveAspectRatio="xMidYMid slice">
+ <path fill="#c3def0" d="M0 0H360V160H0Z"/><circle cx="212" cy="94" r="80" fill="#fff7ce" opacity=".77"/>
+ <path fill="#6f9fc4" d="M0 96Q65 52 147 107T295 85L360 59V160H0Z"/>
+ <path fill="#15455c" opacity=".26" d="M0 115Q52 81 110 121T271 110T360 103V160H0Z"/>
+ <g transform="translate(206 90) rotate(-6)"><path fill="#fff7d7" d="M-46-56H46V46H-46Z"/><path fill="#ead1a0" d="M-54-64H54Q62-56 54-48H-54Q-62-56-54-64ZM-54 40H54Q62 48 54 56H-54Q-62 48-54 40Z"/><path stroke="#8a6d52" stroke-width="3" stroke-linecap="round" d="M-32-34H32M-32-22H26M-32-10H32M-32 2H18"/><path fill="none" stroke="#125469" stroke-width="3" stroke-linecap="round" d="M-32 24Q-22 10-18 22T-4 20T8 22"/><circle cx="28" cy="24" r="10" fill="#d62f3a"/><circle cx="28" cy="24" r="5" fill="#f3837a"/></g>
+ <g transform="translate(262 92) rotate(28)"><path fill="#fff" d="M0 40Q-22-6 4-62Q26-14 6 40Z"/><path fill="#cfdbe6" d="M3 40Q10-14 4-62Q26-14 6 40Z"/><path stroke="#643656" stroke-width="3" d="M4-30L3 62"/></g></svg>

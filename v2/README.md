@@ -38,7 +38,7 @@ Google no indexa el sitio hasta que marques la casilla en **Ajustes**. Así la c
 | Publicar un cambio | Generar, empaquetar y subir | Botón *Publicar* |
 | Diseño | Atlas con relieve, postales, capas y globo | El mismo, en todas las páginas |
 | Mapa | Postales por estado | Además: pueblos dentro del estado, fiestas con su fecha, recorrido automático, pantalla completa con la ficha al lado, resumen por estado y enlace que conserva los filtros |
-| Feriados | No | Feriados nacionales calculados cada año, con los días seguidos que forman |
+| Feriados | No | Feriados nacionales calculados cada año, con los días seguidos que forman, la semana dibujada y el día que conviene pedir |
 | Catálogo | Exactamente 313 fichas | Cualquier cantidad |
 | Calidad | Revisión manual | Lista de lo que falta, ordenada por visitas |
 | Anuncios | Solicitud, pago manual y publicación | Lo mismo, más renovación con mensaje listo para WhatsApp, reclamo de fichas y resultados del mes |

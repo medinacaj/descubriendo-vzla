@@ -102,3 +102,5 @@ blockquote{margin:0 0 20px;padding:0 0 18px;border-bottom:1px solid var(--linea)
 .inicio .rejilla{grid-template-columns:repeat(auto-fill,minmax(min(100%,max(290px,30%)),1fr))}
 @media(max-width:700px){.compacto{grid-template-columns:1fr 1fr}.compacto .campo:first-child,.compacto .boton{grid-column:1/-1}.compacto .boton{justify-self:stretch;justify-content:center}}
 .hoja .fiestas{margin-top:26px}
+.descansos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:16px}
+.descanso{height:100%;background:var(--carta);border:1px solid var(--linea);border-radius:19px;padding:18px 20px;box-shadow:var(--sombra)}.descanso.largo{background:#dff0ec;border-color:#c3e0d9}.descanso p{margin:.35em 0;font-size:.95rem}.descanso .rango{margin:0 0 10px;color:var(--oxido);font-weight:700;line-height:1}.descanso .rango b{font-size:2.1rem;letter-spacing:-.05em}.descanso .rango span{font-weight:400;color:var(--suave)}.descanso small{color:#3f5468}

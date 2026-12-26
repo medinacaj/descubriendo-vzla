@@ -34,7 +34,9 @@ Google no indexa el sitio hasta que marques la casilla en **Ajustes**. Así la c
 |---|---|---|
 | Tecnología | Sitio generado, panel PHP y aplicación Next con PostGIS | Una aplicación PHP y SQLite |
 | Publicar un cambio | Generar, empaquetar y subir | Botón *Publicar* |
-| Diseño | Atlas con relieve, postales, capas y globo | El mismo, en todas las páginas. El filtro del mapa queda en la dirección para compartirlo |
+| Diseño | Atlas con relieve, postales, capas y globo | El mismo, en todas las páginas |
+| Mapa | Postales por estado | Además: pueblos dentro del estado, fiestas con su fecha, recorrido automático, pantalla completa con la ficha al lado, resumen por estado y enlace que conserva los filtros |
+| Feriados | No | Feriados nacionales calculados cada año, con los días seguidos que forman |
 | Catálogo | Exactamente 313 fichas | Cualquier cantidad |
 | Calidad | Revisión manual | Lista de lo que falta, ordenada por visitas |
 | Anuncios | Solicitud, pago manual y publicación | Lo mismo, más renovación con mensaje listo para WhatsApp, reclamo de fichas y resultados del mes |
@@ -49,6 +51,8 @@ Se mantienen las decisiones vigentes: sin pasarela de pago, conciliación bancar
 - **Probarla en el servidor real.** Se probó con PHP en desarrollo, no con LiteSpeed ni Apache.
 - **Contenido.** 200 fichas no tienen foto, 142 tienen una descripción muy corta y 10 no tienen consultada su fuente primaria. El panel las lista.
 - **Mapa.** Igual que el actual, no dibuja la Guayana Esequiba como zona en reclamación. Es una decisión editorial pendiente.
+- **Pueblos.** 80 de las 313 fichas nombran un pueblo que está en GeoNames y aparecen sobre él. Las demás se cuentan como «Otros lugares» del estado.
+- **Feriados.** El Gobierno propuso en diciembre de 2026 pasarlos a viernes. Si se publica el cambio, escribe las fechas nuevas en **Ajustes**.
 - **Avisos.** No envía correos; los pendientes aparecen al entrar al panel.
 
 ## Desarrollo
@@ -60,6 +64,7 @@ node v2/pruebas/recorrido.cjs                             # recorridos; requiere
 php v2/bin/empaquetar.php                                 # crea v2/venezuela-v2.zip
 php v2/bin/mapa.php                                       # regenera los contornos por estado
 php v2/bin/atlas.php                                      # regenera texturas y geografía de la portada
+php v2/bin/localidades.php cities500.json                 # regenera las coordenadas de los pueblos (GeoNames)
 ```
 
 Las pruebas crean y borran su propia base. `VEM_DATOS` cambia la carpeta de datos.
@@ -68,4 +73,4 @@ Las pruebas crean y borran su propia base. `VEM_DATOS` cambia la carpeta de dato
 
 El mapa de portada parte del diseño y el motor del atlas del sitio actual (`scripts/atlas/`). `bin/atlas.php` extrae de ahí las texturas y la geografía; el estilo está en `atlas.css` y la lógica en `atlas.js`.
 
-Tipografía DM Sans (SIL OFL). Relieve y geografía: Natural Earth y Basemap; globo: Blue Marble de NASA. Licencias en `public/assets/atlas/LICENCIAS.txt`.
+Tipografía DM Sans (SIL OFL). Relieve y geografía: Natural Earth y Basemap; globo: Blue Marble de NASA. Coordenadas de pueblos: GeoNames, CC BY 4.0. Licencias en `public/assets/atlas/LICENCIAS.txt`.

@@ -1,7 +1,7 @@
 <?php $t = $p['titulo'] === 'Venezuela en el Mapa' ? $p['titulo'] . ' · Guía de viaje' : $p['titulo'] . ' · Venezuela en el Mapa';
 $indexar = ($p['indexar'] ?? true) && indexable();
 $aqui = $p['ruta'] ?? '';
-$menu = ['/explorar/' => 'Explorar', '/estados/' => 'Estados', '/hospedajes/' => 'Hospedajes', '/negocios/' => 'Negocios', '/creadores/' => 'Creadores', '/calendario/' => 'Fiestas']; ?>
+$menu = ['/explorar/' => 'Explorar', '/estados/' => 'Estados', '/hospedajes/' => 'Hospedajes', '/negocios/' => 'Negocios', '/creadores/' => 'Creadores', '/calendario/' => 'Calendario']; ?>
 <!doctype html>
 <html lang="es">
 <head>
@@ -41,7 +41,7 @@ $menu = ['/explorar/' => 'Explorar', '/estados/' => 'Estados', '/hospedajes/' =>
 <footer class="pie">
   <div class="pie-cols">
     <div><strong>Venezuela en el Mapa</strong><p>Guía documental de Venezuela. Cada ficha muestra sus fuentes y la fecha de su última revisión.</p></div>
-    <nav aria-label="La guía"><a href="<?= u('/explorar/') ?>">Explorar lugares</a><a href="<?= u('/estados/') ?>">Estados</a><a href="<?= u('/calendario/') ?>">Calendario de fiestas</a><a href="<?= u('/creadores/') ?>">Creadores</a><a href="<?= u('/noticias/') ?>">Noticias</a></nav>
+    <nav aria-label="La guía"><a href="<?= u('/explorar/') ?>">Explorar lugares</a><a href="<?= u('/estados/') ?>">Estados</a><a href="<?= u('/calendario/') ?>">Feriados y fiestas</a><a href="<?= u('/creadores/') ?>">Creadores</a><a href="<?= u('/noticias/') ?>">Noticias</a></nav>
     <nav aria-label="Negocios"><a href="<?= u('/anunciantes/') ?>">Anuncia tu negocio</a><a href="<?= u('/seguimiento/') ?>">Consulta tu solicitud</a><a href="<?= u('/hospedajes/') ?>">Hospedajes</a><a href="<?= u('/negocios/') ?>">Directorio de negocios</a></nav>
     <nav aria-label="El proyecto"><a href="<?= u('/contribuir/') ?>">Propón un lugar</a><a href="<?= u('/politica-editorial/') ?>">Cómo hacemos la guía</a><a href="<?= u('/privacidad/') ?>">Privacidad</a><a href="<?= u('/panel/') ?>">Acceso del equipo</a></nav>
   </div>

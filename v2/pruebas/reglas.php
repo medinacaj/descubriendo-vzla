@@ -29,6 +29,14 @@ guardarRevision('701', $c, 'retirada', 2, $admin); ok(lugar('701') === null, 're
 
 // Calendario
 ok(fechasFiesta('carnaval', 2027) === ['2027-02-08', '2027-02-09'] && fechasFiesta('corpus', 2027)[0] === '2027-05-27' && fechasFiesta('carnaval', 2024)[0] === '2024-02-12', 'fechas móviles');
+$f27 = feriados(2027);
+ok(count($f27) === 14 && isset($f27['2027-02-08'], $f27['2027-02-09'], $f27['2027-03-25'], $f27['2027-03-26']) && isset(feriados(2026)['2026-04-03']), 'feriados nacionales');
+$d = proximosDescansos('2026-12-26');
+ok($d[0]['desde'] === '2026-12-24' && $d[1]['desde'] === '2026-12-31' && $d[1]['hasta'] === '2027-01-03' && $d[1]['dias'] === 4 && count($d[1]['feriados']) === 2, 'une fin de año y año nuevo');
+$j = array_values(array_filter($d, fn($x) => isset($x['feriados']['2027-06-24'])))[0];
+ok($j['dias'] === 1 && $j['puente'] === 4, 'puente con un día libre');
+ajuste('feriados', '2027-06-24 2027-06-25'); ok(isset(feriados(2027)['2027-06-25']) && !isset(feriados(2027)['2027-06-24']), 'traslado de un feriado'); ajuste('feriados', '');
+falla(fn() => trasladosFeriados('2027-06-31 2027-07-01'), 'cambio de feriado', 'fecha imposible');
 ok(proximasFiestas('2027-02-09')[0]['id'] === 'carnaval' && proximasFiestas('2026-12-26')[0]['desde'] === '2027-01-14', 'próxima fiesta');
 
 // Anuncios

@@ -19,5 +19,6 @@ foreach (json_decode(file_get_contents("$repo/content/maps/states.geojson"), tru
 ini_set('serialize_precision', '-1');
 file_put_contents("$sale/geografia.json", json_encode($redondear($geo), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
 preg_match('~<template id="licenses">(.*?)</template>~s', file_get_contents("$repo/scripts/atlas/index.html"), $m);
-file_put_contents("$sale/LICENCIAS.txt", html_entity_decode($m[1]));
+file_put_contents("$sale/LICENCIAS.txt", html_entity_decode($m[1])
+    . "\nCoordenadas de localidades (localidades.json): GeoNames, https://www.geonames.org/, Creative Commons Attribution 4.0. Seleccionadas y emparejadas con el catálogo.\n");
 echo implode("\n", array_map(fn($f) => basename($f) . ' ' . intdiv(filesize($f), 1024) . ' KB', glob("$sale/*"))), "\n";

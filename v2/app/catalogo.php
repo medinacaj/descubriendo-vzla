@@ -153,6 +153,58 @@ function proximasFiestas(?string $hoy = null): array {
     return $r;
 }
 
+/* Feriados nacionales: artículo 184 de la LOTTT y Ley de Fiestas Nacionales. */
+const FUENTE_FERIADOS = ['https://accesoalajusticia.org/glossary/dias-festivos/', 'Acceso a la Justicia, artículo 184 de la LOTTT'];
+/** @return array<string,string> fecha => nombre, con los traslados que haya anotado la administración */
+function feriados(int $a): array {
+    $pascua = (new DateTimeImmutable(fechasFiesta('corpus', $a)[0]))->modify('-60 days');
+    $r = ["$a-01-01" => 'Año Nuevo', $pascua->modify('-48 days')->format('Y-m-d') => 'Lunes de Carnaval', $pascua->modify('-47 days')->format('Y-m-d') => 'Martes de Carnaval',
+        $pascua->modify('-3 days')->format('Y-m-d') => 'Jueves Santo', $pascua->modify('-2 days')->format('Y-m-d') => 'Viernes Santo',
+        "$a-04-19" => 'Proclamación de la Independencia', "$a-05-01" => 'Día del Trabajador', "$a-06-24" => 'Batalla de Carabobo', "$a-07-05" => 'Día de la Independencia',
+        "$a-07-24" => 'Natalicio del Libertador', "$a-10-12" => 'Día de la Resistencia Indígena', "$a-12-24" => 'Nochebuena', "$a-12-25" => 'Navidad', "$a-12-31" => 'Fin de Año'];
+    foreach (trasladosFeriados(ajuste('feriados') ?? '') as $de => $al) if (isset($r[$de])) { $n = $r[$de]; unset($r[$de]); $r[$al] = isset($r[$al]) ? "{$r[$al]} y $n" : $n; }
+    ksort($r);
+    return $r;
+}
+/** Una línea por cambio: fecha original y fecha nueva. */
+function trasladosFeriados(string $texto): array {
+    $r = [];
+    foreach (preg_split('/\R/', trim($texto), -1, PREG_SPLIT_NO_EMPTY) as $l) {
+        if (!preg_match('/^\s*(\d{4})-(\d\d)-(\d\d)\s+(\d{4})-(\d\d)-(\d\d)\s*$/', $l, $m) || !checkdate((int)$m[2], (int)$m[3], (int)$m[1]) || !checkdate((int)$m[5], (int)$m[6], (int)$m[4]) || $m[1] !== $m[4])
+            throw new Aviso('Escribe cada cambio de feriado así: 2027-06-24 2027-06-25. Las dos fechas deben ser del mismo año.');
+        $r["$m[1]-$m[2]-$m[3]"] = "$m[4]-$m[5]-$m[6]";
+    }
+    return $r;
+}
+/** Agrupa cada feriado con los días libres que lo rodean. «puente» indica cuántos días se logran pidiendo uno libre. */
+function proximosDescansos(?string $hoy = null, int $meses = 12): array {
+    $hoy ??= hoy(); $a = (int)substr($hoy, 0, 4);
+    $f = feriados($a - 1) + feriados($a) + feriados($a + 1) + feriados($a + 2);
+    $mas = fn(string $d, int $n): string => date('Y-m-d', strtotime("$d $n days"));
+    $libre = fn(string $d): bool => isset($f[$d]) || date('N', strtotime($d)) > 5;
+    $extremo = function (string $d, int $paso) use ($mas, $libre): string { while ($libre($mas($d, $paso))) $d = $mas($d, $paso); return $d; };
+    $dias = fn(string $x, string $y): int => (int)round((strtotime($y) - strtotime($x)) / 86400) + 1;
+    $r = []; $tope = date('Y-m-d', strtotime("$hoy +$meses months"));
+    foreach ($f as $d => $n) {
+        [$i, $fin] = [$extremo($d, -1), $extremo($d, 1)];
+        if ($fin < $hoy || $i > $tope) continue;
+        if (isset($r[$i])) { $r[$i]['feriados'][$d] = $n; continue; }
+        $t = $dias($i, $fin);
+        $antes = $dias($extremo($mas($i, -1), -1), $fin); $despues = $dias($i, $extremo($mas($fin, 1), 1));
+        $r[$i] = ['desde' => $i, 'hasta' => $fin, 'dias' => $t, 'feriados' => [$d => $n], 'puente' => $t < 3 && max($antes, $despues) > 3 ? max($antes, $despues) : 0,
+            'faltan' => max(0, (int)round((strtotime($i) - strtotime($hoy)) / 86400))];
+    }
+    ksort($r);
+    return array_values($r);
+}
+function nombresDescanso(array $d): string {
+    $n = array_values($d['feriados']);
+    if ($n === ['Lunes de Carnaval', 'Martes de Carnaval']) return 'Carnaval';
+    if ($n === ['Jueves Santo', 'Viernes Santo']) return 'Semana Santa';
+    return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' y ' . end($n) : $n[0];
+}
+function diaSemana(string $f): string { return ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'][date('N', strtotime($f)) - 1]; }
+
 /** Contorno del territorio para fichas que todavía no tienen una fotografía con permiso. */
 function contorno(string $estado): string {
     $e = mapa()['estados'][$estado];

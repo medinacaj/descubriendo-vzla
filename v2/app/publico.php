@@ -13,7 +13,7 @@ function rutasPublicas(): array {
         '/negocios/' => 'verNegocios',
         '/negocios/(\d+)/' => 'verNegocio',
         '/ir/(\d+)/(whatsapp|web)/' => 'salir',
-        '/calendario/' => fn() => pagina('calendario', ['fiestas' => proximasFiestas()], ['titulo' => 'Calendario de fiestas de Venezuela', 'descripcion' => 'Próximas fechas de las fiestas tradicionales de Venezuela, con su lugar y su fuente.', 'ruta' => '/calendario/']),
+        '/calendario/' => fn() => pagina('calendario', ['fiestas' => proximasFiestas(), 'descansos' => proximosDescansos()], ['titulo' => 'Feriados y fiestas de Venezuela', 'descripcion' => 'Feriados nacionales, puentes y fiestas tradicionales de Venezuela en los próximos doce meses.', 'ruta' => '/calendario/']),
         '/calendario\.ics' => 'verIcs',
         '/creadores/' => fn() => pagina('creadores', ['creadores' => json_decode(file_get_contents(fuente('editorial-highlights.json')), true)['creators']], ['titulo' => 'Creadores que recorren Venezuela', 'descripcion' => 'Doce perfiles independientes que publican viajes, rutas y cultura de Venezuela.', 'ruta' => '/creadores/']),
         '/noticias/' => fn() => pagina('noticias', ['vigentes' => filas('SELECT * FROM noticias WHERE vence>=? ORDER BY fecha DESC', [hoy()]), 'archivo' => filas('SELECT * FROM noticias WHERE vence<? ORDER BY fecha DESC LIMIT 60', [hoy()])], ['titulo' => 'Noticias de turismo y cultura', 'descripcion' => 'Selección de noticias con su fuente original.', 'ruta' => '/noticias/']),
@@ -47,7 +47,7 @@ function verInicio(): void {
         'numCamas' => (int)valor("SELECT count(*) FROM lugares WHERE publicado=1 AND categoria='Hospedaje'"),
         'dondeCamas' => q("SELECT DISTINCT estado FROM lugares WHERE categoria='Hospedaje' AND publicado=1")->fetchAll(PDO::FETCH_COLUMN),
         'creadores' => json_decode(file_get_contents(fuente('editorial-highlights.json')), true)['creators'],
-        'fiestas' => array_slice(proximasFiestas(), 0, 4), 'noticias' => filas('SELECT * FROM noticias WHERE vence>=? ORDER BY fecha DESC LIMIT 3', [hoy()]),
+        'todas' => proximasFiestas(), 'fiestas' => array_slice(proximasFiestas(), 0, 4), 'descansos' => array_values(array_filter(proximosDescansos(), fn($d) => $d['dias'] > 2 || $d['puente'])), 'noticias' => filas('SELECT * FROM noticias WHERE vence>=? ORDER BY fecha DESC LIMIT 3', [hoy()]),
         'total' => (int)valor('SELECT count(*) FROM lugares WHERE publicado=1'),
     ], ['titulo' => 'Venezuela en el Mapa', 'descripcion' => 'Guía de viaje de Venezuela: playas, montañas, pueblos, hospedajes y fiestas de cada estado, con sus fuentes.', 'ruta' => '/', 'clase' => 'inicio',
         'ld' => ['@type' => 'WebSite', 'name' => 'Venezuela en el Mapa', 'url' => sitio() . '/', 'inLanguage' => 'es', 'potentialAction' => ['@type' => 'SearchAction', 'target' => sitio() . '/explorar/?q={q}', 'query-input' => 'required name=q']]]);
@@ -186,7 +186,9 @@ function enviarImagen(string $k, bool $publica): void {
 function verIcs(): void {
     header('Content-Type: text/calendar; charset=utf-8');
     $e = fn($s) => str_replace([',', ';'], ['\,', '\;'], $s);
-    $r = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Venezuela en el Mapa//ES', 'X-WR-CALNAME:Fiestas de Venezuela'];
+    $r = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Venezuela en el Mapa//ES', 'X-WR-CALNAME:Feriados y fiestas de Venezuela'];
+    for ($a = (int)date('Y'); $a <= date('Y') + 2; $a++) foreach (feriados($a) as $d => $n)
+        array_push($r, 'BEGIN:VEVENT', 'UID:feriado-' . str_replace('-', '', $d) . '@venezuela-en-el-mapa', 'DTSTAMP:' . gmdate('Ymd') . 'T000000Z', 'DTSTART;VALUE=DATE:' . str_replace('-', '', $d), 'DTEND;VALUE=DATE:' . date('Ymd', strtotime("$d +1 day")), 'SUMMARY:' . $e("Feriado: $n"), 'END:VEVENT');
     for ($a = (int)date('Y'); $a <= date('Y') + 2; $a++) foreach (FIESTAS as $f) {
         [$i, $fin] = fechasFiesta($f[0], $a);
         array_push($r, 'BEGIN:VEVENT', "UID:{$f[0]}-$a@venezuela-en-el-mapa", 'DTSTAMP:' . gmdate('Ymd') . 'T000000Z', 'DTSTART;VALUE=DATE:' . str_replace('-', '', $i), 'DTEND;VALUE=DATE:' . date('Ymd', strtotime("$fin +1 day")), 'SUMMARY:' . $e($f[1]), 'LOCATION:' . $e("{$f[2]}, " . estados()[$f[3]]), "URL:{$f[6]}", 'END:VEVENT');

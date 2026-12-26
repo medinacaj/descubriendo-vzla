@@ -12,9 +12,13 @@ const load = async (url) => {
   if (!r.ok) throw new Error(url);
   return r.json();
 };
-let data, rows;
+let data, rows, gazetteer;
 try {
-  [data, rows] = await Promise.all([load(root.dataset.geo), load(BASE + "/datos.json")]);
+  [data, rows, gazetteer] = await Promise.all([
+    load(root.dataset.geo),
+    load(BASE + "/datos.json"),
+    load(root.dataset.localidades).catch(() => ({})),
+  ]);
 } catch {
   root.classList.add("sin-mapa");
   return;
@@ -22,8 +26,7 @@ try {
 const T = data.territories,
   bySlug = Object.fromEntries(Object.keys(T).map((k) => [T[k].slug, k])),
   names = JSON.parse(root.dataset.categorias),
-  plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(),
-  towns = new Map(data.cities.map((c) => [plain(c[2]), c[2]]));
+  plain = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 const catalog = rows.map((p) => ({
   id: p.i,
   name: p.n,
@@ -33,10 +36,26 @@ const catalog = rows.map((p) => ({
   category: names[p.c],
   description: p.d,
   tags: (p.x || "").split("|").filter(Boolean),
-  city: towns.get(plain(p.l || "")) || (p.c === "localidades" ? towns.get(plain(p.n)) : undefined),
+  // [longitud, latitud, nombre] del pueblo de referencia, nunca del sitio exacto.
+  spot: gazetteer[p.e + "|" + plain(p.l || (p.c === "localidades" ? p.n : ""))],
   photo: p.f && { src: p.f, alt: p.t || "", author: p.a, sourceUrl: p.o, license: p.k, licenseUrl: p.u },
 }));
-const byId = new Map(catalog.map((p) => [p.id, p])),
+const feasts = JSON.parse(root.dataset.fiestas).map((f) => ({
+  id: "fiesta-" + f.i,
+  feast: f.i,
+  name: f.n,
+  state: bySlug[f.e],
+  region: T[bySlug[f.e]].name,
+  locality: f.l,
+  category: "Fiestas",
+  description: f.d + ". " + (f.z ? "Faltan " + f.z + (f.z === 1 ? " día." : " días.") : "Es ahora."),
+  tags: [],
+  art: BASE + "/assets/arte/fiesta-" + f.i + ".svg",
+  date: f.q,
+  short: f.q.replace(/^(\d+) de (...).*/, "$1 $2"),
+  source: [f.o, f.a],
+}));
+const byId = new Map([...catalog, ...feasts].map((p) => [p.id, p])),
   keys = Object.keys(T).sort((a, b) => T[a].name.localeCompare(T[b].name, "es"));
 const live = (p) => location.origin + BASE + "/lugares/" + p.id + "/";
 const paths = {
@@ -80,6 +99,10 @@ const paths = {
   download: "M3 16v5h18v-5M12 2v13m-5-5 5 5 5-5",
   link: "M10 6H4v14h14v-6M13 3h8v8m0-8L10 14",
   check: "m4 12 5 5L20 6",
+  play: "M7 4v16l13-8Z",
+  pause: "M8 5v14M16 5v14",
+  party: "m3 21 5-13 8 8ZM13 3q3 2 1 5m3 4q3-2 5 1M18 5v.1M21 8v.1M9 3v.1",
+  calendar: "M4 6h16v15H4ZM4 11h16M8 3v5m8-5v5",
 };
 function icon(k) {
   return (
@@ -103,7 +126,9 @@ const norm = (s) =>
     .toLowerCase()
     .trim();
 const nplaces = (n) => n + (n === 1 ? " lugar" : " lugares"),
-  pic = (p, size = 480) => p.photo.src.replace("-480.webp", "-" + size + ".webp");
+  noun = (n) => (feastMode() ? n + (n === 1 ? " fiesta" : " fiestas") : nplaces(n)),
+  feastMode = () => themes[mode][2] === "fiestas",
+  pic = (p, size = 480) => p.art || p.photo.src.replace("-480.webp", "-" + size + ".webp");
 const link = (url, label, cl = "") =>
   '<a class="' +
   cl +
@@ -114,6 +139,7 @@ const link = (url, label, cl = "") =>
   "</a>";
 const themes = [
   ["Todo", "compass", "", "#b34219"],
+  ["Fiestas", "party", "fiestas", "#a5360f"],
   ["Playas", "beach", "playas", "#007d94"],
   ["Montañas", "hills", "montanas", "#38736f"],
   ["Parques", "leaf", "parques", "#388140"],
@@ -132,9 +158,11 @@ const ic = (k) =>
     "Negocios y servicios": "shop",
     Localidades: "town",
     Gastronomía: "fork",
+    Fiestas: "party",
   })[k];
 let mode = 0,
   area = "",
+  town = "",
   onlyPhotos = false,
   at = 0,
   matched = [],
@@ -161,7 +189,7 @@ const opts = {
   water: true,
   airports: false,
 };
-let toastTimer, noticeTimer;
+let toastTimer, noticeTimer, tour = null;
 function toast(s) {
   $("toast").textContent = s;
   clearTimeout(toastTimer);
@@ -175,6 +203,8 @@ function notify(s) {
 }
 function credit(p) {
   let f = p.photo;
+  if (p.art)
+    return '<div class="credit">Ilustración. Fuente de la fecha: ' + link(p.source[0], txt(p.source[1])) + "</div>";
   if (!f) return "";
   return (
     '<div class="credit">Foto de ' +
@@ -191,13 +221,13 @@ function item(p, act = "show", note = "") {
     '="' +
     p.id +
     '">' +
-    (p.photo
+    (p.photo || p.art
       ? '<img loading="lazy" class="thumb" src="' + pic(p) + '" alt="">'
       : '<i class="thumb">' + icon(ic(p.category)) + "</i>") +
     "<span>" +
     txt(p.name) +
     "<small>" +
-    txt(note || p.region + " · " + p.category) +
+    txt(note || p.region + " · " + (p.date || p.category)) +
     "</small></span>" +
     icon("right") +
     "</button>"
@@ -206,20 +236,27 @@ function item(p, act = "show", note = "") {
 function updateFilters(focus = "", move = false) {
   const tag = themes[mode][2],
     words = norm(needle).split(/\s+/).filter(Boolean);
-  pool = catalog.filter(
+  if (!area) town = "";
+  pool = (feastMode() ? feasts : catalog).filter(
     (p) =>
-      (!tag || p.category === tag || p.tags.includes(tag)) &&
-      (!onlyPhotos || p.photo) &&
+      (!tag || p.feast || p.category === tag || p.tags.includes(tag)) &&
+      (!onlyPhotos || p.photo || p.art) &&
       words.every((w) => p.search.includes(w)),
   );
   groups = Object.fromEntries(
     keys.map((k) => [k, pool.filter((p) => p.state === k)]),
   );
-  matched = area ? groups[area] : pool;
+  if (town && !groups[area].some((p) => p.spot?.[2] === town)) town = "";
+  matched = town
+    ? groups[area].filter((p) => p.spot?.[2] === town)
+    : area
+      ? groups[area]
+      : pool;
   at = Math.max(
     0,
     matched.findIndex((p) => p.id === focus),
   );
+  $("photos").hidden = feastMode();
   $("zoneName").textContent = area ? T[area].name : "Toda Venezuela";
   $("choose").classList.toggle("selected", !!area);
   $("photos").setAttribute("aria-pressed", onlyPhotos);
@@ -230,28 +267,55 @@ function updateFilters(focus = "", move = false) {
       b.setAttribute("aria-pressed", mode === i);
     });
   $("title").textContent = area
-    ? T[area].name
+    ? town || T[area].name
     : needle
       ? "Resultados"
       : mode
         ? themes[mode][0]
         : "Explora Venezuela";
   $("kicker").textContent =
-    area && mode ? themes[mode][0] : "Descubriendo Venezuela";
+    [town && T[area].name, area && mode && themes[mode][0]]
+      .filter(Boolean)
+      .join(" · ") || "Descubriendo Venezuela";
   const regions = new Set(matched.map((p) => p.region));
   $("count").textContent =
-    nplaces(matched.length) +
+    noun(matched.length) +
     (area || !regions.size
       ? ""
       : " en " +
         regions.size +
         (regions.size === 1 ? " territorio" : " territorios"));
-  $("seeResults").innerHTML = nplaces(matched.length) + icon("down");
+  $("seeResults").innerHTML = noun(matched.length) + icon("down");
   renderDetail();
+  buildSummary();
   buildZones();
   remember();
   if (move && flat) fitArea(area);
   else redraw();
+}
+// Qué hay en el territorio elegido, y su fiesta. Cada cifra es también un filtro.
+function buildSummary() {
+  const box = $("resumen");
+  box.hidden = !area;
+  if (!area) return;
+  const all = catalog.filter((p) => p.state === area);
+  box.innerHTML =
+    themes
+      .map(([name, i, tag, tint], j) => {
+        const n = all.filter((p) => p.category === tag).length;
+        return n
+          ? '<button data-only="' + (mode === j ? 0 : j) + '" aria-pressed="' + (mode === j) + '" style="--tint:' + tint + '" title="' + name + '" aria-label="' + name + ", " + nplaces(n) + '">' + icon(i) + n + "</button>"
+          : "";
+      })
+      .join("") +
+    feasts
+      .filter((f) => f.state === area)
+      .map(
+        (f) =>
+          '<button data-only="' + themes.findIndex((x) => x[2] === "fiestas") + '" aria-pressed="' + feastMode() + '" style="--tint:#a5360f">' + icon("party") + txt(f.name + " · " + f.short) + "</button>",
+      )
+      .join("") +
+    (town ? '<button data-town="">' + icon("x") + "Salir de " + txt(town) + "</button>" : "");
 }
 // El contorno corresponde a toda la entidad y nunca suplanta la foto del destino.
 function silhouette(k) {
@@ -275,6 +339,7 @@ function silhouette(k) {
 }
 function renderDetail() {
   $("scroll").scrollTop = 0;
+  if (wide()) $("results").scrollTop = 0;
   const p = matched[at];
   $("other").replaceChildren();
   document.querySelector(".more").hidden = matched.length < 2;
@@ -288,12 +353,12 @@ function renderDetail() {
     summary = summary.slice(0, 200).replace(/\s+\S*$/, "") + "…";
   $("detail").innerHTML =
     '<article><div class="cover">' +
-    (p.photo
-      ? '<img alt="' + txt(p.photo.alt) + '" src="' + pic(p,800) + '">'
+    (p.photo || p.art
+      ? '<img alt="' + txt(p.photo?.alt || "") + '" src="' + pic(p, 800) + '">'
       : silhouette(p.state)) +
     '<div class="coverTools"><span class="tag">' +
     icon(ic(p.category)) +
-    txt(p.category) +
+    txt(p.art ? p.date : p.category) +
     "</span>" +
     (p.photo
       ? '<button class="square" data-photo="' +
@@ -303,7 +368,7 @@ function renderDetail() {
         "</button>"
       : "") +
     '</div><div class="coverName">' +
-    (p.photo
+    (p.photo || p.art
       ? ""
       : '<span class="missing">' +
         icon("camera") +
@@ -322,8 +387,8 @@ function renderDetail() {
     "<p>" +
     txt(summary) +
     '</p><div class="btns"><a class="btn" href="' +
-    live(p) +
-    '">Ver ficha ' +
+    (p.art ? BASE + "/calendario/#" + p.feast : live(p)) +
+    '">' + (p.art ? "Ver en el calendario " : "Ver ficha ") +
     icon("arrow") +
     "</a>" +
     (matched.length > 1
@@ -360,10 +425,10 @@ function setFocus(p) {
     if ((!area && view.z > 1.4) || (area && view.z >= 5.9)) fitArea(p.state);
     else redraw();
   }
-  if (root.classList.contains("wide")) expand();
 }
 function clearFields() {
   mode = 0;
+  town = "";
   area = needle = $("query").value = "";
   onlyPhotos = false;
   $("themes").scrollLeft = 0;
@@ -378,8 +443,8 @@ function choose(k) {
   closeTools();
   if (!flat) setGlobe(false);
   area = k;
+  town = "";
   updateFilters("", true);
-  if (root.classList.contains("wide")) expand();
 }
 function buildZones() {
   $("zones").innerHTML = ["", ...keys]
@@ -392,7 +457,7 @@ function buildZones() {
         '">' +
         txt(k ? T[k].name : "Toda Venezuela") +
         "<small>" +
-        nplaces(k ? groups[k].length : pool.length) +
+        noun(k ? groups[k].length : pool.length) +
         "</small></button>",
     )
     .join("");
@@ -521,14 +586,16 @@ function photo(p) {
 function about() {
   panel(
     "Acerca del mapa",
-    "<p>Toca una postal o una cifra para filtrar la guía. Las postales y las cifras representan territorios completos, no la ubicación de cada lugar. El doble aro agrupa territorios vecinos: tócalo para separarlos.</p>" +
+    "<p>Toca una postal o una cifra para filtrar la guía. Las postales y las cifras del país representan territorios completos. Dentro de un estado señalan el pueblo de referencia, no la ubicación exacta de cada lugar. El doble aro agrupa territorios vecinos: tócalo para separarlos.</p>" +
       '<p class="note">Es un mapa de referencia, sin datos en directo, y no delimita fronteras oficiales. Verifica el acceso y los servicios antes de viajar.</p><h3>Origen de los datos</h3><ul><li>' +
       link("https://www.naturalearthdata.com/", "Natural Earth") +
       ": límites, ríos, embalses, ciudades y cuatro aeropuertos.</li><li>" +
       link("https://github.com/matplotlib/basemap", "Basemap") +
       ": relieve sombreado y Blue Marble de la NASA, con recortes y color adaptados.</li><li>" +
       link(ASSETS + "LICENCIAS.txt", "Licencias de Basemap y DM Sans") +
-      ".</li></ul>",
+      ".</li><li>" +
+      link("https://www.geonames.org/", "GeoNames") +
+      ", CC BY 4.0: coordenadas de los pueblos.</li></ul>",
     "info",
   );
 }
@@ -539,16 +606,19 @@ function expand() {
   $("expand").title = on ? "Cerrar mapa ampliado" : "Ampliar el mapa";
   $("expand").setAttribute("aria-label", $("expand").title);
   document.querySelector(".cabeza").inert = $("themes").inert = on;
+  stopTour();
+  measure();
 }
 function showList(on) {
   root.classList.toggle("list-closed", !on);
   $("fold").setAttribute("aria-expanded", on);
+  if (width) measure();
   $("fold").title = on ? "Ocultar fichas" : "Mostrar fichas";
   $("fold").setAttribute("aria-label", $("fold").title);
 }
 // Clima, compartir y accesos al territorio de la ficha visible.
 function extras(p) {
-  const town = p.locality || p.city || p.region,
+  const town = p.locality || p.spot?.[2] || p.region,
     slug = T[p.state].slug;
   const stays = catalog.some(
     (q) => q.state === p.state && q.category === "Hospedaje",
@@ -563,9 +633,8 @@ function extras(p) {
         ),
       "Clima en " + txt(town) + " ↗",
     ) +
-    '<button data-share="' +
-    p.id +
-    '">Compartir</button></div><div class="areaLinks"><a href="' +
+    (p.art ? "" : '<button data-share="' + p.id + '">Compartir</button>') +
+    '</div><div class="areaLinks"><a href="' +
     BASE +
     "/regiones/" +
     slug +
@@ -602,15 +671,11 @@ function nearby() {
     ({ coords: c }) => {
       $("mapNote").hidden = true;
       const cos = Math.cos((c.latitude * Math.PI) / 180);
-      const km = new Map(
-        data.cities.map(([lon, lat, name]) => [
-          name,
-          111.2 * Math.hypot(lat - c.latitude, (lon - c.longitude) * cos),
-        ]),
-      );
+      const km = (p) =>
+        111.2 * Math.hypot(p.spot[1] - c.latitude, (p.spot[0] - c.longitude) * cos);
       const close = catalog
-        .filter((p) => p.city && km.get(p.city) <= 120)
-        .sort((a, b) => km.get(a.city) - km.get(b.city))
+        .filter((p) => p.spot && km(p) <= 120)
+        .sort((a, b) => km(a) - km(b))
         .slice(0, 12);
       const k = territoryAt(c.longitude, c.latitude);
       if (!k && !close.length) {
@@ -625,7 +690,7 @@ function nearby() {
           "<p>Distancia aproximada en línea recta hasta la localidad de referencia. El lugar puede estar más lejos.</p>" +
             close
               .map((p) =>
-                item(p, "show", p.city + " · " + Math.max(1, Math.round(km.get(p.city))) + " km"),
+                item(p, "show", p.spot[2] + " · " + Math.max(1, Math.round(km(p))) + " km"),
               )
               .join(""),
           "near",
@@ -653,7 +718,7 @@ function recall() {
   mode = Math.max(0, themes.findIndex(([n]) => norm(n) === q.get("ver")));
 }
 function start() {
-  for (let p of catalog)
+  for (let p of byId.values())
     p.search = norm(
       [p.name, p.locality, p.region, p.category, ...p.tags]
         .filter(Boolean)
@@ -681,7 +746,12 @@ function start() {
     if (!b) return;
     mode = +b.dataset.mode;
     closeTools();
-    updateFilters();
+    stopTour();
+    if (feastMode()) {
+      area = town = needle = $("query").value = "";
+      onlyPhotos = false;
+    }
+    updateFilters("", feastMode());
     b.scrollIntoView({ block: "nearest", inline: "nearest" });
   };
   $("layers").onclick = () => {
@@ -709,8 +779,9 @@ function start() {
     e.preventDefault();
     closeTools();
     $("query").blur();
-    if (mobile.matches) $("results").scrollIntoView();
+    if (mobile.matches && !wide()) $("results").scrollIntoView();
   };
+  $("tour").onclick = () => (tour ? stopTour() : startTour());
   $("query").onkeydown = (e) => {
     if (e.key === "ArrowDown") {
       $("suggest").querySelector("button")?.focus();
@@ -726,13 +797,12 @@ function start() {
   for (const id of ["pins", "suggest", "surprise", "zones"])
     $(id).addEventListener("click", () => showList(true));
   $("seeResults").onclick = () => {
-    if (root.classList.contains("wide")) expand();
     $("results").scrollIntoView({ block: "start" });
   };
   $("toMap").onclick = () => $("chart").scrollIntoView({ block: "center" });
   $("all").onclick = () =>
     panel(
-      "Lista · " + nplaces(matched.length),
+      "Lista · " + noun(matched.length),
       matched.map((p) => item(p, "show")).join(""),
       "all",
     );
@@ -741,6 +811,7 @@ function start() {
       toast("Sin coincidencias. Cambia los filtros para explorar.");
       return;
     }
+    stopTour();
     const candidates = matched.filter((p) => p !== matched[at]);
     const options = candidates.some((p) => p.photo)
       ? candidates.filter((p) => p.photo)
@@ -748,7 +819,7 @@ function start() {
     if (!options.length) return;
     const p = options[Math.floor(Math.random() * options.length)];
     setFocus(p);
-    if (mobile.matches) $("results").scrollIntoView();
+    if (mobile.matches && !wide()) $("results").scrollIntoView();
   };
   $("close").onclick = () => modal.close();
   modal.addEventListener("click", (e) => {
@@ -773,6 +844,7 @@ function start() {
         closeTools();
         return;
       }
+      if (tour) return stopTour();
       if (root.classList.contains("wide")) expand();
     }
     if (e.key === "/" && !e.ctrlKey && !e.metaKey && e.target !== $("query")) {
@@ -784,12 +856,20 @@ function start() {
     const b = e.target.closest("button");
     if (!b?.closest(".atlas")) return;
     const a = b.dataset;
+    if (tour && !b.closest("#parada,#tour")) stopTour();
+    if (a.parada) stepTour(a.parada);
+    if (a.only) {
+      mode = Number(a.only);
+      if (feastMode()) town = "";
+      updateFilters();
+    }
+    if (a.town !== undefined) pickTown(a.town);
     if (a.photo) photo(byId.get(a.photo));
     if (a.share) share(byId.get(a.share), b);
     if (a.show) {
       modal.close();
       setFocus(byId.get(a.show));
-      if (mobile.matches) $("results").scrollIntoView();
+      if (mobile.matches && !wide()) $("results").scrollIntoView();
     }
     if (a.shift) {
       const i = (at + Number(a.shift) + matched.length) % matched.length;
@@ -809,8 +889,8 @@ function start() {
       needle = $("query").value = "";
       area = p.state;
       updateFilters(p.id, true);
-      if (p.city) focusCity(p.city);
-      if (mobile.matches) $("results").scrollIntoView();
+      if (p.spot) focusSpot(p.spot);
+      if (mobile.matches && !wide()) $("results").scrollIntoView();
     }
     if (a.style) {
       background = a.style;
@@ -987,10 +1067,16 @@ function colorize(im) {
 }
 // La barra de búsqueda ocupa la parte alta del mapa en pantallas anchas.
 const drop = () => (width < 530 ? 4 : 20);
+// En pantalla completa la ficha flota sobre el mapa: el encuadre usa solo la parte libre.
+const wide = () => root.classList.contains("wide"),
+  side = () => (wide() && !mobile.matches && !root.classList.contains("list-closed") ? 416 : 0),
+  low = () => (wide() && mobile.matches ? Math.round(height * 0.42) : 0),
+  midX = () => (width - side()) / 2,
+  midY = () => (height - low() - (tour ? 110 : 0)) / 2;
 function baseScale() {
   return Math.min(
-    (width - (width < 500 ? 25 : 55)) / 14.25,
-    (height - (height < 470 ? 69 : 104)) / 12.2,
+    (width - side() - (width < 500 ? 25 : 55)) / 14.25,
+    (height - low() - (height < 470 ? 69 : 104)) / 12.2,
   );
 }
 function measure() {
@@ -1019,8 +1105,8 @@ function placeView() {
     hh = height / (2 * s);
   view.lon = hw > 22 ? home.lon : clip(view.lon, -89 + hw, -44 - hw);
   view.lat = hh > 18 ? home.lat : clip(view.lat, -12 + hh, 25 - hh);
-  ox = width / 2 - view.lon * s;
-  oy = height / 2 + view.lat * s + drop();
+  ox = midX() - view.lon * s;
+  oy = midY() + view.lat * s + drop();
 }
 function drawMap() {
   placeView();
@@ -1098,14 +1184,15 @@ function drawMap() {
   const tiny = width < 530;
   areas.push(
     tiny ? [0, 0, 268, 51] : [0, 0, width, 66],
-    [width - 64, 0, width, 70],
-    [width - 62, height - 190, width, height],
-    [0, height - (tiny ? 77 : 91), tiny ? width : 226, height],
+    [width - side() - 64, 0, width, 70],
+    [width - side() - 62, height - low() - 190, width, height],
+    [0, height - low(), width, height],
+    ...(side() ? [[width - side(), 0, width, height]] : []),
+    [0, height - low() - (tiny ? 77 : 91), tiny ? width : 360, height],
   );
-  const town = opts.cities && area && view.z >= 5.9 && matched[at]?.city;
-  if (town) {
-    const city = data.cities.find((c) => c[2] === town);
-    const [x, y] = point(city[0], city[1]);
+  const spot = !area && view.z >= 5.9 && matched[at]?.spot;
+  if (spot) {
+    const [x, y] = point(...spot);
     if (x >= 0 && y >= 0 && x < width && y < height) {
       ctx.save();
       ctx.strokeStyle = "#ab3a0b";
@@ -1114,7 +1201,7 @@ function drawMap() {
       ctx.arc(x, y, 7, 0, 2 * Math.PI);
       ctx.stroke();
       ctx.restore();
-      paintText("Localidad · " + town, x, y - 21, 13, "#9c3510", true);
+      paintText("Localidad · " + spot[2], x, y - 21, 13, "#9c3510", true);
       areas.push([x - 12, y - 12, x + 12, y + 12]);
     }
   }
@@ -1151,7 +1238,7 @@ function drawMap() {
       ctx.arc(x, y, rank < 6 ? 2.2 : 1.4, 0, Math.PI * 2);
       ctx.fill();
       if (
-        name === town ||
+        used.has(norm(name)) ||
         (view.z < 1.5 && rank > 6) ||
         (view.z < 2 && rank > 8)
       )
@@ -1198,7 +1285,86 @@ function paintText(t, x, y, sz, color, bold) {
   ctx.fillText(t, x, y);
   return true;
 }
-let stacks = {};
+let stacks = {},
+  used = new Set();
+const townPins = [];
+// Pueblos del territorio elegido. Las fichas sin pueblo indicado siguen contadas en el territorio.
+function drawTowns() {
+  used = new Set();
+  const spots = new Map();
+  if (area && !feastMode() && s > 45)
+    for (const p of groups[area])
+      if (p.spot) spots.set(p.spot[2], [...(spots.get(p.spot[2]) || []), p]);
+  const list = [...spots].sort((a, b) => (b[0] === town) - (a[0] === town) || b[1].length - a[1].length);
+  let i = 0;
+  const labels = [];
+  for (const [name, places] of list) {
+    const [x, y] = point(...places[0].spot),
+      sel = name === town;
+    const src = (sel && matched[at]?.photo && matched[at]) || places.find((p) => p.photo);
+    const r = src ? (sel ? 27 : 21) : sel ? 17 : 14;
+    if (x < r || y < r || x > width - r || y > height - 25 - r) continue;
+    const pos = free(x, y, r + 5, 80);
+    if (!pos) continue;
+    areas.push([pos[0] - r - 5, pos[1] - r - 5, pos[0] + r + 5, pos[1] + r + 5]);
+    lead(x, y, pos, r);
+    const b = townPins[i] || (townPins[i] = pins.appendChild(document.createElement("button")));
+    i++;
+    b.type = "button";
+    b.hidden = false;
+    b.dataset.town = sel ? "" : name;
+    const ident = (src?.id || "_") + ":" + places.length;
+    if (b.dataset.ident !== ident) {
+      b.dataset.ident = ident;
+      b.innerHTML = (src ? '<img src="' + pic(src) + '" alt="">' : "") + "<b>" + places.length + "</b>";
+    }
+    b.className = "marker town" + (src ? " photo" : "") + (sel ? " chosen" : "");
+    b.style.cssText = "left:" + pos[0] + "px;top:" + pos[1] + "px;width:" + r * 2 + "px;height:" + r * 2 + "px";
+    b.setAttribute("aria-label", name + " · " + nplaces(places.length));
+    b.setAttribute("aria-pressed", String(sel));
+    used.add(norm(name));
+    labels.push([name, ...pos, r, sel]);
+  }
+  for (const b of townPins.slice(i)) b.hidden = true;
+  for (const [name, x, y, r, sel] of labels)
+    paintText(name, x, y + r + 13, sel ? 14 : 12, sel ? "#953310" : "#102b45", true) ||
+      paintText(name, x, y - r - 13, sel ? 14 : 12, sel ? "#953310" : "#102b45", true);
+  return i > 0;
+}
+function pickTown(name) {
+  town = name;
+  updateFilters();
+  const p = town && matched[0];
+  if (p) setView({ lon: p.spot[0], lat: p.spot[1], z: clip(view.z, (54 / base) * 1.6, 12) }, true, 700);
+  else fitArea(area);
+}
+// Busca el hueco libre más cercano para que las postales no se tapen.
+function free(px, py, margin, reach) {
+  for (let l = 0; l < reach; l += 5)
+    for (let j = 0; j < (l ? 20 : 1); j++) {
+      const alpha = (j / 10 - 0.5) * Math.PI,
+        a = px + l * Math.cos(alpha),
+        v = py + l * Math.sin(alpha),
+        r = [a - margin, v - margin, a + margin, v + margin];
+      if (r[0] < 3 || r[1] < 3 || r[2] > width - 3 || r[3] > height - 25 || overlaps(r)) continue;
+      return [a, v];
+    }
+}
+function lead(x, y, [a, v], radius) {
+  if (Math.hypot(a - x, v - y) <= radius + 2) return;
+  ctx.save();
+  ctx.strokeStyle = "#254b5ca6";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(a, v);
+  ctx.stroke();
+  ctx.fillStyle = "#1c4761";
+  ctx.beginPath();
+  ctx.arc(x, y, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
 function drawPins(chosen) {
   const compact = width < 530 || height < 430,
     mid = width < 740 || height < 560,
@@ -1212,7 +1378,8 @@ function drawPins(chosen) {
     s < 21
       ? ["AXMDG", "KUPHE", "LTS", "ORNB"]
       : ["AXMDG", "KUPH", "LTS", "ORN"];
-  if (s < 32)
+  const withTowns = drawTowns();
+  if (s < 32 && !feastMode())
     for (const block of blocks) {
       const members = [...block].filter(
         (k) => groups[k].length && k !== chosen,
@@ -1228,7 +1395,11 @@ function drawPins(chosen) {
       };
       for (const k of members.slice(1)) hidden.add(k);
     }
-  $("legend").textContent = Object.keys(stacks).length
+  $("legend").textContent = feastMode()
+    ? "Próxima fecha por territorio"
+    : withTowns
+    ? "Cifras por pueblo"
+    : Object.keys(stacks).length
     ? "Doble aro · Acercar"
     : "Cifras por territorio";
   order.sort(
@@ -1241,23 +1412,26 @@ function drawPins(chosen) {
   for (const k of order) {
     const b = counts[k],
       stack = stacks[k],
-      places = stack?.items || groups[k];
+      rest = withTowns && k === area,
+      places = stack?.items || (rest ? groups[k].filter((p) => !used.has(norm(p.spot?.[2] || ""))) : groups[k]);
     if (!places.length || hidden.has(k)) {
       b.hidden = true;
       continue;
     }
     let [x, y] = point(...(stack?.center || anchors[k]));
     const sel = chosen === k,
-      src = sel && active?.photo ? active : places.find((p) => p.photo);
+      src = sel && !rest && (active?.photo || active?.art) ? active : places.find((p) => p.photo || p.art);
     if (x < 0 || y < 0 || x > width || y > height) {
       b.hidden = true;
       continue;
     }
     const photo =
       !stack &&
-      opts.photosOnMap &&
+      !rest &&
+      (opts.photosOnMap || src?.art) &&
       src &&
       (sel ||
+        src.art ||
         view.z > 1.75 ||
         focusOrder.indexOf(k) < (compact ? 4 : mid ? 6 : 8));
     const radius = stack
@@ -1329,12 +1503,13 @@ function drawPins(chosen) {
       b.innerHTML =
         (photo ? '<img src="' + pic(src) + '" alt="">' : "") +
         "<b>" +
-        places.length +
+        (places[0].art ? places[0].short : places.length) +
         "</b>";
     }
     b.className =
       "marker" +
       (photo ? " photo" : "") +
+      (photo && src.art ? " feast" : "") +
       (sel ? " chosen" : "") +
       (stack ? " cluster" : "");
     b.style.cssText =
@@ -1349,12 +1524,14 @@ function drawPins(chosen) {
       "px";
     const label = stack
       ? "Acercar " + stack.members.map((i) => T[i].name).join(", ")
-      : T[k].name;
-    b.setAttribute("aria-label", label + " · " + nplaces(places.length));
+      : rest
+        ? T[k].name + ", sin pueblo indicado"
+        : T[k].name;
+    b.setAttribute("aria-label", label + " · " + (places[0].art ? places[0].name + ", " + places[0].date : nplaces(places.length)));
     if (stack) b.removeAttribute("aria-pressed");
     else b.setAttribute("aria-pressed", String(area === k));
     if (!stack && (sel || photo || view.z > 1.5 || !compact))
-      labels.push([T[k].name, a, v, radius, sel, photo]);
+      labels.push([rest ? "Otros lugares" : places[0].art ? places[0].name : T[k].name, a, v, radius, sel, photo]);
   }
   for (let [name, x, y, r, sel, photo] of labels) {
     const size = compact ? 11 : sel ? 15 : photo ? 13 : 12,
@@ -1379,7 +1556,7 @@ function drawPins(chosen) {
     }
   }
 }
-function setView(to, animate = true) {
+function setView(to, animate = true, ms = 620) {
   cancelAnimationFrame(running);
   if (reduced.matches || !animate) {
     Object.assign(view, to);
@@ -1388,16 +1565,21 @@ function setView(to, animate = true) {
   }
   const from = { ...view },
     start = performance.now();
+  // Los trayectos largos se elevan a mitad de camino para no perder la referencia del país.
+  const far = Math.hypot((to.lon - from.lon) || 0, (to.lat - from.lat) || 0) * base * Math.min(from.z, to.z),
+    dip = clip(far / 1800, 0, 0.45);
   function step(now) {
-    const t = 1 - Math.pow(1 - clip((now - start) / 430, 0, 1), 3);
+    const q = clip((now - start) / ms, 0, 1),
+      t = q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
     for (const k in to) view[k] = from[k] + (to[k] - from[k]) * t;
+    if (to.z) view.z = Math.max(1, from.z * Math.pow(to.z / from.z, t) * (1 - dip * Math.sin(Math.PI * t)));
     redraw();
-    if (t < 1) running = requestAnimationFrame(step);
+    if (q < 1) running = requestAnimationFrame(step);
   }
   running = requestAnimationFrame(step);
 }
-function fitArea(k) {
-  if (!k) return setView(home);
+function fitArea(k, share = 0.74, ms) {
+  if (!k) return setView(home, true, ms);
   const p = T[k].rings.flat(),
     xs = p.map((v) => v[0]),
     ys = p.map((v) => v[1]);
@@ -1406,20 +1588,104 @@ function fitArea(k) {
     t = Math.max(...ys),
     b = Math.min(...ys);
   const z = clip(
-    (0.74 * Math.min(width / (r - l), height / (t - b))) / base,
+    (share * Math.min((width - side()) / (r - l), (height - low()) / (t - b))) / base,
     1.45,
     9,
   );
-  setView({ lon: (l + r) / 2, lat: (t + b) / 2, z });
+  setView({ lon: (l + r) / 2, lat: (t + b) / 2, z }, true, ms);
 }
-function focusCity(name) {
-  const city = data.cities.find((x) => x[2] === name);
-  if (!city) return;
-  opts.cities = true;
-  setView({ lon: city[0], lat: city[1], z: 8 });
+function focusSpot([lon, lat, name]) {
+  setView({ lon, lat, z: 8 });
   notify("Referencia de localidad · " + name);
 }
-function zoom(f, x = width / 2, y = height / 2) {
+
+// Recorrido: una parada por territorio con foto, o por fiesta. Se detiene al tocar el mapa.
+function startTour() {
+  if (!flat) setGlobe(false);
+  closeTools();
+  area = town = "";
+  updateFilters();
+  let stops = feastMode()
+    ? matched.slice()
+    : focusOrder.map((k) => groups[k].find((p) => p.photo)).filter(Boolean);
+  if (!stops.length) return toast("No hay fotos para recorrer con estos filtros.");
+  // Cada parada es la más cercana a la anterior, salvo en las fiestas, que van por fecha.
+  if (!feastMode())
+    for (let i = 1; i < stops.length; i++) {
+      const [x, y] = anchors[stops[i - 1].state],
+        d = (p) => Math.hypot(anchors[p.state][0] - x, anchors[p.state][1] - y);
+      stops = [...stops.slice(0, i), ...stops.slice(i).sort((a, b) => d(a) - d(b))];
+    }
+  tour = { stops, i: 0, paused: false };
+  $("tour").setAttribute("aria-pressed", "true");
+  $("tour").innerHTML = icon("x") + "<span>Terminar</span>";
+  showStop();
+}
+function showStop() {
+  clearTimeout(tour.timer);
+  const p = tour.stops[tour.i];
+  at = Math.max(0, matched.indexOf(p));
+  renderDetail();
+  fitArea(p.state, 0.42, 1700);
+  $("parada").hidden = false;
+  $("parada").innerHTML =
+    '<img src="' + pic(p, 800) + '" alt=""><div><small>' + txt(p.art ? p.date : p.region) + "</small><strong>" + txt(p.name) + "</strong><span>" +
+    (p.photo ? "Foto: " + txt(p.photo.author) + " · " + txt(p.photo.license) : txt(p.region)) +
+    '</span></div><div class="mandos"><button class="square" data-parada="-1" aria-label="Parada anterior">' + icon("left") +
+    '</button><button class="square" data-parada="pausa" aria-label="' + (tour.paused ? "Continuar" : "Pausar") + '">' + icon(tour.paused ? "play" : "pause") +
+    '</button><button class="square" data-parada="1" aria-label="Parada siguiente">' + icon("right") + "</button></div>" +
+    '<i class="avance' + (tour.paused ? " quieto" : "") + '"></i><em>' + (tour.i + 1) + " / " + tour.stops.length + "</em>";
+  if (!tour.paused) tour.timer = setTimeout(() => stepTour("1", true), 6500);
+}
+function stepTour(what, auto) {
+  if (!tour) return;
+  if (auto && document.hidden) {
+    tour.timer = setTimeout(() => stepTour("1", true), 2000);
+    return;
+  }
+  if (what === "pausa") tour.paused = !tour.paused;
+  else tour.i = (tour.i + Number(what) + tour.stops.length) % tour.stops.length;
+  if (auto && tour.i === 0) return stopTour(true);
+  showStop();
+  if (!auto) $("parada").querySelector('[data-parada="' + what + '"]').focus({ preventScroll: true });
+}
+function stopTour(back) {
+  if (!tour) return;
+  clearTimeout(tour.timer);
+  tour = null;
+  $("parada").hidden = true;
+  $("tour").setAttribute("aria-pressed", "false");
+  $("tour").innerHTML = icon("play") + "<span>Recorrido</span>";
+  if (back === true) fitArea("");
+}
+// Vista previa del territorio al pasar el ratón sobre su postal.
+function preview(b, k) {
+  const places = groups[k],
+    box = $("preview");
+  if (stacks[k] || tour || k === area || !places?.length) return;
+  const src = places.find((p) => p.photo || p.art);
+  const kinds = themes.filter(([, , tag]) => /^[A-Z]/.test(tag));
+  box.innerHTML =
+    (src ? '<img src="' + pic(src) + '" alt="">' : "") +
+    "<div><strong>" + txt(T[k].name) + "</strong><span>" +
+    txt(src?.art ? src.name + " · " + src.date : (src ? src.name + " y " + (places.length - 1) + " más" : nplaces(places.length))) +
+    "</span>" +
+    (src?.art
+      ? ""
+      : "<p>" + kinds.map(([, i, tag, tint]) => {
+            const n = places.filter((p) => p.category === tag).length;
+            return n ? '<i style="--tint:' + tint + '">' + icon(i) + n + "</i>" : "";
+          }).join("") + "</p>") +
+    "</div>";
+  box.hidden = false;
+  const x = parseFloat(b.style.left),
+    y = parseFloat(b.style.top),
+    r = b.offsetWidth / 2 + 12;
+  const w = box.offsetWidth, h = box.offsetHeight;
+  box.style.left = (x + r + w < width - side() - 8 ? x + r : Math.max(8, x - r - w)) + "px";
+  box.style.top = clip(y - h / 2, 70, height - h - 34) + "px";
+}
+function zoom(f, x = midX(), y = midY()) {
   if (!flat) {
     zoomGlobe(f);
     return;
@@ -1430,8 +1696,8 @@ function zoom(f, x = width / 2, y = height / 2) {
   const delta = (1 / view.z - 1 / z) / base;
   setView(
     {
-      lon: view.lon + (x - width / 2) * delta,
-      lat: view.lat - (y - height / 2 - drop()) * delta,
+      lon: view.lon + (x - midX()) * delta,
+      lat: view.lat - (y - midY() - drop()) * delta,
       z,
     },
     false,
@@ -1459,6 +1725,8 @@ function initMap() {
     b.className = "marker";
     b.onclick = () => {
       showHint();
+      stopTour();
+      $("preview").hidden = true;
       const group = stacks[k];
       if (group) {
         setView({
@@ -1469,8 +1737,17 @@ function initMap() {
         canvas.focus({ preventScroll: true });
       } else choose(k);
     };
-    b.onpointerenter = b.onfocus = () => showHint(b.getAttribute("aria-label"));
-    b.onpointerleave = b.onblur = () => showHint();
+    b.onfocus = () => showHint(b.getAttribute("aria-label"));
+    b.onblur = () => showHint();
+    b.onpointerenter = (e) => {
+      if (e.pointerType !== "mouse") return;
+      if (stacks[k]) showHint(b.getAttribute("aria-label"));
+      else preview(b, k);
+    };
+    b.onpointerleave = () => {
+      showHint();
+      $("preview").hidden = true;
+    };
     counts[k] = b;
     pins.append(b);
   });
@@ -1494,6 +1771,7 @@ function initMap() {
   }
   canvas.onpointerdown = (e) => {
     if (e.button !== 0) return;
+    stopTour();
     cancelAnimationFrame(running);
     if (!pointers.size) dragged = false;
     canvas.setPointerCapture(e.pointerId);
@@ -1636,6 +1914,7 @@ function originGlobe() {
 function setGlobe(on) {
   closeTools();
   showHint();
+  stopTour();
   hover = "";
   flat = !on;
   resetMotion();
@@ -1708,8 +1987,8 @@ function goFromGlobe(x, y) {
   } else originGlobe();
 }
 function drawGlobe() {
-  gx = width / 2;
-  gy = height / 2;
+  gx = midX();
+  gy = midY();
   radius = Math.min(width * 0.44, height * 0.413) * globe.z;
   const sky = ctx.createRadialGradient(
     gx,

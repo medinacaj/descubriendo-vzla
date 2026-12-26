@@ -287,6 +287,7 @@ function panelAjustes(): void {
         }
         if (isset($_POST['copia'])) { copiaSeguridad(); }
         ajuste('sitio', rtrim(enlaceHttps('sitio', 'Dirección') ?? throw new Aviso('Escribe la dirección del sitio.'), '/'));
+        trasladosFeriados($t = is_string($_POST['feriados'] ?? null) ? trim(mb_substr($_POST['feriados'], 0, 2000)) : ''); ajuste('feriados', $t);
         ajuste('indexar', isset($_POST['indexar']) ? '1' : '0');
     }, 'Ajustes guardados.', '/panel/ajustes/');
     vistaPanel('ajustes', ['peso' => filesize(DATOS . '/venezuela.sqlite')], 'Ajustes');

@@ -1,0 +1,3 @@
+<div class="hoja"><h1>Los estados de Venezuela</h1><p class="entrada">23 estados, el Distrito Capital y las Dependencias Federales.</p>
+<ul class="estados"><?php $por = array_column($n, null, 'estado'); foreach (estados() as $k => $x): $e = mapa()['estados'][$k]; [$cx, $cy, $w, $a] = $e['caja'] ?>
+<li><a href="<?= u("/regiones/$k/") ?>"><svg viewBox="<?= implode(' ', [$cx - 4, $cy - 4, $w + 8, $a + 8]) ?>" aria-hidden="true"><path d="<?= $e['d'] ?>"/></svg><strong><?= h($x) ?></strong><span><?= cuenta((int)($por[$k]['n'] ?? 0), 'lugar', 'lugares') ?></span></a></li><?php endforeach ?></ul></div>

@@ -1,0 +1,67 @@
+# Venezuela en el Mapa, versión 2
+
+Versión nueva, escrita desde cero, de la guía. Vive en `v2/` y no modifica el sitio actual: sirve para compararlos antes de decidir.
+
+Es una sola aplicación PHP con SQLite. No necesita Node, compilación, servicios de pago ni línea de comandos en el servidor. Lee el mismo catálogo (`content/places.json`) y conserva fuentes, autores, licencias e identificadores.
+
+## Requisitos
+
+PHP 8.2 o superior con `pdo_sqlite`, `gd` con WebP y `mbstring`. En cPanel se activan en **Select PHP Version**.
+
+## Instalar en cPanel
+
+Instálala primero en un subdominio de prueba, por ejemplo `nueva.tudominio.com`. No la copies sobre el sitio actual.
+
+1. En **Administrador de archivos**, sube `venezuela-v2.zip` a tu carpeta de inicio (`/home/USUARIO/`, fuera de `public_html`) y usa **Extraer**. Queda la carpeta `venezuela/`.
+2. En **Dominios**, crea el subdominio con la raíz del documento `venezuela/public`.
+3. En **Select PHP Version**, elige PHP 8.2 o superior para la cuenta y marca las extensiones anteriores. Comprueba antes que tus otros sitios admiten esa versión.
+4. Abre el subdominio. La primera visita crea la base y carga el catálogo.
+5. Abre `/panel/`. Te pedirá el código guardado en `venezuela/data/CODIGO-DE-ACTIVACION.txt`; ábrelo con el Administrador de archivos, crea tu cuenta y el archivo se borra.
+6. En **Tarifas**, escribe tus precios y datos para transferir. Mientras no existan, se muestra «A convenir».
+7. Comprueba que el sitio abre con HTTPS y que la raíz del documento es `venezuela/public`, no `venezuela`.
+
+Google no indexa el sitio hasta que marques la casilla en **Ajustes**. Así la copia de prueba no compite con la actual.
+
+**Copia de seguridad:** en **Ajustes**, *Descargar copia*. Incluye datos personales: guárdala en privado. La carpeta `data/` contiene todo lo que cambia (base y fotos subidas).
+
+**Actualizar:** reemplaza `app/`, `public/` y `bin/`. No borres `data/`. Las fichas editadas en el panel se conservan.
+
+**Mantenimiento:** se ejecuta con la primera entrada diaria al panel. Si quieres que no dependa de eso, crea un cron diario: `php /home/USUARIO/venezuela/bin/mantenimiento.php`.
+
+## Qué cambia frente a la versión actual
+
+| | Actual | Versión 2 |
+|---|---|---|
+| Tecnología | Sitio generado, panel PHP y aplicación Next con PostGIS | Una aplicación PHP y SQLite |
+| Publicar un cambio | Generar, empaquetar y subir | Botón *Publicar* |
+| Catálogo | Exactamente 313 fichas | Cualquier cantidad |
+| Calidad | Revisión manual | Lista de lo que falta, ordenada por visitas |
+| Anuncios | Solicitud, pago manual y publicación | Lo mismo, más renovación con mensaje listo para WhatsApp, reclamo de fichas y resultados del mes |
+| Fiestas | Contenido editorial | Fechas calculadas cada año y descarga para el calendario |
+| Sin internet | No | Se puede guardar un estado completo |
+
+Se mantienen las decisiones vigentes: sin pasarela de pago, conciliación bancaria a mano, publicación como paso separado, máximo tres anuncios por espacio con la etiqueta *Publicidad*, pago directo al hospedaje, retención de datos de contacto por 90 días y ningún planificador personal.
+
+## Qué falta antes de reemplazar el sitio actual
+
+- **Pasar los datos de producción.** Ediciones, solicitudes y reservas del sitio actual están en su propia base SQLite. Esta versión parte del catálogo del repositorio; no se han migrado.
+- **Probarla en el servidor real.** Se probó con PHP en desarrollo, no con LiteSpeed ni Apache.
+- **Contenido.** 200 fichas no tienen foto, 142 tienen una descripción muy corta y 10 no tienen consultada su fuente primaria. El panel las lista.
+- **Mapa.** Igual que el actual, no dibuja la Guayana Esequiba como zona en reclamación. Es una decisión editorial pendiente.
+- **Avisos.** No envía correos; los pendientes aparecen al entrar al panel.
+
+## Desarrollo
+
+```sh
+php -S localhost:8080 -t v2/public v2/public/index.php   # usa las fotos de docs/media
+php v2/pruebas/reglas.php                                 # reglas de negocio
+node v2/pruebas/recorrido.cjs                             # recorridos; requiere Playwright y axe-core
+php v2/bin/empaquetar.php                                 # crea v2/venezuela-v2.zip
+php v2/bin/mapa.php                                       # regenera el mapa simplificado
+```
+
+Las pruebas crean y borran su propia base. `VEM_DATOS` cambia la carpeta de datos.
+
+`app/` contiene la lógica (`catalogo`, `comercio`, `reservas`), las rutas y las vistas. `public/` es lo único accesible desde la web.
+
+Tipografía Archivo, licencia SIL OFL (`public/assets/ARCHIVO-OFL.txt`). Mapa: Natural Earth, dominio público.

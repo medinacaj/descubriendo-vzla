@@ -57,3 +57,7 @@ Las solicitudes de reserva conservan la cotización original. Al confirmar, si e
 ## Atlas de viaje · 15 de diciembre de 2026
 
 Se autorizó publicar la experiencia con la identidad clara de Venezuela en el Mapa. El atlas ofrece relieve y vista natural. Se eliminó la opción nocturna y se mantuvo el mapa por estados en su dirección anterior. Los marcadores representan agregaciones territoriales. Las ubicaciones de referencia se deducen exclusivamente de nombres de localidades y no sitúan el acceso de establecimientos o parques. No se incluyen datos en directo ni credenciales de proveedores.
+
+## Versión 2 en paralelo · 26 de diciembre de 2026
+
+La versión de `v2/` se compara con la actual antes de cualquier sustitución. Usa una sola aplicación PHP con SQLite para reducir el mantenimiento en cPanel. Mantiene pago manual, conciliación bancaria, publicación separada, máximo tres anuncios por espacio y ausencia de planificador personal. No se indexa hasta que el propietario lo active. Queda pendiente su decisión sobre cómo representar la Guayana Esequiba.

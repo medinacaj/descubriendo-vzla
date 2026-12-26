@@ -38,7 +38,7 @@ Google no indexa el sitio hasta que marques la casilla en **Ajustes**. Así la c
 | Publicar un cambio | Generar, empaquetar y subir | Botón *Publicar* |
 | Diseño | Atlas con relieve, postales, capas y globo | El mismo, en todas las páginas |
 | Mapa | Postales por estado | Además: pueblos dentro del estado, fiestas con su fecha, recorrido automático, pantalla completa con la ficha al lado, resumen por estado y enlace que conserva los filtros |
-| Feriados | No | Feriados nacionales calculados cada año, con los días seguidos que forman |
+| Feriados | No | Feriados nacionales calculados cada año, con los días seguidos que forman, la semana dibujada y el día que conviene pedir |
 | Catálogo | Exactamente 313 fichas | Cualquier cantidad |
 | Calidad | Revisión manual | Lista de lo que falta, ordenada por visitas |
 | Anuncios | Solicitud, pago manual y publicación | Lo mismo, más renovación con mensaje listo para WhatsApp, reclamo de fichas y resultados del mes |
@@ -73,3 +73,13 @@ Las pruebas crean y borran su propia base. `VEM_DATOS` cambia la carpeta de dato
 El mapa de portada parte del diseño y el motor del atlas del sitio actual (`scripts/atlas/`). `bin/atlas.php` extrae de ahí las texturas y la geografía; el estilo está en `atlas.css` y la lógica en `atlas.js`.
 
 Tipografía DM Sans (SIL OFL). Relieve y geografía: Natural Earth y Basemap; globo: Blue Marble de NASA. Coordenadas de pueblos: GeoNames, CC BY 4.0. Licencias en `public/assets/atlas/LICENCIAS.txt`.
+
+## Noticias
+
+La portada muestra seis: primero las vigentes y después las más recientes del archivo, con la etiqueta «Archivo». Cada una lleva la foto de una ficha de la guía, con su autor y licencia, y se presenta como ilustrativa. Las noticias de partida (`NOTICIAS` en `app/catalogo.php` y `content/editorial-highlights.json`) entran una sola vez. Si alguien borra una en el panel, no vuelve al actualizar.
+
+**Automáticas.** `bin/noticias.php` lee los canales RSS de los medios de `CANALES` (`app/noticias.php`), elige las que tratan de turismo en Venezuela y guarda título, extracto de hasta 200 caracteres y enlace. Nunca copia el artículo ni sus fotos. Descarta sucesos, repetidas y lo que tenga más de 15 días, y admite tres por medio y día. Cron recomendado, cada cuatro horas:
+
+    15 */4 * * * php /home/USUARIO/venezuela/bin/noticias.php >/dev/null
+
+`php bin/noticias.php --prueba` muestra qué elegiría sin guardar nada. En el panel se puede ocultar una noticia, pausar un medio y ver cuál falla.

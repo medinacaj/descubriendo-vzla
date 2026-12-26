@@ -54,7 +54,7 @@ function db(): PDO {
     if (!is_dir(DATOS)) mkdir(DATOS, 0700, true);
     $db = new PDO('sqlite:' . DATOS . '/venezuela.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
     $db->exec('PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;');
-    $esquema = md5(implode('|', array_map(fn($f) => filesize($f) . filemtime($f), [__DIR__ . '/esquema.sql', fuente('places.json')])));
+    $esquema = md5(implode('|', array_map(fn($f) => filesize($f) . filemtime($f), [__DIR__ . '/esquema.sql', __DIR__ . '/catalogo.php', fuente('places.json')])));
     $hay = (bool)$db->query("SELECT 1 FROM sqlite_master WHERE name='ajustes'")->fetch();
     if (!$hay || $db->query("SELECT valor FROM ajustes WHERE clave='esquema'")->fetchColumn() !== $esquema) {
         $db->exec('PRAGMA journal_mode=WAL');
@@ -215,7 +215,7 @@ function pagina(string $vista, array $v = [], array $p = []): void {
 function svg(string $n): string {
     static $i = [
         'cama' => 'M2 5v15m20 0v-6H2m8 0V8h8q4 0 4 4v2M8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0', 'megafono' => 'M3 9h5l11-5v15L8 14H3zM8 9v5m-3 0 2 6h3l-2-6m14-5v5',
-        'buscar' => 'M17 17l4 4M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0', 'flecha' => 'M4 12h16m-6-6 6 6-6 6', 'cerrar' => 'M6 6l12 12M18 6 6 18',
+        'buscar' => 'M17 17l4 4M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0', 'flecha' => 'M4 12h16m-6-6 6 6-6 6', 'cerrar' => 'M6 6l12 12M18 6 6 18', 'visto' => 'M5 12.5l4.5 4.5L19 7.5',
         'cerca' => 'M12 2v4m0 12v4M2 12h4m12 0h4M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0', 'bajar' => 'M12 3v12m-5-5 5 5 5-5M4 20h16',
         'compartir' => 'M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2', 'menu' => 'M4 7h16M4 12h16M4 17h16', 'estrella' => 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z',
     ];

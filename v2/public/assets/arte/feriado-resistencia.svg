@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 160" width="360" height="160" preserveAspectRatio="xMidYMid slice">
+ <path fill="#cfe8c4" d="M0 0H360V160H0Z"/><circle cx="212" cy="94" r="80" fill="#fff7ce" opacity=".77"/>
+ <path fill="#5da577" d="M0 96Q65 52 147 107T295 85L360 59V160H0Z"/>
+ <path fill="#15455c" opacity=".26" d="M0 115Q52 81 110 121T271 110T360 103V160H0Z"/>
+ <g transform="translate(212 92)"><path fill="#a9693f" d="M-50 8H50V56H-50Z"/><path stroke="#7d4a2b" stroke-width="3" d="M-38 10V56M-26 10V56M26 10V56M38 10V56"/><path fill="#4c2c22" d="M-13 56V26Q0 12 13 26V56Z"/>
+ <path fill="#d9a04c" d="M-78 16Q-30-20-6-80H6Q30-20 78 16Q0 32-78 16Z"/><path fill="none" stroke="#b27a30" stroke-width="3" d="M-52-6Q0 12 52-6M-32-28Q0-14 32-28M-17-50Q0-42 17-50M0-78V22M-6-70Q-20-14-42 18M6-70Q20-14 42 18"/><path fill="#8a4b2c" d="M-9-84H9L6-74H-6Z"/></g>
+ <g fill="#2d7f55"><path d="M96 142Q90 104 112 92Q118 120 104 144ZM106 144Q118 112 138 114Q134 138 112 148ZM328 140Q334 104 312 90Q306 120 320 144ZM318 144Q306 112 288 116Q292 138 312 148Z"/></g></svg>

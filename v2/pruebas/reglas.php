@@ -4,7 +4,7 @@ $dir = sys_get_temp_dir() . '/vem-' . bin2hex(random_bytes(4));
 putenv("VEM_DATOS=$dir");
 define('PUBLICO', dirname(__DIR__) . '/public');
 $_SERVER['REMOTE_ADDR'] = '192.0.2.1';
-foreach (['nucleo', 'catalogo', 'comercio', 'reservas'] as $m) require_once dirname(__DIR__) . "/app/$m.php";
+foreach (['nucleo', 'catalogo', 'comercio', 'reservas', 'noticias'] as $m) require_once dirname(__DIR__) . "/app/$m.php";
 $n = 0; $mal = 0;
 function ok(bool $c, string $t): void { global $n, $mal; $n++; if (!$c) { $mal++; echo "FALLA  $t\n"; } }
 function falla(callable $f, string $parte, string $t): void { try { $f(); ok(false, "$t (no falló)"); } catch (Aviso $e) { ok(str_contains($e->getMessage(), $parte), "$t: {$e->getMessage()}"); } }
@@ -35,6 +35,9 @@ $d = proximosDescansos('2026-12-26');
 ok($d[0]['desde'] === '2026-12-24' && $d[1]['desde'] === '2026-12-31' && $d[1]['hasta'] === '2027-01-03' && $d[1]['dias'] === 4 && count($d[1]['feriados']) === 2, 'une fin de año y año nuevo');
 $j = array_values(array_filter($d, fn($x) => isset($x['feriados']['2027-06-24'])))[0];
 ok($j['dias'] === 1 && $j['puente'] === 4, 'puente con un día libre');
+ok($j['pide'] === '2027-06-25' && $j['puente'] === 4 && semanaDescanso($j) === ['2027-06-23' => '', '2027-06-24' => 'feriado', '2027-06-25' => 'pide', '2027-06-26' => 'libre', '2027-06-27' => 'libre', '2027-06-28' => '', '2027-06-29' => ''], 'la semana señala el día que conviene pedir');
+foreach (feriados(2028) as $x) ok(isset(ARTE_FERIADOS[$x]) && is_file(__DIR__ . '/../public/assets/arte/feriado-' . ARTE_FERIADOS[$x][0] . '.svg'), "ilustración de $x");
+foreach (proximosDescansos('2026-12-26', 60) as $x) ok(count(array_keys(semanaDescanso($x), 'feriado')) === count($x['feriados']) && count(semanaDescanso($x)) >= 7, 'semana del ' . $x['desde']);
 ajuste('feriados', '2027-06-24 2027-06-25'); ok(isset(feriados(2027)['2027-06-25']) && !isset(feriados(2027)['2027-06-24']), 'traslado de un feriado'); ajuste('feriados', '');
 falla(fn() => trasladosFeriados('2027-06-31 2027-07-01'), 'cambio de feriado', 'fecha imposible');
 ok(proximasFiestas('2027-02-09')[0]['id'] === 'carnaval' && proximasFiestas('2026-12-26')[0]['desde'] === '2027-01-14', 'próxima fiesta');
@@ -89,6 +92,29 @@ mantenimiento();
 ok(reservaDe($r4, $admin)['estado'] === 'vencida', 'la solicitud vence a las 24 horas');
 ok(anuncio($viejo)['estado'] === 'vencido' && anuncio($viejo)['contacto'] === null, 'borra el contacto antiguo'); ok(anuncio($vigente)['contacto'] !== null, 'conserva el contacto de un anuncio visible');
 ok(valor("SELECT count(*) FROM bandeja WHERE contacto IS NULL AND estado='aprobado'") === 1, 'la opinión publicada queda sin contacto');
+
+// Noticias: base publicada antes de tener foto y tema
+q("DELETE FROM ajustes WHERE clave='noticias_importadas'"); q("DELETE FROM noticias WHERE fecha>'2026-12-01'");
+foreach (['categoria', 'lugar', 'canal', 'oculta'] as $k) db()->exec("ALTER TABLE noticias DROP COLUMN $k");
+importarNoticias();
+ok(!valor("SELECT 1 FROM noticias WHERE lugar='' OR categoria=''"), 'las noticias anteriores recuperan su foto y su tema');
+foreach (filas('SELECT * FROM noticias') as $x) ok((bool)fotoDe(lugar($x['lugar'], true) ?? ['fotos' => []]), "foto de la noticia {$x['id']}");
+$t = (int)valor('SELECT count(*) FROM noticias'); q("DELETE FROM noticias WHERE fecha='2026-12-23'"); importarNoticias();
+ok((int)valor('SELECT count(*) FROM noticias') === $t - 1, 'una noticia borrada no vuelve');
+
+// Lectura automática
+foreach ([['Los Roques recibe más turistas esta Navidad', '', true], ['Nueva ruta aérea a Porlamar favorecerá el turismo', 'Los vuelos a Margarita comienzan en enero.', true], ['Reabren el teleférico de Mérida', '', true],
+    ['Hallan muerto a un turista en una playa de Margarita', '', false], ['España supera los 90 millones de turistas', 'El sector hotelero celebra.', false], ['Precio del dólar en Venezuela', '', false], ['Anticipan alza del 80 % en vuelos hacia la isla de Margarita', '', true], ['Museos de Caracas anuncian horarios especiales y entrada gratis', '', true], ['Monseñor llama a la paz durante la Navidad en Margarita', '', false], ['Una Navidad triste para los venezolanos por restricciones de viaje', '', false], ['Colombia registra divisas por turismo', '', false], ['Detienen a tres hombres en una posada de Mérida', '', false], ['Vuelos de repatriación llegan a Maiquetía', 'Llegaron migrantes.', false]] as [$ti, $ex, $si]) ok((temaTurismo($ti, $ex) !== null) === $si, "filtro: $ti");
+$pieza = fn($t, $u, $f = 'now', $d = '') => "<item><title><![CDATA[$t]]></title><link>$u</link><pubDate>" . date(DATE_RSS, strtotime($f)) . "</pubDate><description><![CDATA[<p>$d</p> <script>x</script> The post X appeared first on Y.]]></description></item>";
+$rss = fn(string ...$i) => '<?xml version="1.0"?><rss version="2.0"><channel>' . implode('', $i) . '</channel></rss>';
+$bajar = fn($u) => ['elimpulso' => [200, $rss($pieza('Turistas llenan las playas de Falcón', 'https://www.elimpulso.com/a', 'now', str_repeat('Largo texto de la nota. ', 40)), $pieza('Posadas de Mérida con buena ocupación', 'https://otro.test/b'), $pieza('Turismo en Lara crece', 'https://www.elimpulso.com/c', '-40 days'),
+    $pieza('Parque nacional Canaima estrena sendero', 'https://www.elimpulso.com/d'), $pieza('Turismo rural en Táchira', 'https://www.elimpulso.com/e'), $pieza('Hoteles de Margarita esperan turistas', 'https://www.elimpulso.com/f'))],
+    'noticiaalminuto' => [200, $rss($pieza('Los turistas llenan playas de Falcón', 'https://noticiaalminuto.com/a'))], 'rnv' => [500, ''], 'otilca' => [200, '<html>no es rss']];
+ok(actualizarNoticias($bajar) === 3, 'cupo por medio, sin repetidas, viejas ni ajenas'); ok(actualizarNoticias($bajar) === 0, 'la segunda lectura no duplica');
+$x = fila("SELECT * FROM noticias WHERE url='https://www.elimpulso.com/a'"); ok(mb_strlen($x['resumen']) <= 200 && !str_contains($x['resumen'], 'appeared') && $x['lugar'] !== '' && $x['canal'] === 'elimpulso', 'extracto corto, con foto');
+ok(lugar(lugarDeNoticia('Viajes desde Puerto La Cruz a Margarita', 'x'), true)['estado'] === 'nueva-esparta' && lugar(lugarDeNoticia('Museos de Caracas abren', 'x'), true)['estado'] === 'distrito-capital', 'la foto corresponde al lugar nombrado'); ok(recortar('uno dos tres cuatro', 10) === 'uno dos…', 'recorta por palabras');
+$e = lista(ajuste('canales_estado')); ok(str_contains($e['rnv']['falla'], '500') && str_contains($e['otilca']['falla'], 'RSS') && $e['elimpulso']['falla'] === '', 'anota qué medio falla');
+q("DELETE FROM noticias WHERE canal='elimpulso'"); ajuste('canales_pausados', '["elimpulso"]'); actualizarNoticias($bajar); ok(!valor("SELECT 1 FROM noticias WHERE canal='elimpulso'"), 'un medio en pausa no se lee');
 
 foreach (glob("$dir/*") as $f) unlink($f); rmdir($dir);
 echo $mal ? "$mal de $n comprobaciones fallaron\n" : "$n comprobaciones correctas\n";

@@ -17,7 +17,7 @@ $meter = function (string $dir, string $en, string $patron = '~~') use ($zip): i
 };
 $meter("$v2/app", 'app');
 $meter("$v2/public", 'public');
-$meter("$v2/bin", 'bin', '~^(mantenimiento\.php|\.htaccess)$~');
+$meter("$v2/bin", 'bin', '~^(mantenimiento\.php|noticias\.php|\.htaccess)$~');
 $zip->addFile("$v2/data/.htaccess", 'venezuela/data/.htaccess'); // nunca la base ni el código de activación
 $zip->addFile("$v2/README.md", 'venezuela/LEEME.md');
 foreach (['places.json', 'editorial-highlights.json'] as $f) $zip->addFile("$repo/content/$f", "venezuela/app/datos/$f");

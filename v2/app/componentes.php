@@ -21,7 +21,7 @@ function tarjeta(array $l): string {
 function anuncioTarjeta(array $a): string {
     return '<article class="tarjeta anuncio"><a href="' . u("/negocios/{$a['id']}/") . '"><figure>' . ($a['foto'] ? '<img src="' . u("/imagen/{$a['foto']}.webp") . '" alt="Foto de ' . h($a['negocio']) . '" loading="lazy">'
         : '<img src="' . u("/contorno/{$a['territorio']}.svg") . '" alt="">') . '</figure><h3>' . h($a['negocio']) . '</h3></a><p class="donde">' . ($a['plan'] === 'gratis' ? '' : '<b class="publi">Publicidad</b> ')
-        . h($a['sector']) . ' · ' . h($a['localidad']) . ', ' . h(estados()[$a['territorio']]) . '</p><p>' . h(mb_strimwidth($a['descripcion'], 0, 130, '…')) . '</p></article>';
+        . h($a['sector']) . ' · ' . h($a['localidad']) . ', ' . h(estados()[$a['territorio']]) . '</p><p>' . h(mb_strimwidth($a['descripcion'], 0, 130, '…')) . '</p><p class="ir" aria-hidden="true">Ver negocio ' . svg('flecha') . '</p></article>';
 }
 function bloquePatrocinio(string $espacio, string $titulo = 'Negocios que apoyan esta guía'): string {
     if (!$p = patrocinios($espacio)) return '';

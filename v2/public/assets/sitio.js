@@ -12,6 +12,36 @@ if (abre) {
 }
 $('.falla[role=alert]')?.focus();
 
+/* Flechas de las filas que se desplazan */
+for (const r of document.querySelectorAll('.riel')) {
+  const mas = r.previousElementSibling?.querySelector('.mas');
+  if (!mas) continue;
+  const caja = document.createElement('div'), flecha = mas.querySelector('svg');
+  caja.className = 'mover'; mas.replaceWith(caja); caja.append(mas);
+  const botones = [['Anteriores', -1], ['Siguientes', 1]].map(([texto, d]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label', `${r.getAttribute('aria-label')}: ${texto.toLowerCase()}`); b.append(flecha.cloneNode(true));
+    b.onclick = () => r.scrollBy({ left: d * r.clientWidth * .85, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    caja.append(b); return b;
+  });
+  const ver = () => { botones[0].disabled = r.scrollLeft < 8; botones[1].disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 8; };
+  r.addEventListener('scroll', ver, { passive: true }); addEventListener('resize', ver); ver();
+}
+
+/* Las tarjetas entran al llegar a ellas. Las que ya se ven al cargar no se tocan. */
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  const fila = new Map(), ver = new IntersectionObserver(l => {
+    fila.clear();
+    for (const { target: t, isIntersecting, boundingClientRect: r } of l) if (isIntersecting) {
+      const y = Math.round(r.top), k = fila.get(y) ?? 0; fila.set(y, k + 1);
+      t.style.setProperty('--turno', `${Math.min(k, 5) * 70}ms`); t.classList.replace('espera', 'entra'); ver.unobserve(t);
+      t.addEventListener('animationend', () => { t.classList.remove('entra'); t.style.removeProperty('--turno'); }, { once: true });
+    }
+  }, { rootMargin: '0px 200px' });
+  for (const t of document.querySelectorAll('.tarjeta,.fiesta,.estados li,.planes article,.pasos li,blockquote'))
+    if (t.getBoundingClientRect().top > innerHeight) { t.classList.add('espera'); ver.observe(t); }
+}
+
 /* Compartir, copiar y formularios */
 for (const b of document.querySelectorAll('[data-compartir]')) if (navigator.share || navigator.clipboard) {
   b.hidden = false;

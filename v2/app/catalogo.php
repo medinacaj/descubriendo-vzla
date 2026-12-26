@@ -27,10 +27,27 @@ function importarCatalogo(string $esquema): void {
         if ($p['category'] === 'Hospedaje') $c['tipos'] = [preg_match('/^(Posada |Los Ranchos)/', $p['name']) ? 'posada' : (preg_match('/^(Finca|Estancia) /', $p['name']) ? 'campo' : 'hotel')];
         guardarFila($p['id'], $c, 0, true, $mejor[$p['id']] ?? 100, $huella);
     }
-    if (!valor('SELECT count(*) FROM noticias')) foreach (json_decode(file_get_contents(fuente('editorial-highlights.json')), true)['news'] as $n)
-        insertar('noticias', ['titulo' => $n['title'], 'resumen' => $n['summary'], 'fuente' => $n['source'], 'url' => $n['url'], 'fecha' => $n['date'],
-            'vence' => $n['endsOn'] ?? date('Y-m-d', strtotime($n['date'] . ' +21 days'))]);
+    importarNoticias();
     q('INSERT INTO ajustes VALUES(?,?) ON CONFLICT(clave) DO UPDATE SET valor=excluded.valor', ['esquema', $esquema]);
+}
+/** Las noticias de partida entran una sola vez: si el equipo borra una, no vuelve con la siguiente actualización. */
+function importarNoticias(): void {
+    $hay = array_column(filas('PRAGMA table_info(noticias)'), 'name');
+    foreach (['categoria' => "TEXT NOT NULL DEFAULT ''", 'lugar' => "TEXT NOT NULL DEFAULT ''", 'canal' => "TEXT NOT NULL DEFAULT ''", 'oculta' => 'INTEGER NOT NULL DEFAULT 0'] as $c => $t)
+        if (!in_array($c, $hay, true)) db()->exec("ALTER TABLE noticias ADD COLUMN $c $t");
+    $antes = lista(ajuste('noticias_importadas') ?? '[]');
+    $deFoto = [];
+    foreach (filas('SELECT id,cuerpo FROM lugares WHERE foto=1') as $l) $deFoto[fotoDe(lista($l['cuerpo']))['src']] = $l['id'];
+    $todas = NOTICIAS;
+    foreach (json_decode(file_get_contents(fuente('editorial-highlights.json')), true)['news'] as $n)
+        $todas[] = [$n['date'], $n['endsOn'] ?? null, mb_convert_case($n['category'], MB_CASE_LOWER), $deFoto[basename($n['image']['src'])] ?? '', $n['source'], $n['url'], $n['title'], $n['summary']];
+    foreach ($todas as [$fecha, $vence, $categoria, $lugar, $medio, $url, $titulo, $resumen]) {
+        if (in_array($url, $antes, true)) continue;
+        q('INSERT INTO noticias(titulo,resumen,fuente,url,fecha,vence,categoria,lugar) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET categoria=excluded.categoria,lugar=excluded.lugar',
+            [$titulo, $resumen, $medio, $url, $fecha, $vence ?? date('Y-m-d', strtotime("$fecha +30 days")), mb_strtoupper(mb_substr($categoria, 0, 1)) . mb_substr($categoria, 1), $lugar]);
+        $antes[] = $url;
+    }
+    ajuste('noticias_importadas', aJson($antes));
 }
 function experiencias(array $c): array {
     if ($c['categoria'] !== 'Naturaleza') return [];
@@ -116,13 +133,20 @@ function faltantes(array $c): array {
 
 /* Calendario */
 const FIESTAS = [
-    ['divina-pastora', 'Divina Pastora', 'Barquisimeto', 'lara', 'Procesión del 14 de enero', '#7b3fa3', 'https://www.aciprensa.com/noticias/109869/venezuela-millones-estaran-en-la-procesion-de-la-divina-pastora-el-14-de-enero', 'ACI Prensa'],
-    ['carnaval', 'Carnaval de El Callao', 'El Callao', 'bolivar', 'Lunes y martes de Carnaval', '#c24f00', 'https://ich.unesco.org/es/RL/el-carnaval-de-el-callao-representacion-festiva-de-una-memoria-e-identidad-cultural-01198', 'UNESCO'],
-    ['corpus', 'Diablos Danzantes', 'Costa y centro del país', 'aragua', 'Jueves de Corpus Christi', '#d3322a', 'https://ich.unesco.org/es/RL/diablos-danzantes-de-venezuela-00639', 'UNESCO'],
-    ['san-juan', 'San Juan Bautista', 'Costa central', 'la-guaira', '23 y 24 de junio', '#0064c8', 'https://ich.unesco.org/es/RL/ciclo-festivo-alrededor-de-la-veneracion-y-culto-de-san-juan-bautista-01682', 'UNESCO'],
-    ['san-pedro', 'Parranda de San Pedro', 'Guarenas y Guatire', 'miranda', '29 de junio', '#14804a', 'https://ich.unesco.org/es/RL/la-parranda-de-san-pedro-de-guarenas-y-guatire-00907', 'UNESCO'],
-    ['virgen-del-valle', 'Virgen del Valle', 'El Valle del Espíritu Santo', 'nueva-esparta', '8 de septiembre', '#0064c8', 'https://eldiario.com/2024/09/08/virgen-del-valle-dia-8-de-septiembre/', 'El Diario'],
-    ['coromoto', 'Virgen de Coromoto', 'Guanare', 'portuguesa', '11 de septiembre', '#c01f5d', 'https://eldiario.com/2024/09/11/virgen-de-coromoto-datos-relevantes-patrona-de-venezuela/', 'El Diario'],
+    ['divina-pastora', 'Divina Pastora', 'Barquisimeto', 'lara', 'Procesión del 14 de enero', '#7b3fa3', 'https://www.aciprensa.com/noticias/109869/venezuela-millones-estaran-en-la-procesion-de-la-divina-pastora-el-14-de-enero', 'ACI Prensa',
+        'La imagen de la Virgen recorre Barquisimeto acompañada por una multitud de fieles.'],
+    ['carnaval', 'Carnaval de El Callao', 'El Callao', 'bolivar', 'Lunes y martes de Carnaval', '#c24f00', 'https://ich.unesco.org/es/RL/el-carnaval-de-el-callao-representacion-festiva-de-una-memoria-e-identidad-cultural-01198', 'UNESCO',
+        'Madamas, mineros, mediopintos y diablos desfilan al ritmo del calipso.'],
+    ['corpus', 'Diablos Danzantes', 'Costa y centro del país', 'aragua', 'Jueves de Corpus Christi', '#d3322a', 'https://ich.unesco.org/es/RL/diablos-danzantes-de-venezuela-00639', 'UNESCO',
+        'Hombres, jóvenes y niños enmascarados bailan hacia atrás ante la procesión y se rinden ante el Santísimo.'],
+    ['san-juan', 'San Juan Bautista', 'Costa central', 'la-guaira', '23 y 24 de junio', '#0064c8', 'https://ich.unesco.org/es/RL/ciclo-festivo-alrededor-de-la-veneracion-y-culto-de-san-juan-bautista-01682', 'UNESCO',
+        'Repiques de tambor, bailes y procesiones que llevan la imagen del santo hasta el río.'],
+    ['san-pedro', 'Parranda de San Pedro', 'Guarenas y Guatire', 'miranda', '29 de junio', '#14804a', 'https://ich.unesco.org/es/RL/la-parranda-de-san-pedro-de-guarenas-y-guatire-00907', 'UNESCO',
+        'Los parranderos recrean la leyenda de María Ignacia con trajes de colores, música y coplas improvisadas.'],
+    ['virgen-del-valle', 'Virgen del Valle', 'El Valle del Espíritu Santo', 'nueva-esparta', '8 de septiembre', '#0064c8', 'https://eldiario.com/2024/09/08/virgen-del-valle-dia-8-de-septiembre/', 'El Diario',
+        'Procesión y misa en Margarita por la patrona del oriente del país y de los pescadores.'],
+    ['coromoto', 'Virgen de Coromoto', 'Guanare', 'portuguesa', '11 de septiembre', '#c01f5d', 'https://eldiario.com/2024/09/11/virgen-de-coromoto-datos-relevantes-patrona-de-venezuela/', 'El Diario',
+        'Guanare honra a la patrona de Venezuela en su santuario nacional.'],
 ];
 /** @return array{0:string,1:string} primer y último día */
 function fechasFiesta(string $k, int $a): array {
@@ -146,12 +170,24 @@ function proximasFiestas(?string $hoy = null): array {
     $r = array_map(function ($f) use ($hoy, $a) {
         [$i, $fin] = fechasFiesta($f[0], $a);
         if ($fin < $hoy) [$i, $fin] = fechasFiesta($f[0], $a + 1);
-        return ['id' => $f[0], 'nombre' => $f[1], 'lugar' => $f[2], 'estado' => $f[3], 'cuando' => $f[4], 'color' => $f[5], 'url' => $f[6], 'fuente' => $f[7], 'desde' => $i, 'hasta' => $fin,
+        return ['id' => $f[0], 'nombre' => $f[1], 'lugar' => $f[2], 'estado' => $f[3], 'cuando' => $f[4], 'color' => $f[5], 'url' => $f[6], 'fuente' => $f[7], 'resumen' => $f[8], 'desde' => $i, 'hasta' => $fin,
             'faltan' => max(0, (int)round((strtotime($i) - strtotime($hoy)) / 86400))];
     }, FIESTAS);
     usort($r, fn($x, $y) => $x['desde'] <=> $y['desde']);
     return $r;
 }
+
+/* Noticias consultadas el 26/12/2026: fecha, vencimiento, categoría, ficha de la foto ilustrativa, medio, enlace, título y resumen propio. */
+const NOTICIAS = [
+    ['2026-12-26', null, 'conectividad aérea', 'galipan', 'Noticia al Minuto', 'https://noticiaalminuto.com/en-relacion-con-el-2025-sector-aereo-reporta-un-significativo-crecimiento-en-temporada-decembrina/',
+        'El sector aéreo dice que diciembre crece frente a 2025', 'Vicky Herrera, presidenta de Conseturismo y de Avavit, afirma que las conexiones aéreas del país mejoraron respecto a diciembre de 2025, cuando las aerolíneas internacionales dejaron de volar. No dio cifras de pasajeros.'],
+    ['2026-12-23', null, 'isla de Margarita', 'playa-el-yaque', 'Otilca Radio', 'https://radio.otilca.org/margarita-proyecta-fuerte-alza-de-turistas-en-la-temporada-navidena/',
+        'Margarita espera más visitantes esta Navidad', 'El ministro de Transporte, Francisco Garcés, proyecta para diciembre unas 120.000 llegadas por avión y 67.000 por mar. Son estimaciones oficiales, todavía sin balance. En 2025 fueron 66.395 y 51.600.'],
+    ['2026-12-04', null, 'ferias de turismo', 'parque-francisco-de-miranda', 'Noticia al Minuto', 'https://noticiaalminuto.com/anuncian-visado-digital-feriados-viernes-fitven-2026',
+        'FITVEN 2026 abrió con el anuncio de un visado digital', 'En la feria de turismo de Caracas, el Gobierno anunció un visado digital, la tarjeta Visit Margarita y su intención de pasar feriados a viernes. La nota no indica cuándo empezarían a aplicarse.'],
+    ['2026-12-02', null, 'parques nacionales', '701', 'AVN', 'https://avn.info.ve/70-del-turismo-nacional-en-temporada-decembrina-se-concentra-en-parque-nacionales/',
+        'Los parques nacionales, el destino preferido de diciembre', 'El ministro de Ecosocialismo, Nelson Rodríguez, calcula que cerca del 70 % de quienes viajan dentro del país en diciembre va a un parque nacional. No explicó cómo se obtuvo la cifra.'],
+];
 
 /* Feriados nacionales: artículo 184 de la LOTTT y Ley de Fiestas Nacionales. */
 const FUENTE_FERIADOS = ['https://accesoalajusticia.org/glossary/dias-festivos/', 'Acceso a la Justicia, artículo 184 de la LOTTT'];
@@ -190,8 +226,10 @@ function proximosDescansos(?string $hoy = null, int $meses = 12): array {
         if ($fin < $hoy || $i > $tope) continue;
         if (isset($r[$i])) { $r[$i]['feriados'][$d] = $n; continue; }
         $t = $dias($i, $fin);
-        $antes = $dias($extremo($mas($i, -1), -1), $fin); $despues = $dias($i, $extremo($mas($fin, 1), 1));
-        $r[$i] = ['desde' => $i, 'hasta' => $fin, 'dias' => $t, 'feriados' => [$d => $n], 'puente' => $t < 3 && max($antes, $despues) > 3 ? max($antes, $despues) : 0,
+        $antes = $dias($ini = $extremo($mas($i, -1), -1), $fin); $despues = $dias($i, $ult = $extremo($mas($fin, 1), 1));
+        $pide = $t < 3 && max($antes, $despues) > 3 ? ($antes >= $despues ? $mas($i, -1) : $mas($fin, 1)) : null;
+        $r[$i] = ['desde' => $i, 'hasta' => $fin, 'dias' => $t, 'feriados' => [$d => $n], 'puente' => $pide ? max($antes, $despues) : 0, 'pide' => $pide,
+            'tramo' => $pide ? ($pide < $i ? [$ini, $fin] : [$i, $ult]) : [$i, $fin],
             'faltan' => max(0, (int)round((strtotime($i) - strtotime($hoy)) / 86400))];
     }
     ksort($r);
@@ -202,6 +240,22 @@ function nombresDescanso(array $d): string {
     if ($n === ['Lunes de Carnaval', 'Martes de Carnaval']) return 'Carnaval';
     if ($n === ['Jueves Santo', 'Viernes Santo']) return 'Semana Santa';
     return count($n) > 1 ? implode(', ', array_slice($n, 0, -1)) . ' y ' . end($n) : $n[0];
+}
+/** Ilustración y color de cada feriado. Un grupo usa los de su primer día. */
+const ARTE_FERIADOS = ['Nochebuena' => ['navidad', '#b3262b'], 'Navidad' => ['navidad', '#b3262b'], 'Fin de Año' => ['ano-nuevo', '#4a3f9e'], 'Año Nuevo' => ['ano-nuevo', '#4a3f9e'],
+    'Lunes de Carnaval' => ['carnaval', '#0b7480'], 'Martes de Carnaval' => ['carnaval', '#0b7480'], 'Jueves Santo' => ['semana-santa', '#7b3fa3'], 'Viernes Santo' => ['semana-santa', '#7b3fa3'],
+    'Proclamación de la Independencia' => ['cabildo', '#b14f1d'], 'Día del Trabajador' => ['trabajo', '#1d7a5f'], 'Batalla de Carabobo' => ['carabobo', '#5b7a2a'], 'Día de la Independencia' => ['acta', '#1f5fa8'],
+    'Natalicio del Libertador' => ['libertador', '#b3422a'], 'Día de la Resistencia Indígena' => ['resistencia', '#14804a']];
+function arteDescanso(array $d): array { return ARTE_FERIADOS[explode(' y ', reset($d['feriados']))[0]] ?? ['acta', '#1f5fa8']; }
+/** Siete días alrededor del descanso, para ver de un vistazo cuáles quedan libres. @return array<string,string> fecha => clase */
+function semanaDescanso(array $d): array {
+    [$i, $fin] = $d['tramo'];
+    $n = (int)round((strtotime($fin) - strtotime($i)) / 86400) + 1; $antes = intdiv(max(0, 7 - $n), 2); $r = [];
+    for ($k = -$antes; $k < max(7, $n) - $antes; $k++) {
+        $f = date('Y-m-d', strtotime("$i $k days"));
+        $r[$f] = isset($d['feriados'][$f]) ? 'feriado' : ($f === $d['pide'] ? 'pide' : ($f >= $i && $f <= $fin ? 'libre' : ''));
+    }
+    return $r;
 }
 function diaSemana(string $f): string { return ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'][date('N', strtotime($f)) - 1]; }
 

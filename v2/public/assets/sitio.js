@@ -58,6 +58,27 @@ for (const r of document.querySelectorAll('.riel')) {
   r.addEventListener('dragstart', e => e.preventDefault());
   r.addEventListener('click', e => { if (movio) { e.preventDefault(); e.stopPropagation(); } }, true);
   r.addEventListener('scroll', ver, { passive: true }); addEventListener('resize', medir); medir();
+  if (!('solo' in r.dataset) || quieto()) continue;
+
+  /* Avance automático: espera mientras alguien lo usa, si no está a la vista o si se pulsa la pausa */
+  let detenido = false, encima = false, visible = false, desde = Date.now();
+  const dibujo = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="${p}"/></svg>`;
+  const pausa = boton('', () => { detenido = !detenido; desde = Date.now() - 3000; rotular(); });
+  const rotular = () => { pausa.innerHTML = dibujo(detenido ? 'M8 5v14l11-7z' : 'M7 5h4v14H7zM13 5h4v14h-4z'); pausa.setAttribute('aria-label', detenido ? `Reanudar el avance automático: ${nombre}` : `Pausar el avance automático: ${nombre}`); };
+  rotular(); pausa.className = 'pausa'; barra.append(pausa);
+  const tocar = () => { desde = Date.now() + 4000; };
+  for (const e of [r, barra]) {
+    e.addEventListener('pointerenter', x => { if (x.pointerType === 'mouse') encima = true; });
+    e.addEventListener('pointerleave', () => { encima = false; desde = Date.now() - 2000; });
+    for (const t of ['pointerdown', 'touchmove', 'wheel', 'keydown']) e.addEventListener(t, tocar, { passive: true });
+  }
+  new IntersectionObserver(l => { visible = l.at(-1).isIntersecting; desde = Date.now(); }, { threshold: .4 }).observe(r);
+  setInterval(() => {
+    const teclado = [r, barra].some(e => e.querySelector(':focus-visible') || e.matches(':focus-visible'));
+    if (detenido || encima || teclado || !visible || document.hidden || x0 !== null || barra.hidden) { if (teclado || document.hidden) desde = Date.now(); return; }
+    if (Date.now() - desde < 4000) return;
+    desde = Date.now(); ir(r.scrollLeft >= tope() - 8 ? 0 : primera() + 1);
+  }, 250);
 }
 
 /* Las tarjetas entran al llegar a ellas. Las que ya se ven al cargar no se tocan. */

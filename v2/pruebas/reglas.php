@@ -4,7 +4,7 @@ $dir = sys_get_temp_dir() . '/vem-' . bin2hex(random_bytes(4));
 putenv("VEM_DATOS=$dir");
 define('PUBLICO', dirname(__DIR__) . '/public');
 $_SERVER['REMOTE_ADDR'] = '192.0.2.1';
-foreach (['nucleo', 'catalogo', 'comercio', 'reservas'] as $m) require_once dirname(__DIR__) . "/app/$m.php";
+foreach (['nucleo', 'catalogo', 'comercio', 'reservas', 'noticias'] as $m) require_once dirname(__DIR__) . "/app/$m.php";
 $n = 0; $mal = 0;
 function ok(bool $c, string $t): void { global $n, $mal; $n++; if (!$c) { $mal++; echo "FALLA  $t\n"; } }
 function falla(callable $f, string $parte, string $t): void { try { $f(); ok(false, "$t (no falló)"); } catch (Aviso $e) { ok(str_contains($e->getMessage(), $parte), "$t: {$e->getMessage()}"); } }
@@ -92,12 +92,25 @@ ok(valor("SELECT count(*) FROM bandeja WHERE contacto IS NULL AND estado='aproba
 
 // Noticias: base publicada antes de tener foto y tema
 q("DELETE FROM ajustes WHERE clave='noticias_importadas'"); q("DELETE FROM noticias WHERE fecha>'2026-12-01'");
-foreach (['categoria', 'lugar'] as $k) db()->exec("ALTER TABLE noticias DROP COLUMN $k");
+foreach (['categoria', 'lugar', 'canal', 'oculta'] as $k) db()->exec("ALTER TABLE noticias DROP COLUMN $k");
 importarNoticias();
 ok(!valor("SELECT 1 FROM noticias WHERE lugar='' OR categoria=''"), 'las noticias anteriores recuperan su foto y su tema');
 foreach (filas('SELECT * FROM noticias') as $x) ok((bool)fotoDe(lugar($x['lugar'], true) ?? ['fotos' => []]), "foto de la noticia {$x['id']}");
 $t = (int)valor('SELECT count(*) FROM noticias'); q("DELETE FROM noticias WHERE fecha='2026-12-23'"); importarNoticias();
 ok((int)valor('SELECT count(*) FROM noticias') === $t - 1, 'una noticia borrada no vuelve');
+
+// Lectura automática
+foreach ([['Los Roques recibe más turistas esta Navidad', '', true], ['Nueva ruta aérea a Porlamar favorecerá el turismo', 'Los vuelos a Margarita comienzan en enero.', true], ['Reabren el teleférico de Mérida', '', true],
+    ['Hallan muerto a un turista en una playa de Margarita', '', false], ['España supera los 90 millones de turistas', 'El sector hotelero celebra.', false], ['Precio del dólar en Venezuela', '', false], ['Detienen a tres hombres en una posada de Mérida', '', false], ['Vuelos de repatriación llegan a Maiquetía', 'Llegaron migrantes.', false]] as [$ti, $ex, $si]) ok((temaTurismo($ti, $ex) !== null) === $si, "filtro: $ti");
+$pieza = fn($t, $u, $f = 'now', $d = '') => "<item><title><![CDATA[$t]]></title><link>$u</link><pubDate>" . date(DATE_RSS, strtotime($f)) . "</pubDate><description><![CDATA[<p>$d</p> <script>x</script> The post X appeared first on Y.]]></description></item>";
+$rss = fn(string ...$i) => '<?xml version="1.0"?><rss version="2.0"><channel>' . implode('', $i) . '</channel></rss>';
+$bajar = fn($u) => ['elimpulso' => [200, $rss($pieza('Turistas llenan las playas de Falcón', 'https://www.elimpulso.com/a', 'now', str_repeat('Largo texto de la nota. ', 40)), $pieza('Posadas de Mérida con buena ocupación', 'https://otro.test/b'), $pieza('Turismo en Lara crece', 'https://www.elimpulso.com/c', '-40 days'),
+    $pieza('Parque nacional Canaima estrena sendero', 'https://www.elimpulso.com/d'), $pieza('Turismo rural en Táchira', 'https://www.elimpulso.com/e'), $pieza('Hoteles de Margarita esperan turistas', 'https://www.elimpulso.com/f'))],
+    'noticiaalminuto' => [200, $rss($pieza('Los turistas llenan playas de Falcón', 'https://noticiaalminuto.com/a'))], 'rnv' => [500, ''], 'otilca' => [200, '<html>no es rss']];
+ok(actualizarNoticias($bajar) === 3, 'cupo por medio, sin repetidas, viejas ni ajenas'); ok(actualizarNoticias($bajar) === 0, 'la segunda lectura no duplica');
+$x = fila("SELECT * FROM noticias WHERE url='https://www.elimpulso.com/a'"); ok(mb_strlen($x['resumen']) <= 200 && !str_contains($x['resumen'], 'appeared') && $x['lugar'] !== '' && $x['canal'] === 'elimpulso', 'extracto corto, con foto');
+$e = lista(ajuste('canales_estado')); ok(str_contains($e['rnv']['falla'], '500') && str_contains($e['otilca']['falla'], 'RSS') && $e['elimpulso']['falla'] === '', 'anota qué medio falla');
+q("DELETE FROM noticias WHERE canal='elimpulso'"); ajuste('canales_pausados', '["elimpulso"]'); actualizarNoticias($bajar); ok(!valor("SELECT 1 FROM noticias WHERE canal='elimpulso'"), 'un medio en pausa no se lee');
 
 foreach (glob("$dir/*") as $f) unlink($f); rmdir($dir);
 echo $mal ? "$mal de $n comprobaciones fallaron\n" : "$n comprobaciones correctas\n";

@@ -27,7 +27,8 @@ CREATE TABLE IF NOT EXISTS reservas(id INTEGER PRIMARY KEY, codigo TEXT UNIQUE N
 CREATE TABLE IF NOT EXISTS movimientos(id INTEGER PRIMARY KEY, reserva_id INTEGER NOT NULL REFERENCES reservas(id), centavos INTEGER NOT NULL,
   referencia TEXT NOT NULL, creado TEXT NOT NULL, UNIQUE(reserva_id, referencia));
 CREATE TABLE IF NOT EXISTS noticias(id INTEGER PRIMARY KEY, titulo TEXT NOT NULL, resumen TEXT NOT NULL, fuente TEXT NOT NULL, url TEXT NOT NULL UNIQUE,
-  fecha TEXT NOT NULL, vence TEXT NOT NULL, categoria TEXT NOT NULL DEFAULT '', lugar TEXT NOT NULL DEFAULT ''); -- lugar: ficha cuya foto ilustra la noticia
+  fecha TEXT NOT NULL, vence TEXT NOT NULL, categoria TEXT NOT NULL DEFAULT '', lugar TEXT NOT NULL DEFAULT '', -- lugar: ficha cuya foto ilustra la noticia
+  canal TEXT NOT NULL DEFAULT '', oculta INTEGER NOT NULL DEFAULT 0); -- canal: medio del que llegó sola
 CREATE TABLE IF NOT EXISTS metricas(dia TEXT NOT NULL, tipo TEXT NOT NULL, clave TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(dia, tipo, clave));
 CREATE TABLE IF NOT EXISTS historial(id INTEGER PRIMARY KEY, objeto TEXT NOT NULL, actor TEXT NOT NULL, accion TEXT NOT NULL, creado TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS historial_objeto ON historial(objeto);

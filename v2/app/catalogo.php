@@ -33,7 +33,8 @@ function importarCatalogo(string $esquema): void {
 /** Las noticias de partida entran una sola vez: si el equipo borra una, no vuelve con la siguiente actualización. */
 function importarNoticias(): void {
     $hay = array_column(filas('PRAGMA table_info(noticias)'), 'name');
-    foreach (['categoria', 'lugar'] as $c) if (!in_array($c, $hay, true)) db()->exec("ALTER TABLE noticias ADD COLUMN $c TEXT NOT NULL DEFAULT ''");
+    foreach (['categoria' => "TEXT NOT NULL DEFAULT ''", 'lugar' => "TEXT NOT NULL DEFAULT ''", 'canal' => "TEXT NOT NULL DEFAULT ''", 'oculta' => 'INTEGER NOT NULL DEFAULT 0'] as $c => $t)
+        if (!in_array($c, $hay, true)) db()->exec("ALTER TABLE noticias ADD COLUMN $c $t");
     $antes = lista(ajuste('noticias_importadas') ?? '[]');
     $deFoto = [];
     foreach (filas('SELECT id,cuerpo FROM lugares WHERE foto=1') as $l) $deFoto[fotoDe(lista($l['cuerpo']))['src']] = $l['id'];

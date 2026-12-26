@@ -77,3 +77,9 @@ Tipografía DM Sans (SIL OFL). Relieve y geografía: Natural Earth y Basemap; gl
 ## Noticias
 
 La portada muestra seis: primero las vigentes y después las más recientes del archivo, con la etiqueta «Archivo». Cada una lleva la foto de una ficha de la guía, con su autor y licencia, y se presenta como ilustrativa. Las noticias de partida (`NOTICIAS` en `app/catalogo.php` y `content/editorial-highlights.json`) entran una sola vez. Si alguien borra una en el panel, no vuelve al actualizar.
+
+**Automáticas.** `bin/noticias.php` lee los canales RSS de los medios de `CANALES` (`app/noticias.php`), elige las que tratan de turismo en Venezuela y guarda título, extracto de hasta 200 caracteres y enlace. Nunca copia el artículo ni sus fotos. Descarta sucesos, repetidas y lo que tenga más de 15 días, y admite tres por medio y día. Cron recomendado, cada cuatro horas:
+
+    15 */4 * * * php /home/USUARIO/venezuela/bin/noticias.php >/dev/null
+
+`php bin/noticias.php --prueba` muestra qué elegiría sin guardar nada. En el panel se puede ocultar una noticia, pausar un medio y ver cuál falla.

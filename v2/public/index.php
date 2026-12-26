@@ -11,5 +11,5 @@ if (PHP_SAPI === 'cli-server') {
     }
 }
 $app = dirname(__DIR__) . '/app';
-foreach (['nucleo', 'catalogo', 'comercio', 'reservas', 'componentes', 'publico', 'panel', 'rutas'] as $m) require_once "$app/$m.php";
+foreach (['nucleo', 'catalogo', 'comercio', 'reservas', 'noticias', 'componentes', 'publico', 'panel', 'rutas'] as $m) require_once "$app/$m.php";
 atender();

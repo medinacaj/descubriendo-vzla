@@ -50,7 +50,6 @@ Se mantienen las decisiones vigentes: sin pasarela de pago, conciliación bancar
 - **Pasar los datos de producción.** Ediciones, solicitudes y reservas del sitio actual están en su propia base SQLite. Esta versión parte del catálogo del repositorio; no se han migrado.
 - **Probarla en el servidor real.** Se probó con PHP en desarrollo, no con LiteSpeed ni Apache.
 - **Contenido.** 200 fichas no tienen foto, 142 tienen una descripción muy corta y 10 no tienen consultada su fuente primaria. El panel las lista.
-- **Mapa.** Igual que el actual, no dibuja la Guayana Esequiba como zona en reclamación. Es una decisión editorial pendiente.
 - **Pueblos.** 80 de las 313 fichas nombran un pueblo que está en GeoNames y aparecen sobre él. Las demás se cuentan como «Otros lugares» del estado.
 - **Feriados.** El Gobierno propuso en diciembre de 2026 pasarlos a viernes. Si se publica el cambio, escribe las fechas nuevas en **Ajustes**.
 - **Avisos.** No envía correos; los pendientes aparecen al entrar al panel.

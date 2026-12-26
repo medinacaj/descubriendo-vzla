@@ -2,7 +2,7 @@
 declare(strict_types=1);
 /** Catálogo documental: importación, consultas, revisiones y calidad. */
 const ALIAS = ['museo-de-los-ninos-de-caracas' => 'museo-de-los-ninos-caracas'];
-const PORTADA = ['701', 'cayo-de-agua', 'parque-nacional-sierra-nevada', 'relampago-del-catatumbo', 'playa-medina', 'parque-nacional-morrocoy',
+const PORTADA = ['parque-nacional-morrocoy', '701', 'cayo-de-agua', 'parque-nacional-sierra-nevada', 'relampago-del-catatumbo', 'playa-medina',
     'colonia-tovar', 'cerro-autana', 'parque-nacional-mochima', 'pampatar', 'teatro-baralt', 'laguna-de-mucubaji', 'parque-nacional-waraira-repano', 'hotel-humboldt'];
 
 function mapa(): array { static $m; return $m ??= json_decode(file_get_contents(__DIR__ . '/datos/mapa.json'), true); }
@@ -153,13 +153,11 @@ function proximasFiestas(?string $hoy = null): array {
     return $r;
 }
 
-/** Trama de color para lugares sin fotografía: el contorno del territorio aparece al desfasar las líneas. */
-function rayas(string $color, string $estado): string {
+/** Contorno del territorio para fichas que todavía no tienen una fotografía con permiso. */
+function contorno(string $estado): string {
     $e = mapa()['estados'][$estado];
     [$x, $y, $w, $a] = $e['caja'];
-    $k = min(300 / $w, 200 / $a); $dx = (400 - $w * $k) / 2 - $x * $k; $dy = (260 - $a * $k) / 2 - $y * $k;
-    $f = fn($id, $o) => "<pattern id=\"$id\" width=\"16\" height=\"260\" patternUnits=\"userSpaceOnUse\" patternTransform=\"translate($o)\"><path d=\"M0 0h6v260H0z\" fill=\"$color\"/><path d=\"M6 0h3v260H6z\" fill=\"#ffc91f\"/><path d=\"M9 0h5v260H9z\" fill=\"#fff\"/><path d=\"M14 0h2v260h-2z\" fill=\"#10203f\"/></pattern>";
-    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice"><defs>' . $f('a', 0)
-        . '<pattern id="b" width="8" height="260" patternUnits="userSpaceOnUse"><path d="M0 0h8v260H0z" fill="' . $color . '"/><path d="M0 0h2v260H0z" fill="#10203f" opacity=".45"/></pattern></defs><path fill="url(#a)" d="M0 0h400v260H0z"/><path fill="url(#b)" transform="translate('
+    $k = min(250 / $w, 140 / $a); $dx = (400 - $w * $k) / 2 - $x * $k; $dy = (205 - $a * $k) / 2 - $y * $k;
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 205" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g" cx=".68" cy=".3" r=".95"><stop stop-color="#348988"/><stop offset="1" stop-color="#0a384c"/></radialGradient></defs><path fill="url(#g)" d="M0 0h400v205H0z"/><g fill="none" stroke="#a2e5d7" opacity=".13"><circle cx="272" cy="62" r="80"/><circle cx="272" cy="62" r="150"/><circle cx="272" cy="62" r="230"/></g><path fill="#48b3a8" fill-opacity=".5" stroke="#a2e5d7" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" transform="translate('
         . round($dx, 1) . ' ' . round($dy, 1) . ') scale(' . round($k, 4) . ')" d="' . $e['d'] . '"/></svg>';
 }

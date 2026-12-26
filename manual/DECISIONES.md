@@ -60,4 +60,4 @@ Se autorizó publicar la experiencia con la identidad clara de Venezuela en el M
 
 ## Versión 2 en paralelo · 26 de diciembre de 2026
 
-La versión de `v2/` se compara con la actual antes de cualquier sustitución. Usa una sola aplicación PHP con SQLite para reducir el mantenimiento en cPanel. Mantiene pago manual, conciliación bancaria, publicación separada, máximo tres anuncios por espacio y ausencia de planificador personal. No se indexa hasta que el propietario lo active. Queda pendiente su decisión sobre cómo representar la Guayana Esequiba.
+La versión de `v2/` se compara con la actual antes de cualquier sustitución. Usa una sola aplicación PHP con SQLite para reducir el mantenimiento en cPanel. Mantiene pago manual, conciliación bancaria, publicación separada, máximo tres anuncios por espacio y ausencia de planificador personal. No se indexa hasta que el propietario lo active. Conserva el diseño del atlas original (relieve, postales, capas y globo) porque el propietario lo prefirió al mapa plano de la primera entrega. Queda pendiente su decisión sobre cómo representar la Guayana Esequiba.

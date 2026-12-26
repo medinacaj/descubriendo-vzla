@@ -34,6 +34,7 @@ Google no indexa el sitio hasta que marques la casilla en **Ajustes**. Así la c
 |---|---|---|
 | Tecnología | Sitio generado, panel PHP y aplicación Next con PostGIS | Una aplicación PHP y SQLite |
 | Publicar un cambio | Generar, empaquetar y subir | Botón *Publicar* |
+| Diseño | Atlas con relieve, postales, capas y globo | El mismo, en todas las páginas. El filtro del mapa queda en la dirección para compartirlo |
 | Catálogo | Exactamente 313 fichas | Cualquier cantidad |
 | Calidad | Revisión manual | Lista de lo que falta, ordenada por visitas |
 | Anuncios | Solicitud, pago manual y publicación | Lo mismo, más renovación con mensaje listo para WhatsApp, reclamo de fichas y resultados del mes |
@@ -57,11 +58,14 @@ php -S localhost:8080 -t v2/public v2/public/index.php   # usa las fotos de docs
 php v2/pruebas/reglas.php                                 # reglas de negocio
 node v2/pruebas/recorrido.cjs                             # recorridos; requiere Playwright y axe-core
 php v2/bin/empaquetar.php                                 # crea v2/venezuela-v2.zip
-php v2/bin/mapa.php                                       # regenera el mapa simplificado
+php v2/bin/mapa.php                                       # regenera los contornos por estado
+php v2/bin/atlas.php                                      # regenera texturas y geografía de la portada
 ```
 
 Las pruebas crean y borran su propia base. `VEM_DATOS` cambia la carpeta de datos.
 
 `app/` contiene la lógica (`catalogo`, `comercio`, `reservas`), las rutas y las vistas. `public/` es lo único accesible desde la web.
 
-Tipografía Archivo, licencia SIL OFL (`public/assets/ARCHIVO-OFL.txt`). Mapa: Natural Earth, dominio público.
+El mapa de portada parte del diseño y el motor del atlas del sitio actual (`scripts/atlas/`). `bin/atlas.php` extrae de ahí las texturas y la geografía; el estilo está en `atlas.css` y la lógica en `atlas.js`.
+
+Tipografía DM Sans (SIL OFL). Relieve y geografía: Natural Earth y Basemap; globo: Blue Marble de NASA. Licencias en `public/assets/atlas/LICENCIAS.txt`.

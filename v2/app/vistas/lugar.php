@@ -6,18 +6,19 @@
     <h1><?= h($l['nombre']) ?></h1>
     <p class="donde"><i></i><?= h($l['categoria']) ?> · <?= h(donde($l)) ?></p>
     <?php if ($l['unesco'] ?? null): ?><p><a class="sello" href="https://whc.unesco.org/en/list/<?= (int)$l['unesco'] ?>/" rel="noopener">Patrimonio Mundial de la UNESCO</a></p><?php endif ?>
-    <p class="entrada"><?= h(resumen($l)) ?></p>
+    <p class="entrada"><?= h(frase($l)) ?></p>
     <p class="acciones"><button class="boton" type="button" data-compartir="<?= h($enlace) ?>" data-titulo="<?= h($l['nombre']) ?>" hidden><?= svg('compartir') ?> Compartir</button>
     <a class="boton borde" href="https://wa.me/?text=<?= rawurlencode($l['nombre'] . ', ' . $e . '. ' . $enlace) ?>" rel="noopener">Enviar por WhatsApp</a></p>
   </div>
   <figure class="ficha-foto"><?= imagenLugar($l, '(max-width:900px) 100vw, 55vw', true) ?>
-  <figcaption><?php if ($foto): ?><?= h($foto['alt']) ?>. Foto de <a href="<?= h($foto['origen']) ?>" rel="noopener"><?= h($foto['autor']) ?></a>, <?php if ($foto['licencia_url']): ?><a href="<?= h($foto['licencia_url']) ?>" rel="noopener license"><?= h($foto['licencia']) ?></a><?php else: ?><?= h($foto['licencia']) ?><?php endif ?>. <?= h($foto['cambios'] ?? '') ?><?php else: ?>Todavía no tenemos una foto con permiso de este lugar. <a href="<?= u("/contribuir/?tipo=correccion&lugar={$l['id']}") ?>">¿Tienes una?</a><?php endif ?></figcaption></figure>
+  <figcaption><?php if ($foto): ?><?= h($foto['alt']) ?>. Foto de <a href="<?= h($foto['origen']) ?>" rel="noopener"><?= h($foto['autor']) ?></a>, <?php if ($foto['licencia_url']): ?><a href="<?= h($foto['licencia_url']) ?>" rel="noopener license"><?= h($foto['licencia']) ?></a><?php else: ?><?= h($foto['licencia']) ?><?php endif ?>. <?= h($foto['cambios'] ?? '') ?><?php else: ?><?= dibujoHospedaje($l) ? 'La imagen es una ilustración. ' : '' ?>Todavía no tenemos una foto con permiso de este lugar. <a href="<?= u("/contribuir/?tipo=correccion&lugar={$l['id']}") ?>">¿Tienes una?</a><?php endif ?></figcaption></figure>
 </div>
 
 <div class="ficha-cuerpo">
 <div>
 <?php if ($habitaciones): ?><section><h2>Habitaciones</h2><ul class="filas"><?php foreach ($habitaciones as $b): ?><li><div><strong><?= h($b['nombre']) ?></strong><br>Hasta <?= cuenta((int)$b['capacidad'], 'persona', 'personas') ?>. <?= dinero((int)$b['centavos']) ?> por noche.</div><a class="boton" href="<?= u("/reservar/{$b['id']}/") ?>">Solicitar</a></li><?php endforeach ?></ul></section><?php endif ?>
 <?php if ($negocio): ?><p><a class="boton" href="<?= u("/negocios/{$negocio['id']}/") ?>">Contactar al negocio</a></p><?php endif ?>
+<?php if ($resto = trim(mb_substr(resumen($l), mb_strlen(frase($l))))): ?><section><h2>Sobre este lugar</h2><p><?= h($resto) ?></p></section><?php endif ?>
 <section><h2>Antes de ir</h2><p>Esta guía identifica el lugar con fuentes públicas. No comprobamos en persona el acceso, los horarios, los precios ni la seguridad. Consulta con responsables locales antes de viajar.</p></section>
 <?php if ($opiniones): ?><section><h2>Opiniones de visitantes</h2><?php foreach ($opiniones as $o): ?><blockquote><p class="nota" role="img" aria-label="<?= (int)$o['nota'] ?> de 5"><?= str_repeat(svg('estrella'), (int)$o['nota']) ?></p><p><?= nl2br(h($o['mensaje'])) ?></p><footer><?= h($o['nombre']) ?>, <?= fecha($o['creado']) ?></footer></blockquote><?php endforeach ?></section><?php endif ?>
 <section><h2>¿Conoces este lugar?</h2><p class="acciones"><a class="boton borde" href="<?= u("/contribuir/?tipo=opinion&lugar={$l['id']}") ?>">Dejar una opinión</a> <a class="boton borde" href="<?= u("/contribuir/?tipo=correccion&lugar={$l['id']}") ?>">Corregir un dato</a></p>

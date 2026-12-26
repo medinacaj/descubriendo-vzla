@@ -1,20 +1,26 @@
 <?php
 declare(strict_types=1);
 /** Piezas de interfaz que comparten varias vistas. */
-function color(string $categoria): string { return CATEGORIAS[$categoria][1] ?? '#1f3f8f'; }
+function color(string $categoria): string { return CATEGORIAS[$categoria][1] ?? '#396499'; }
+/** Los hospedajes sin foto llevan una ilustración, siempre rotulada para que nadie la tome por el sitio real. */
+function dibujoHospedaje(array $l): ?string {
+    if ($l['categoria'] !== 'Hospedaje' || fotoDe($l)) return null;
+    return array_values(array_intersect($l['tipos'] ?? [], ['posada', 'hotel', 'campo']))[0] ?? 'posada';
+}
 function imagenLugar(array $l, string $sizes = '(max-width:600px) 92vw, 380px', bool $primero = false): string {
     if ($f = fotoDe($l)) return etiquetaFoto($f, $sizes, $primero);
-    return '<img class="raya" src="' . u('/rayas/' . CATEGORIAS[$l['categoria']][0] . '-' . $l['estado'] . '.svg') . '" alt="" loading="lazy" decoding="async">';
+    if ($d = dibujoHospedaje($l)) return '<img src="' . u("/assets/arte/$d.svg") . '" alt="" loading="lazy" decoding="async">';
+    return '<img src="' . u("/contorno/{$l['estado']}.svg") . '" alt="" loading="lazy" decoding="async">';
 }
 function donde(array $l): string { return implode(', ', array_unique(array_filter([$l['localidad'], estados()[$l['estado']]]))); }
 function tarjeta(array $l): string {
     $f = fotoDe($l);
-    return '<article class="tarjeta"><a href="' . u("/lugares/{$l['id']}/") . '"><figure>' . imagenLugar($l) . '</figure><h3>' . h($l['nombre']) . '</h3></a><p class="donde"><i style="--c:' . color($l['categoria']) . '"></i>'
+    return '<article class="tarjeta"><a href="' . u("/lugares/{$l['id']}/") . '"><figure>' . imagenLugar($l) . (dibujoHospedaje($l) ? '<small>Ilustración</small>' : '') . '</figure><h3>' . h($l['nombre']) . '</h3></a><p class="donde"><i style="--c:' . color($l['categoria']) . '"></i>'
         . h($l['categoria']) . ' · ' . h(donde($l)) . '</p><p>' . h(frase($l)) . '</p>' . ($f ? '<small>Foto: <a href="' . h($f['origen']) . '" rel="noopener">' . h($f['autor']) . '</a>, ' . h($f['licencia']) . '</small>' : '') . '</article>';
 }
 function anuncioTarjeta(array $a): string {
     return '<article class="tarjeta anuncio"><a href="' . u("/negocios/{$a['id']}/") . '"><figure>' . ($a['foto'] ? '<img src="' . u("/imagen/{$a['foto']}.webp") . '" alt="Foto de ' . h($a['negocio']) . '" loading="lazy">'
-        : '<img class="raya" src="' . u("/rayas/negocios-{$a['territorio']}.svg") . '" alt="">') . '</figure><h3>' . h($a['negocio']) . '</h3></a><p class="donde">' . ($a['plan'] === 'gratis' ? '' : '<b class="publi">Publicidad</b> ')
+        : '<img src="' . u("/contorno/{$a['territorio']}.svg") . '" alt="">') . '</figure><h3>' . h($a['negocio']) . '</h3></a><p class="donde">' . ($a['plan'] === 'gratis' ? '' : '<b class="publi">Publicidad</b> ')
         . h($a['sector']) . ' · ' . h($a['localidad']) . ', ' . h(estados()[$a['territorio']]) . '</p><p>' . h(mb_strimwidth($a['descripcion'], 0, 130, '…')) . '</p></article>';
 }
 function bloquePatrocinio(string $espacio, string $titulo = 'Negocios que apoyan esta guía'): string {
@@ -46,18 +52,4 @@ function alEnviar(callable $f): mixed {
     if (!esPost()) return null;
     try { validarEnvio(); return $f(); }
     catch (Aviso $e) { $GLOBALS['falla'] = $e->getMessage(); if (http_response_code() === 200) http_response_code(422); return null; }
-}
-function dibujoMapa(?string $activo = null): string {
-    $n = pares('SELECT estado, count(*) FROM lugares WHERE publicado=1 GROUP BY estado');
-    $formas = $numeros = '';
-    foreach (mapa()['estados'] as $k => $e) {
-        $t = $n[$k] ?? 0;
-        $formas .= '<a href="' . u("/regiones/$k/") . "\" data-e=\"$k\" aria-label=\"" . h($e['nombre']) . ', ' . cuenta($t, 'lugar', 'lugares') . '"' . ($activo === $k ? ' class="activo"' : '') . '><path d="' . $e['d'] . '"/></a>';
-        $numeros .= "<text data-n=\"$k\" x=\"{$e['centro'][0]}\" y=\"{$e['centro'][1]}\">$t</text>";
-    }
-    // Línea guía para los territorios cuyo número queda en el mar.
-    foreach (['la-guaira' => [682, 199], 'distrito-capital' => [661, 199]] as $k => [$x, $y]) { [$a, $b] = mapa()['estados'][$k]['centro']; $numeros .= "<path d=\"M$a " . ($b + 15) . "L$x $y\"/>"; }
-    $ciudades = '';
-    foreach (mapa()['ciudades'] as $c) $ciudades .= '<g transform="translate(' . implode(' ', $c['p']) . ')"' . ($c['r'] > 7 ? ' class="menor"' : '') . '><circle/><text x=".6em" y=".05em">' . h($c['n']) . '</text></g>';
-    return '<svg class="mapa" viewBox="0 0 1390 1200" role="group" aria-label="Mapa de Venezuela por estados"><g class="formas">' . $formas . '</g><g class="ciudades" aria-hidden="true">' . $ciudades . '</g><g class="numeros" aria-hidden="true">' . $numeros . '</g></svg>';
 }

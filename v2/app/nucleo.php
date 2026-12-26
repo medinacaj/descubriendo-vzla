@@ -13,8 +13,8 @@ class NoEncontrado extends RuntimeException {}
 class SinPermiso extends RuntimeException {}
 
 const CATEGORIAS = [
-    'Naturaleza' => ['naturaleza', '#14804a'], 'Cultura' => ['cultura', '#d3322a'], 'Localidades' => ['localidades', '#7b3fa3'],
-    'Hospedaje' => ['hospedaje', '#d95b00'], 'Gastronomía' => ['gastronomia', '#c01f5d'], 'Negocios y servicios' => ['negocios', '#1f3f8f'],
+    'Naturaleza' => ['naturaleza', '#2c7954'], 'Cultura' => ['cultura', '#894f95'], 'Localidades' => ['localidades', '#7c6449'],
+    'Hospedaje' => ['hospedaje', '#bb4b1b'], 'Gastronomía' => ['gastronomia', '#b43445'], 'Negocios y servicios' => ['negocios', '#396499'],
 ];
 const EXPERIENCIAS = ['playas' => 'Playas', 'montanas' => 'Montañas', 'parques' => 'Parques'];
 const TIPOS_HOSPEDAJE = ['posada' => 'Posadas', 'hotel' => 'Hoteles', 'campo' => 'Fincas y estancias', 'otro' => 'Otros'];
@@ -214,6 +214,7 @@ function pagina(string $vista, array $v = [], array $p = []): void {
 }
 function svg(string $n): string {
     static $i = [
+        'cama' => 'M2 5v15m20 0v-6H2m8 0V8h8q4 0 4 4v2M8 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0', 'megafono' => 'M3 9h5l11-5v15L8 14H3zM8 9v5m-3 0 2 6h3l-2-6m14-5v5',
         'buscar' => 'M17 17l4 4M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0', 'flecha' => 'M4 12h16m-6-6 6 6-6 6', 'cerrar' => 'M6 6l12 12M18 6 6 18',
         'cerca' => 'M12 2v4m0 12v4M2 12h4m12 0h4M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0', 'bajar' => 'M12 3v12m-5-5 5 5 5-5M4 20h16',
         'compartir' => 'M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2', 'menu' => 'M4 7h16M4 12h16M4 17h16', 'estrella' => 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z',

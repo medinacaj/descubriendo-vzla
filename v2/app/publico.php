@@ -24,7 +24,7 @@ function rutasPublicas(): array {
         '/privacidad/' => fn() => pagina('privacidad', [], ['titulo' => 'Privacidad', 'ruta' => '/privacidad/']),
         '/politica-editorial/' => fn() => pagina('politica', ['total' => valor('SELECT count(*) FROM lugares WHERE publicado=1'), 'fotos' => valor('SELECT sum(foto) FROM lugares WHERE publicado=1')], ['titulo' => 'Cómo hacemos esta guía', 'ruta' => '/politica-editorial/']),
         '/datos\.json' => 'verDatos',
-        '/rayas/([a-z]+)-([a-z-]+)\.svg' => 'verRayas',
+        '/contorno/([a-z-]+)\.svg' => 'verContorno',
         '/imagen/([a-f0-9]{24})\.webp' => 'verImagen',
         '/sitemap\.xml' => 'verSitemap',
         '/robots\.txt' => 'verRobots',
@@ -42,9 +42,12 @@ function rutasPublicas(): array {
 function verInicio(): void {
     medir('visita', 'portada');
     pagina('inicio', [
-        'fotos' => array_map('abrir', filas('SELECT * FROM lugares WHERE publicado=1 AND foto=1 ORDER BY orden, nombre LIMIT 7')),
-        'camas' => array_map('abrir', filas("SELECT * FROM lugares WHERE publicado=1 AND categoria='Hospedaje' ORDER BY foto DESC, orden, nombre LIMIT 4")),
-        'fiestas' => array_slice(proximasFiestas(), 0, 3), 'noticias' => filas('SELECT * FROM noticias WHERE vence>=? ORDER BY fecha DESC LIMIT 3', [hoy()]),
+        'fotos' => array_map('abrir', filas('SELECT * FROM lugares WHERE publicado=1 AND foto=1 AND categoria<>\'Hospedaje\' ORDER BY orden, nombre LIMIT 6')),
+        'camas' => array_map('abrir', filas("SELECT * FROM lugares WHERE publicado=1 AND categoria='Hospedaje' ORDER BY foto DESC, orden, nombre LIMIT 3")),
+        'numCamas' => (int)valor("SELECT count(*) FROM lugares WHERE publicado=1 AND categoria='Hospedaje'"),
+        'dondeCamas' => q("SELECT DISTINCT estado FROM lugares WHERE categoria='Hospedaje' AND publicado=1")->fetchAll(PDO::FETCH_COLUMN),
+        'creadores' => json_decode(file_get_contents(fuente('editorial-highlights.json')), true)['creators'],
+        'fiestas' => array_slice(proximasFiestas(), 0, 4), 'noticias' => filas('SELECT * FROM noticias WHERE vence>=? ORDER BY fecha DESC LIMIT 3', [hoy()]),
         'total' => (int)valor('SELECT count(*) FROM lugares WHERE publicado=1'),
     ], ['titulo' => 'Venezuela en el Mapa', 'descripcion' => 'Guía de viaje de Venezuela: playas, montañas, pueblos, hospedajes y fiestas de cada estado, con sus fuentes.', 'ruta' => '/', 'clase' => 'inicio',
         'ld' => ['@type' => 'WebSite', 'name' => 'Venezuela en el Mapa', 'url' => sitio() . '/', 'inLanguage' => 'es', 'potentialAction' => ['@type' => 'SearchAction', 'target' => sitio() . '/explorar/?q={q}', 'query-input' => 'required name=q']]]);
@@ -158,15 +161,15 @@ function verDatos(): void {
     echo aJson(array_map(function ($l) {
         $c = lista($l['cuerpo']); $f = fotoDe($c);
         preg_match('/\|(.*)\|$/', $l['busqueda'], $m);
-        return array_filter(['i' => $l['id'], 'n' => $l['nombre'], 'c' => CATEGORIAS[$l['categoria']][0], 'e' => $l['estado'], 'l' => $l['localidad'], 'f' => $f ? urlFoto($f, 480) : '', 'x' => $m[1] ?? '']);
+        return array_filter(['i' => $l['id'], 'n' => $l['nombre'], 'c' => CATEGORIAS[$l['categoria']][0], 'e' => $l['estado'], 'l' => $l['localidad'], 'd' => mb_strimwidth(frase($c), 0, 205, '…'), 'x' => $m[1] ?? '']
+            + ($f ? ['f' => urlFoto($f, 480), 't' => $f['alt'], 'a' => $f['autor'], 'o' => $f['origen'], 'k' => $f['licencia'], 'u' => $f['licencia_url']] : []));
     }, filas('SELECT * FROM lugares WHERE publicado=1 ORDER BY orden, foto DESC, nombre')));
 }
-function verRayas(string $c, string $e): void {
-    $colores = array_column(CATEGORIAS, 1, 0);
-    if (!isset($colores[$c], estados()[$e])) throw new NoEncontrado();
+function verContorno(string $e): void {
+    if (!isset(estados()[$e])) throw new NoEncontrado();
     header('Content-Type: image/svg+xml');
     header('Cache-Control: public, max-age=2592000');
-    echo rayas($colores[$c], $e);
+    echo contorno($e);
 }
 /** Solo sirve imágenes que alguna ficha o anuncio visible está usando. */
 function verImagen(string $k): void {
@@ -205,6 +208,6 @@ function verSitemap(): void {
 }
 function verManifiesto(): void {
     header('Content-Type: application/manifest+json');
-    echo aJson(['name' => 'Venezuela en el Mapa', 'short_name' => 'Venezuela', 'lang' => 'es', 'start_url' => u('/'), 'scope' => u('/'), 'display' => 'standalone', 'background_color' => '#0064c8', 'theme_color' => '#0064c8',
+    echo aJson(['name' => 'Venezuela en el Mapa', 'short_name' => 'Venezuela', 'lang' => 'es', 'start_url' => u('/'), 'scope' => u('/'), 'display' => 'standalone', 'background_color' => '#fff8f1', 'theme_color' => '#fff8f1',
         'icons' => [['src' => u('/assets/icono.svg'), 'sizes' => 'any', 'type' => 'image/svg+xml'], ['src' => u('/assets/icono-512.png'), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable']]]);
 }

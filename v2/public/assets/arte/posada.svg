@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 185" preserveAspectRatio="xMidYMid slice"><defs><g id="palm"><path d="M6 103Q20 53 1 5" fill="none" stroke="#123f4c" stroke-width="6"/>
+<path fill="#125459" d="M0 4Q-23-28-54 5Q-26-6-8 5Q-50 3-43 39Q-28 16-6 11Q-20 31-4 49L4 13Q20 18 34 37Q35 13 10 6Q37-5 53 14Q45-18 10 0Q33-25 48-17Q29-42 3-4Q-1-32-28-33Q-9-19 0 4Z"/></g></defs>
+ <path fill="#ffdfa6" d="M0 0H420V185H0Z"/><circle cx="303" cy="77" r="49" fill="#fff5d9"/>
+ <path fill="#f0a46c" d="M0 95Q44 55 93 75T181 74Q221 65 260 90T320 92Q360 62 420 72V132H0Z"/>
+ <path fill="#4eaaa6" d="M0 106H420V185H0Z"/><path d="M236 116h83m-36 10h74m-123 20h40m76 8h98m-175-16h69" stroke="#fbecd0" stroke-width="3"/>
+ <path fill="#227876" d="M0 79Q81 95 158 136L285 185H0Z"/><path fill="#ffe3a5" d="M68 82H204V140H68Z"/>
+ <path d="M45 89 80 48H196L227 89Z" fill="#b14f35"/><path d="m63 83 31-35m-11 37 26-37m-7 37 20-37m-4 37 14-37" stroke="#e47745" stroke-width="4"/>
+ <path d="M77 139v-27q12-27 26 0v27m10 0v-27q12-27 26 0v27m10 0v-27q12-27 26 0v27" fill="#1f5c61"/>
+ <path d="M62 142h151M42 89h187" stroke="#173e4e" stroke-width="6"/>
+ <use href="#palm" transform="translate(27 40) scale(1.15)"/><use href="#palm" transform="translate(386 34) scale(-1.4 1.4)"/>
+ <path d="M0 131Q66 113 144 151T310 184Q372 137 420 152V185H0Z" fill="#124351"/>
+</svg>

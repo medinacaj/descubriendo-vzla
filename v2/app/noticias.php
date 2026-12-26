@@ -18,21 +18,21 @@ const CANAL_CUPO = 3;   // noticias por medio y día, para que ninguno ocupe tod
 
 /** Los textos se comparan sin tildes ni mayúsculas. */
 const TURISMO_CLARO = '/\b(turis\w*|ecoturis\w*|temporadist\w*|vacacion\w*|posadas?|hoteler\w*|hospedajes?|balnearios?|playas?|teleferico|parques? nacional(es)?|fitven|avavit|conseturismo|venetur|monumento natural|patrimonio (cultural|mundial|inmaterial|de la humanidad)|ruta (gastronomica|cultural|turistica)|excursion\w*|senderismo|montanismo)\b/';
-const TURISMO_LEVE = '/\b(viajer\w*|viajes?|viajar|destinos?|visitantes|aerolineas?|vuelos?|aeropuertos?|ferrys?|rutas? aereas?|festival\w*|ferias?|gastronom\w*|museos?|carnaval\w*|navidad\w*|decembrin\w*|semana santa|asueto|parrandas?|folclor\w*|artesan\w*)\b/';
-const TURISMO_AJENO = '/\b(muert\w*|muri\w*|fallec\w*|falleci\w*|asesin\w*|homicid\w*|femicid\w*|cadaver\w*|ahog\w*|heridos?|heridas?|accidente\w*|choque|volc\w+|siniestr\w*|sismo|terremoto|incendi\w*|explosion|rob(o|os|aron|ado)|hurt\w*|deten\w*|detien\w*|detuv\w*|arrest\w*|captur\w*|secuestr\w*|desaparec\w*|droga\w*|narco\w*|cocaina|preso|presos|carcel|tribunal\w*|fiscalia|denunci\w*|protesta\w*|sancion\w*|militar\w*|misil\w*|ataque\w*|bombard\w*|deport\w+dos|deportacion\w*|migrante\w*|eleccion\w*|electoral\w*|beisbol|futbol|lvbp|loteria|horoscopo)\b/';
-const TEMAS_NOTICIA = ['Conectividad aérea' => '/\b(aerolineas?|vuelos?|aeropuertos?|aere[ao]s?)\b/', 'Parques nacionales' => '/\b(parques? nacional(es)?|monumento natural|teleferico|senderismo|montanismo)\b/', 'Playas y costas' => '/\b(playas?|balnearios?|islas?|cayos?|ferrys?)\b/',
+const TURISMO_LEVE = '/\b(viajer\w*|viajes?|viajar|destinos?|visitantes|aerolineas?|vuelos?|ferrys?|conferry|cruceros?|rutas? aereas?|festival\w*|gastronom\w*|museos?|carnaval\w*|semana santa|parrandas?|folclor\w*|artesan\w*)\b/';
+const TURISMO_AJENO = '/\b(muert\w*|muri\w*|fallec\w*|falleci\w*|asesin\w*|homicid\w*|femicid\w*|cadaver\w*|ahog\w*|heridos?|heridas?|accidente\w*|choque|volc\w+|siniestr\w*|sismo|terremoto|incendi\w*|explosion|rob(o|os|aron|ado)|hurt\w*|deten\w*|detien\w*|detuv\w*|arrest\w*|captur\w*|secuestr\w*|desaparec\w*|droga\w*|narco\w*|cocaina|preso|presos|carcel|tribunal\w*|fiscalia|denunci\w*|protesta\w*|sancion\w*|militar\w*|misil\w*|ataque\w*|bombard\w*|deport\w+dos|deportacion\w*|migrante\w*|repatriac\w*|obispo|monsenor|eleccion\w*|electoral\w*|beisbol|futbol|lvbp|loteria|horoscopo)\b/';
+const TEMAS_NOTICIA = ['Conectividad aérea' => '/\b(aerolineas?|vuelos?|aeropuertos?|aere[ao]s?)\b/', 'Parques nacionales' => '/\b(parques? nacional(es)?|monumento natural|teleferico|senderismo|montanismo)\b/', 'Playas y costas' => '/\b(playas?|balnearios?|islas?|cayos?|ferrys?|conferry|cruceros?)\b/',
     'Hospedajes' => '/\b(posadas?|hotel\w*|hospedajes?)\b/', 'Gastronomía' => '/\bgastronom\w*/', 'Cultura y fiestas' => '/\b(patrimonio|festival\w*|carnaval\w*|navidad\w*|museos?|parrandas?|folclor\w*|artesan\w*)\b/'];
 
 function limpio(string $t): string { return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8'))); }
-/** Devuelve el tema si la noticia trata de turismo en Venezuela, o null si no. Una palabra clara en el título basta; si no, hacen falta varias señales. */
+/** Devuelve el tema si la noticia trata de turismo en Venezuela, o null si no. Ante la duda, la descarta. */
 function temaTurismo(string $titulo, string $extracto): ?string {
     $t = normal($titulo); $e = normal($extracto); $todo = "$t $e";
     if (preg_match(TURISMO_AJENO, $todo)) return null;
-    $enTitulo = preg_match_all(TURISMO_CLARO, $t); $leveTitulo = preg_match_all(TURISMO_LEVE, $t); $enTexto = preg_match_all(TURISMO_CLARO, $e);
-    if (!$enTitulo && !($leveTitulo && $enTexto)) return null;
-    static $pais;
-    $pais ??= '/\b(venezuel\w*|caracas|maiquetia|margarita|los roques|canaima|morrocoy|mochima|choroni|gran sabana|roraima|avila|waraira|galipan|colonia tovar|barquisimeto|maracaibo|valencia|puerto la cruz|puerto cabello|san cristobal|' . implode('|', array_map(fn($x) => preg_quote(normal($x), '/'), estados())) . ')\b/';
-    if (!preg_match($pais, $todo)) return null;
+    static $sitios;
+    $sitios ??= '/\b(caracas|maiquetia|porlamar|margarita|los roques|canaima|morrocoy|mochima|choroni|gran sabana|roraima|avila|waraira|galipan|colonia tovar|barquisimeto|maracaibo|valencia|puerto la cruz|puerto cabello|san cristobal|' . implode('|', array_map(fn($x) => preg_quote(normal($x), '/'), estados())) . ')\b/';
+    // En el título: una palabra clara, o una señal leve junto a un sitio del país o a una palabra clara en el extracto.
+    if (!preg_match(TURISMO_CLARO, $t) && !(preg_match(TURISMO_LEVE, $t) && (preg_match($sitios, $t) || preg_match(TURISMO_CLARO, $e)))) return null;
+    if (!preg_match($sitios, $todo) && !preg_match('/\bvenezuel/', $todo)) return null;
     foreach (TEMAS_NOTICIA as $n => $p) if (preg_match($p, $t)) return $n;
     return 'Turismo';
 }

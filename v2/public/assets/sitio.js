@@ -12,27 +12,59 @@ if (abre) {
 }
 $('.falla[role=alert]')?.focus();
 
-/* Flechas de las filas que se desplazan */
+/* Carruseles: se deslizan con el dedo, se arrastran con el ratón y llevan flechas e indicador de posición */
 for (const r of document.querySelectorAll('.riel')) {
-  const mas = r.previousElementSibling?.querySelector('.mas');
-  if (!mas) continue;
-  const caja = document.createElement('div'), flecha = mas.querySelector('svg');
-  caja.className = 'mover'; mas.replaceWith(caja); caja.append(mas);
-  const botones = [['Anteriores', -1], ['Siguientes', 1]].map(([texto, d]) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.setAttribute('aria-label', `${r.getAttribute('aria-label')}: ${texto.toLowerCase()}`); b.append(flecha.cloneNode(true));
-    b.onclick = () => r.scrollBy({ left: d * r.clientWidth * .85, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
-    caja.append(b); return b;
+  const fichas = [...r.children], nombre = r.getAttribute('aria-label').toLowerCase(), barra = document.createElement('div'), medio = document.createElement('div');
+  const quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const lugar = k => fichas[Math.min(Math.max(k, 0), fichas.length - 1)].offsetLeft - fichas[0].offsetLeft;
+  const ir = k => r.scrollTo({ left: lugar(k), behavior: quieto() ? 'auto' : 'smooth' });
+  const boton = (texto, accion) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', texto); b.onclick = accion; return b; };
+  const tope = () => r.scrollWidth - r.clientWidth, paso = () => lugar(1) || 1;
+  let caben = 1, paginas = 1;
+  const primera = () => Math.round(r.scrollLeft / paso());
+  const [atras, sigue] = [['Ver anteriores', -1], ['Ver siguientes', 1]].map(([t, d]) => {
+    const b = boton(`${t}: ${nombre}`, () => ir(primera() + d * caben));
+    b.innerHTML = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>';
+    return b;
   });
-  const ver = () => { botones[0].disabled = r.scrollLeft < 8; botones[1].disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 8; };
-  r.addEventListener('scroll', ver, { passive: true }); addEventListener('resize', ver); ver();
+  barra.className = 'mover'; barra.append(atras, medio, sigue); r.after(barra);
+  const ver = () => {
+    const fin = r.scrollLeft >= tope() - 8, k = fin ? paginas - 1 : Math.min(Math.round(primera() / caben), paginas - 1);
+    atras.disabled = r.scrollLeft < 8; sigue.disabled = fin;
+    if (medio.className === 'posicion') medio.textContent = `${fin ? paginas : k + 1} / ${paginas}`;
+    else [...medio.children].forEach((b, i) => i === k ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+  };
+  const medir = () => {
+    caben = Math.max(1, Math.floor((r.clientWidth + 18) / paso())); paginas = Math.ceil(fichas.length / caben); barra.hidden = tope() < 8;
+    medio.className = paginas > 6 ? 'posicion' : 'puntos'; medio.replaceChildren();
+    if (paginas <= 6) for (let i = 0; i < paginas; i++) medio.append(boton(`Ir al grupo ${i + 1} de ${paginas}: ${nombre}`, () => ir(i * caben)));
+    ver();
+  };
+  let x0 = null, s0 = 0, movio = false;
+  r.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) { x0 = e.clientX; s0 = r.scrollLeft; movio = false; } });
+  addEventListener('pointermove', e => {
+    if (x0 === null) return;
+    if (!movio && Math.abs(e.clientX - x0) > 6) { movio = true; r.classList.add('arrastra'); }
+    if (movio) r.scrollLeft = s0 - (e.clientX - x0);
+  });
+  const soltar = e => {
+    if (x0 === null) return;
+    const d = x0 - e.clientX; x0 = null;
+    if (!movio) return;
+    const k = r.scrollLeft / paso(); ir(r.scrollLeft >= tope() - 8 ? fichas.length : d > 0 ? Math.ceil(k - .15) : Math.floor(k + .15));
+    setTimeout(() => { r.classList.remove('arrastra'); movio = false; }, quieto() ? 0 : 450);
+  };
+  addEventListener('pointerup', soltar); addEventListener('pointercancel', soltar);
+  r.addEventListener('dragstart', e => e.preventDefault());
+  r.addEventListener('click', e => { if (movio) { e.preventDefault(); e.stopPropagation(); } }, true);
+  r.addEventListener('scroll', ver, { passive: true }); addEventListener('resize', medir); medir();
 }
 
 /* Las tarjetas entran al llegar a ellas. Las que ya se ven al cargar no se tocan. */
 if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
   const fila = new Map(), ver = new IntersectionObserver(l => {
     fila.clear();
-    for (const { target: t, isIntersecting, boundingClientRect: r } of l) if (isIntersecting) {
+    for (const { target, isIntersecting, boundingClientRect: r } of l) if (isIntersecting) for (const t of target.closest('.riel')?.querySelectorAll('.espera') ?? [target]) {
       const y = Math.round(r.top), k = fila.get(y) ?? 0; fila.set(y, k + 1);
       t.style.setProperty('--turno', `${Math.min(k, 5) * 70}ms`); t.classList.replace('espera', 'entra'); ver.unobserve(t);
       t.addEventListener('animationend', () => { t.classList.remove('entra'); t.style.removeProperty('--turno'); }, { once: true });

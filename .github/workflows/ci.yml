@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   validar:
-    # Repositorio público: runners estándar y Pages sin servicios de pago.
+    # Repositorio público: runners estándar sin servicios de pago. El sitio se publica en PulsoVE, no en Pages.
     if: github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -103,23 +103,3 @@ jobs:
         run: node scripts/stage-pages.mjs
       - name: Comprobar rutas y navegación del artefacto público
         run: PAGES_TEST_ARTIFACT=1 npm run test:pages
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: work/pages
-
-  publicar:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: validar
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/configure-pages@v5
-      - name: Publicar catálogo validado
-        id: deploy
-        uses: actions/deploy-pages@v4

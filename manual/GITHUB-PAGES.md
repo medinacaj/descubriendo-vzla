@@ -1,5 +1,7 @@
 > Consultar [memoria operativa](MEMORIA_OPERATIVA.md) y [decisiones](DECISIONES.md) para el estado actual y los límites de los documentos históricos.
 
+> **26 de diciembre de 2026.** El propietario decidió retirar GitHub Pages. El sitio se publica solo en [descubriendovenezuela.pulsove.site](https://descubriendovenezuela.pulsove.site/) con [`v2/`](../v2/README.md). Lo que sigue se conserva como referencia.
+
 # Sitio estático en GitHub Pages
 
 Repositorio: medinacaj/descubriendo-vzla.

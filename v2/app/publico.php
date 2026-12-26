@@ -26,6 +26,7 @@ function rutasPublicas(): array {
         '/datos\.json' => 'verDatos',
         '/contorno/([a-z-]+)\.svg' => 'verContorno',
         '/imagen/([a-f0-9]{24})\.webp' => 'verImagen',
+        '/retrato/([a-z0-9-]+)\.jpg' => 'verRetrato',
         '/sitemap\.xml' => 'verSitemap',
         '/robots\.txt' => 'verRobots',
         '/manifest\.webmanifest' => 'verManifiesto',
@@ -182,6 +183,17 @@ function enviarImagen(string $k, bool $publica): void {
     header('Content-Type: image/webp');
     header('Cache-Control: ' . ($publica ? 'public, max-age=3600' : 'private, no-store'));
     echo $d;
+}
+/** Retratos autorizados de creadores: data/retratos/{id}.jpg. No están en el repositorio; sin archivo se ven las iniciales. */
+function rutaRetrato(string $id): string { return DATOS . "/retratos/$id.jpg"; }
+function retrato(array $c): string {
+    return is_file(rutaRetrato($c['id'])) ? '<img src="' . h(u("/retrato/{$c['id']}.jpg")) . '" alt="" width="58" height="58" loading="lazy">' : '<b aria-hidden="true">' . h($c['initials']) . '</b>';
+}
+function verRetrato(string $id): void {
+    if (!is_file($f = rutaRetrato($id))) throw new NoEncontrado();
+    header('Content-Type: image/jpeg');
+    header('Cache-Control: public, max-age=86400');
+    readfile($f);
 }
 function verIcs(): void {
     header('Content-Type: text/calendar; charset=utf-8');

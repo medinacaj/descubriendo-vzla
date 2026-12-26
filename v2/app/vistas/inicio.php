@@ -61,7 +61,7 @@
 
 <section class="franja">
   <div class="titular"><div><span class="sobre">Viajes en video y fotografía</span><h2>Creadores que recorren Venezuela</h2></div><a class="mas" href="<?= u('/creadores/') ?>">Ver todos <?= svg('flecha') ?></a></div>
-  <ul class="creadores riel" tabindex="0" aria-label="Creadores"><?php foreach ($creadores as $c): ?><li><a href="<?= h($c['url']) ?>" rel="noopener"><b aria-hidden="true"><?= h($c['initials']) ?></b><span><strong><?= h($c['name']) ?></strong><small><?= h($c['handle']) ?></small></span></a><p><?= h($c['focus']) ?></p></li><?php endforeach ?></ul>
+  <ul class="creadores riel" tabindex="0" aria-label="Creadores"><?php foreach ($creadores as $c): ?><li><a href="<?= h($c['url']) ?>" rel="noopener"><?= retrato($c) ?><span><strong><?= h($c['name']) ?></strong><small><?= h($c['handle']) ?></small></span></a><p><?= h($c['focus']) ?></p></li><?php endforeach ?></ul>
 </section>
 
 <section class="franja">

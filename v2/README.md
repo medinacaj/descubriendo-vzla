@@ -24,6 +24,8 @@ Google no indexa el sitio hasta que marques la casilla en **Ajustes**. Así la c
 
 **Copia de seguridad:** en **Ajustes**, *Descargar copia*. Incluye datos personales: guárdala en privado. La carpeta `data/` contiene todo lo que cambia (base y fotos subidas).
 
+**Retratos de creadores:** guárdalos como `data/retratos/{id}.jpg`, con el `id` de `editorial-highlights.json`. Sin archivo se muestran las iniciales.
+
 **Actualizar:** reemplaza `app/`, `public/` y `bin/`. No borres `data/`. Las fichas editadas en el panel se conservan.
 
 **Mantenimiento:** se ejecuta con la primera entrada diaria al panel. Si quieres que no dependa de eso, crea un cron diario: `php /home/USUARIO/venezuela/bin/mantenimiento.php`.

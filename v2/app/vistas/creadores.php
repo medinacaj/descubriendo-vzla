@@ -1,2 +1,2 @@
 <div class="hoja"><h1>Creadores que recorren Venezuela</h1><p class="entrada">Una selección independiente. Aparecer aquí no implica afiliación ni respaldo.</p>
-<ul class="creadores"><?php foreach ($creadores as $c): ?><li><a href="<?= h($c['url']) ?>" rel="noopener"><b aria-hidden="true"><?= h($c['initials']) ?></b><span><strong><?= h($c['name']) ?></strong><small><?= h($c['handle']) ?></small></span></a><p><?= h($c['focus']) ?></p></li><?php endforeach ?></ul></div>
+<ul class="creadores"><?php foreach ($creadores as $c): ?><li><a href="<?= h($c['url']) ?>" rel="noopener"><?= retrato($c) ?><span><strong><?= h($c['name']) ?></strong><small><?= h($c['handle']) ?></small></span></a><p><?= h($c['focus']) ?></p></li><?php endforeach ?></ul></div>

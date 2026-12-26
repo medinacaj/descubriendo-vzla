@@ -1,12 +1,20 @@
 # Venezuela en el Mapa
 
+**Sitio publicado:** [descubriendovenezuela.pulsove.site](https://descubriendovenezuela.pulsove.site/)
+
+El sitio es la versión 2, una aplicación PHP con SQLite que está en [`v2/`](v2/README.md). Allí se explica cómo instalarla, actualizarla y probarla. Se publicó el 26 de diciembre de 2026 y sustituyó a la versión anterior en el hosting. El propietario decidió retirar la copia de GitHub Pages, que ya no se genera al integrar cambios.
+
+El catálogo sigue en [`content/places.json`](content/places.json). El resto de este documento describe la versión anterior, cuyo código se conserva como referencia y para generar y validar el catálogo.
+
+---
+
 [Glosario de publicidad, transferencias manuales y directorio](manual/COMERCIO.md) · Entrega en pruebas para PulsoVE.
 
 Guía documental de Venezuela con **313 fichas en 25 territorios**, fuentes visibles y fotografías con licencia. El catálogo estático de GitHub Pages y la aplicación Next.js/PostgreSQL comparten IDs públicos y datos versionados. No hay pagos ni reservas ni se acredita operación actual de negocios.
 
 ## Catálogo · 12 de diciembre de 2026
 
-[Abrir la guía](https://medinacaj.github.io/descubriendo-vzla/) · [Publicación y pendientes](manual/PUBLICACION.md) · [Auditoría #36 y mediciones](manual/AUDITORIA-36-2026-12-20.md)
+[Abrir la guía](https://descubriendovenezuela.pulsove.site/) · [Publicación y pendientes](manual/PUBLICACION.md) · [Auditoría #36 y mediciones](manual/AUDITORIA-36-2026-12-20.md)
 
 El Museo de los Niños de Caracas tiene una sola ficha. Los dos identificadores anteriores se mantienen disponibles y ambos enlaces llevan a la ficha con fotografía.
 

@@ -1,0 +1,1 @@
+<article class="noticia"><p class="donde"><?= h($n['fuente']) ?> · <?= fecha($n['fecha']) ?></p><h3><a href="<?= h($n['url']) ?>" rel="noopener"><?= h($n['titulo']) ?></a></h3><p><?= h($n['resumen']) ?></p></article>

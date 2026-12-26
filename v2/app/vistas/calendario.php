@@ -1,0 +1,6 @@
+<div class="hoja"><h1>Feriados y fiestas de Venezuela</h1><p class="entrada">Los próximos doce meses, para elegir cuándo viajar.</p>
+<p class="acciones"><a class="boton" href="<?= u('/calendario.ics') ?>" download="feriados-y-fiestas-de-venezuela.ics"><?= svg('bajar') ?> Añadir a mi calendario</a><a class="boton borde" href="<?= u('/?ver=fiestas') ?>">Ver las fiestas en el mapa</a></p>
+<h2 id="feriados">Feriados nacionales</h2><ol class="descansos"><?php foreach ($descansos as $d): ?><li><?= parte('descanso', compact('d')) ?></li><?php endforeach ?></ol>
+<p class="aviso-fino">Fuente: <a href="<?= FUENTE_FERIADOS[0] ?>" rel="noopener"><?= FUENTE_FERIADOS[1] ?></a> y <a href="https://eldiario.com/2026/12/16/feriados-venezuela-2027/" rel="noopener">El Diario</a>. En diciembre de 2026 el Gobierno <a href="https://lapatilla.com/2026/12/04/delcy-rodriguez-feriados-viernes-puentes-turisticos/" rel="noopener">propuso pasar a viernes</a> los feriados de entre semana. Aquí se muestran las fechas vigentes; confirma antes de reservar.</p>
+<h2 id="fiestas">Fiestas tradicionales</h2><p>Son fechas tradicionales. Confirma la programación local antes de viajar.</p>
+<ol class="fiestas largo"><?php foreach ($fiestas as $f): ?><li><?= parte('fiesta', compact('f')) ?></li><?php endforeach ?></ol></div>

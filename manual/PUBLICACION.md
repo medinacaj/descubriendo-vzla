@@ -1,5 +1,7 @@
 # Publicación y pendientes de administración
 
+> **26 de diciembre de 2026.** El propietario decidió retirar GitHub Pages. El sitio se publica solo en [descubriendovenezuela.pulsove.site](https://descubriendovenezuela.pulsove.site/) con [`v2/`](../v2/README.md). Lo que sigue se conserva como referencia.
+
 ## Sitio público
 
 Compartir [Venezuela en el Mapa](https://medinacaj.github.io/descubriendo-vzla/). El 12 de diciembre de 2026 la API de Pages indicaba la rama `main` y el directorio `/docs`. También existe el flujo de Actions. Comprobar el estado de ambos y comparar la portada, el sitemap y el trabajador de servicio con el contenido del commit integrado. La [publicación de #52](https://github.com/medinacaj/descubriendo-vzla/actions/runs/48912976877) pasó las pruebas y la comprobación de la portada pública.

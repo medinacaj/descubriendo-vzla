@@ -1,0 +1,2 @@
+<div class="hoja"><h1>Noticias</h1><?php if ($vigentes): ?><h2 class="oculto">Vigentes</h2><div class="rejilla"><?php foreach ($vigentes as $n) echo parte('noticia', compact('n')) ?></div><?php else: ?><p class="entrada">No hay noticias vigentes en este momento. Cada noticia pasa sola al archivo cuando termina su fecha.</p><?php endif ?>
+<?php if ($archivo): ?><h2>Archivo</h2><div class="rejilla"><?php foreach ($archivo as $n) echo parte('noticia', compact('n')) ?></div><?php endif ?></div>

@@ -10,7 +10,7 @@ body:
     id: url
     attributes:
       label: Enlace a la ficha afectada
-      placeholder: https://medinacaj.github.io/descubriendovenezuela/lugares/...
+      placeholder: https://descubriendovenezuela.pulsove.site/lugares/...
     validations:
       required: true
   - type: dropdown

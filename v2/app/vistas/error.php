@@ -1,0 +1,1 @@
+<div class="hoja angosta"><h1><?= h($titulo) ?></h1><p class="entrada"><?= h($texto) ?></p><p class="acciones"><a class="boton" href="<?= u('/') ?>">Ir al mapa</a> <a class="boton borde" href="<?= u('/explorar/') ?>">Explorar lugares</a></p></div>

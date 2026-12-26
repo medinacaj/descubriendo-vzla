@@ -1,0 +1,7 @@
+<article class="ficha" style="--c:#396499"><div class="ficha-cabeza"><div class="ficha-texto"><nav class="migas" aria-label="Ruta"><a href="<?= u('/negocios/') ?>">Negocios</a></nav><h1><?= h($a['negocio']) ?></h1>
+<p class="donde"><?php if ($a['plan'] !== 'gratis'): ?><b class="publi">Publicidad</b> <?php endif ?><?= h($a['sector']) ?> · <?= h($a['localidad']) ?>, <a href="<?= u("/regiones/{$a['territorio']}/") ?>"><?= h(estados()[$a['territorio']]) ?></a></p>
+<p class="entrada"><?= nl2br(h($a['descripcion'])) ?></p><?php if ($a['horario']): ?><p><strong>Horario:</strong> <?= h($a['horario']) ?></p><?php endif ?>
+<p class="acciones"><?php if ($a['whatsapp']): ?><a class="boton" href="<?= u("/ir/{$a['id']}/whatsapp/") ?>" rel="nofollow noopener">Escribir por WhatsApp</a><?php endif ?> <?php if ($a['web']): ?><a class="boton borde" href="<?= u("/ir/{$a['id']}/web/") ?>" rel="nofollow sponsored noopener">Visitar su sitio</a><?php endif ?></p>
+<?php if ($a['lugar_id']): ?><p><a href="<?= u("/lugares/{$a['lugar_id']}/") ?>">Ver la ficha en la guía</a></p><?php endif ?></div>
+<figure class="ficha-foto"><?php if ($a['foto']): ?><img src="<?= u("/imagen/{$a['foto']}.webp") ?>" alt="Foto de <?= h($a['negocio']) ?>"><figcaption>Foto de <?= h($a['credito']) ?>, publicada con autorización del negocio.</figcaption><?php else: ?><img src="<?= u("/contorno/{$a['territorio']}.svg") ?>" alt=""><?php endif ?></figure></div>
+<div class="franja"><p>La información la aporta el negocio. Acuerda precios y condiciones directamente antes de pagar.</p></div></article>

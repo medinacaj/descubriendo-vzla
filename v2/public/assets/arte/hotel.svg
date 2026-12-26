@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 185" preserveAspectRatio="xMidYMid slice"><defs><g id="palm"><path d="M6 103Q20 53 1 5" fill="none" stroke="#123f4c" stroke-width="6"/>
+<path fill="#125459" d="M0 4Q-23-28-54 5Q-26-6-8 5Q-50 3-43 39Q-28 16-6 11Q-20 31-4 49L4 13Q20 18 34 37Q35 13 10 6Q37-5 53 14Q45-18 10 0Q33-25 48-17Q29-42 3-4Q-1-32-28-33Q-9-19 0 4Z"/></g></defs>
+ <path fill="#c1e3e7" d="M0 0H420V185H0Z"/><circle fill="#fff4d9" cx="108" cy="75" r="45"/>
+ <path fill="#73b4b1" d="M0 82 66 45 163 107 240 52 318 94 420 50V185H0Z"/>
+ <path fill="#387885" d="M0 117 100 80 168 125 251 99 420 135V185H0Z"/>
+ <path fill="#fef3d7" d="M50 172V90h117v82m-16 0V30h109v142m-4 0V65h101v107"/>
+ <path fill="#d28350" d="M147 30h117v9H147zm-102 56h106v10H45zm216-24h102v9H261z"/>
+ <path stroke="#20516a" stroke-width="10" stroke-dasharray="12 9" d="M165 53h90m-90 23h90m-90 23h90m-90 23h90m18-35h80m-80 23h80M63 114h75m-75 20h75m132 0h80"/>
+ <path fill="#16445b" d="M184 140h42v38h-42zM0 148Q110 176 221 164T420 136V185H0Z"/>
+ <use href="#palm" transform="translate(376 83) scale(-.85 .85)"/><use href="#palm" transform="translate(20 72) scale(.93)"/>
+</svg>

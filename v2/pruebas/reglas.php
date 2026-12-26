@@ -109,6 +109,7 @@ $bajar = fn($u) => ['elimpulso' => [200, $rss($pieza('Turistas llenan las playas
     'noticiaalminuto' => [200, $rss($pieza('Los turistas llenan playas de Falcón', 'https://noticiaalminuto.com/a'))], 'rnv' => [500, ''], 'otilca' => [200, '<html>no es rss']];
 ok(actualizarNoticias($bajar) === 3, 'cupo por medio, sin repetidas, viejas ni ajenas'); ok(actualizarNoticias($bajar) === 0, 'la segunda lectura no duplica');
 $x = fila("SELECT * FROM noticias WHERE url='https://www.elimpulso.com/a'"); ok(mb_strlen($x['resumen']) <= 200 && !str_contains($x['resumen'], 'appeared') && $x['lugar'] !== '' && $x['canal'] === 'elimpulso', 'extracto corto, con foto');
+ok(lugar(lugarDeNoticia('Viajes desde Puerto La Cruz a Margarita', 'x'), true)['estado'] === 'nueva-esparta' && lugar(lugarDeNoticia('Museos de Caracas abren', 'x'), true)['estado'] === 'distrito-capital', 'la foto corresponde al lugar nombrado'); ok(recortar('uno dos tres cuatro', 10) === 'uno dos…', 'recorta por palabras');
 $e = lista(ajuste('canales_estado')); ok(str_contains($e['rnv']['falla'], '500') && str_contains($e['otilca']['falla'], 'RSS') && $e['elimpulso']['falla'] === '', 'anota qué medio falla');
 q("DELETE FROM noticias WHERE canal='elimpulso'"); ajuste('canales_pausados', '["elimpulso"]'); actualizarNoticias($bajar); ok(!valor("SELECT 1 FROM noticias WHERE canal='elimpulso'"), 'un medio en pausa no se lee');
 

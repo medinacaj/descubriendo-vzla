@@ -24,6 +24,7 @@ const TEMAS_NOTICIA = ['Conectividad aérea' => '/\b(aerolineas?|vuelos?|aeropue
     'Hospedajes' => '/\b(posadas?|hotel\w*|hospedajes?)\b/', 'Gastronomía' => '/\bgastronom\w*/', 'Cultura y fiestas' => '/\b(patrimonio|festival\w*|carnaval\w*|navidad\w*|museos?|parrandas?|folclor\w*|artesan\w*)\b/'];
 
 function limpio(string $t): string { return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8'))); }
+function recortar(string $t, int $max): string { return mb_strlen($t) <= $max ? $t : rtrim(preg_replace('/\s+\S*$/u', '', mb_substr($t, 0, $max - 1)), ' ,;:.') . '…'; }
 /** Devuelve el tema si la noticia trata de turismo en Venezuela, o null si no. Ante la duda, la descarta. */
 function temaTurismo(string $titulo, string $extracto): ?string {
     $t = normal($titulo); $e = normal($extracto); $todo = "$t $e";
@@ -42,8 +43,8 @@ function lugarDeNoticia(string $texto, string $url): string {
     $fichas ??= array_map(fn($l) => $l + ['n' => normal($l['nombre'])], filas('SELECT id,nombre,estado,categoria FROM lugares WHERE foto=1 AND publicado=1 ORDER BY length(nombre) DESC, orden'));
     $t = normal($texto);
     foreach ($fichas as $l) if (mb_strlen($l['n']) > 5 && preg_match('/\b' . preg_quote(preg_replace('/^(parque nacional|playa|isla de|isla) /', '', $l['n']), '/') . '\b/', $t)) return $l['id'];
-    foreach (['margarita' => 'nueva-esparta', 'roques' => 'dependencias-federales', 'maiquetia' => 'la-guaira'] + array_flip(array_map('normal', estados())) as $n => $e)
-        if (preg_match('/\b(en|de|estado|isla de|los) ' . preg_quote($n, '/') . '\b/', $t) && ($id = valor("SELECT id FROM lugares WHERE foto=1 AND publicado=1 AND categoria<>'Hospedaje' AND estado=? ORDER BY orden, nombre LIMIT 1", [$e]))) return $id;
+    foreach (['margarita' => 'nueva-esparta', 'roques' => 'dependencias-federales', 'maiquetia' => 'la-guaira', 'caracas' => 'distrito-capital'] + array_flip(array_map('normal', estados())) as $n => $e)
+        if (preg_match('/\b(en|a|hacia|desde|de|estado|isla de|los) ' . preg_quote($n, '/') . '\b/', $t) && ($id = valor("SELECT id FROM lugares WHERE foto=1 AND publicado=1 AND categoria<>'Hospedaje' AND estado=? ORDER BY orden, nombre LIMIT 1", [$e]))) return $id;
     $conocidos = q("SELECT id FROM lugares WHERE foto=1 AND publicado=1 AND categoria<>'Hospedaje' ORDER BY orden, nombre LIMIT 12")->fetchAll(PDO::FETCH_COLUMN);
     return $conocidos ? $conocidos[crc32($url) % count($conocidos)] : '';
 }
@@ -103,7 +104,7 @@ function actualizarNoticias(?callable $bajar = null, ?callable $contar = null, b
                 $porDia[$n['fecha']] ??= (int)valor('SELECT count(*) FROM noticias WHERE canal=? AND fecha=?', [$id, $n['fecha']]);
                 if ($porDia[$n['fecha']] >= CANAL_CUPO || array_filter($titulos, fn($t) => mismaNoticia($t, $n['titulo']))) continue;
                 $porDia[$n['fecha']]++; $titulos[] = $n['titulo']; $e['nuevas']++; $total++;
-                if ($guardar) insertar('noticias', ['titulo' => $n['titulo'], 'resumen' => mb_strimwidth($n['extracto'], 0, 200, '…'), 'fuente' => $medio, 'url' => $n['url'], 'fecha' => $n['fecha'],
+                if ($guardar) insertar('noticias', ['titulo' => $n['titulo'], 'resumen' => recortar($n['extracto'], 200), 'fuente' => $medio, 'url' => $n['url'], 'fecha' => $n['fecha'],
                     'vence' => date('Y-m-d', strtotime("{$n['fecha']} +30 days")), 'categoria' => $tema, 'lugar' => lugarDeNoticia("{$n['titulo']} {$n['extracto']}", $n['url']), 'canal' => $id]);
             }
         } catch (RuntimeException $x) { $e['falla'] = $x->getMessage(); if ($contar) $contar("FALLA  $medio · {$e['falla']}"); }

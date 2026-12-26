@@ -12,6 +12,22 @@ if (abre) {
 }
 $('.falla[role=alert]')?.focus();
 
+/* Flechas de las filas que se desplazan */
+for (const r of document.querySelectorAll('.riel')) {
+  const mas = r.previousElementSibling?.querySelector('.mas');
+  if (!mas) continue;
+  const caja = document.createElement('div'), flecha = mas.querySelector('svg');
+  caja.className = 'mover'; mas.replaceWith(caja); caja.append(mas);
+  const botones = [['Anteriores', -1], ['Siguientes', 1]].map(([texto, d]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.setAttribute('aria-label', `${r.getAttribute('aria-label')}: ${texto.toLowerCase()}`); b.append(flecha.cloneNode(true));
+    b.onclick = () => r.scrollBy({ left: d * r.clientWidth * .85, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+    caja.append(b); return b;
+  });
+  const ver = () => { botones[0].disabled = r.scrollLeft < 8; botones[1].disabled = r.scrollLeft + r.clientWidth > r.scrollWidth - 8; };
+  r.addEventListener('scroll', ver, { passive: true }); addEventListener('resize', ver); ver();
+}
+
 /* Compartir, copiar y formularios */
 for (const b of document.querySelectorAll('[data-compartir]')) if (navigator.share || navigator.clipboard) {
   b.hidden = false;

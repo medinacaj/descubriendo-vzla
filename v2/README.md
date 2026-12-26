@@ -73,3 +73,7 @@ Las pruebas crean y borran su propia base. `VEM_DATOS` cambia la carpeta de dato
 El mapa de portada parte del diseño y el motor del atlas del sitio actual (`scripts/atlas/`). `bin/atlas.php` extrae de ahí las texturas y la geografía; el estilo está en `atlas.css` y la lógica en `atlas.js`.
 
 Tipografía DM Sans (SIL OFL). Relieve y geografía: Natural Earth y Basemap; globo: Blue Marble de NASA. Coordenadas de pueblos: GeoNames, CC BY 4.0. Licencias en `public/assets/atlas/LICENCIAS.txt`.
+
+## Noticias
+
+La portada muestra seis: primero las vigentes y después las más recientes del archivo, con la etiqueta «Archivo». Cada una lleva la foto de una ficha de la guía, con su autor y licencia, y se presenta como ilustrativa. Las noticias de partida (`NOTICIAS` en `app/catalogo.php` y `content/editorial-highlights.json`) entran una sola vez. Si alguien borra una en el panel, no vuelve al actualizar.

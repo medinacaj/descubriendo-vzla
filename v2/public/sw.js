@@ -1,6 +1,6 @@
 // Al activarse borra también las copias que dejó el sitio anterior (vzla-).
 // Red primero para las páginas y copia local cuando no hay conexión. Nunca guarda formularios, códigos ni el panel.
-const V = 'vem-4', RAIZ = new URL(self.registration.scope).pathname.replace(/\/$/, '');
+const V = 'vem-5', RAIZ = new URL(self.registration.scope).pathname.replace(/\/$/, '');
 const PRIVADO = /^\/(panel|seguimiento|anunciar|reservar|contribuir|ir|imagen|admin)\//;
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll([RAIZ + '/', RAIZ + '/sin-conexion/', RAIZ + '/datos.json', ...['dm-400.woff2', 'dm-700.woff2', 'atlas/relieve.webp'].map(x => RAIZ + '/assets/' + x)])).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => /^(vem-\d+$|vzla-)/.test(k) && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));

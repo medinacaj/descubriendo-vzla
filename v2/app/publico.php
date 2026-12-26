@@ -48,7 +48,7 @@ function verInicio(): void {
         'numCamas' => (int)valor("SELECT count(*) FROM lugares WHERE publicado=1 AND categoria='Hospedaje'"),
         'dondeCamas' => q("SELECT DISTINCT estado FROM lugares WHERE categoria='Hospedaje' AND publicado=1")->fetchAll(PDO::FETCH_COLUMN),
         'creadores' => json_decode(file_get_contents(fuente('editorial-highlights.json')), true)['creators'],
-        'todas' => proximasFiestas(), 'fiestas' => array_slice(proximasFiestas(), 0, 4), 'descansos' => array_values(array_filter(proximosDescansos(), fn($d) => $d['dias'] > 2 || $d['puente'])), 'noticias' => filas('SELECT * FROM noticias WHERE vence>=? ORDER BY fecha DESC LIMIT 3', [hoy()]),
+        'todas' => proximasFiestas(), 'fiestas' => array_slice(proximasFiestas(), 0, 4), 'descansos' => array_values(array_filter(proximosDescansos(), fn($d) => $d['dias'] > 2 || $d['puente'])), 'noticias' => filas('SELECT * FROM noticias ORDER BY vence>=? DESC, fecha DESC LIMIT 6', [hoy()]),
         'total' => (int)valor('SELECT count(*) FROM lugares WHERE publicado=1'),
     ], ['titulo' => 'Venezuela en el Mapa', 'descripcion' => 'Guía de viaje de Venezuela: playas, montañas, pueblos, hospedajes y fiestas de cada estado, con sus fuentes.', 'ruta' => '/', 'clase' => 'inicio',
         'ld' => ['@type' => 'WebSite', 'name' => 'Venezuela en el Mapa', 'url' => sitio() . '/', 'inLanguage' => 'es', 'potentialAction' => ['@type' => 'SearchAction', 'target' => sitio() . '/explorar/?q={q}', 'query-input' => 'required name=q']]]);
@@ -187,7 +187,7 @@ function enviarImagen(string $k, bool $publica): void {
 /** Retratos autorizados de creadores: data/retratos/{id}.jpg. No están en el repositorio; sin archivo se ven las iniciales. */
 function rutaRetrato(string $id): string { return DATOS . "/retratos/$id.jpg"; }
 function retrato(array $c): string {
-    return is_file(rutaRetrato($c['id'])) ? '<img src="' . h(u("/retrato/{$c['id']}.jpg")) . '" alt="" width="58" height="58" loading="lazy">' : '<b aria-hidden="true">' . h($c['initials']) . '</b>';
+    return is_file(rutaRetrato($c['id'])) ? '<img src="' . h(u("/retrato/{$c['id']}.jpg")) . '" alt="" width="84" height="84" loading="lazy">' : '<b aria-hidden="true">' . h($c['initials']) . '</b>';
 }
 function verRetrato(string $id): void {
     if (!is_file($f = rutaRetrato($id))) throw new NoEncontrado();

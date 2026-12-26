@@ -54,7 +54,7 @@ function db(): PDO {
     if (!is_dir(DATOS)) mkdir(DATOS, 0700, true);
     $db = new PDO('sqlite:' . DATOS . '/venezuela.sqlite', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
     $db->exec('PRAGMA busy_timeout=5000; PRAGMA foreign_keys=ON;');
-    $esquema = md5(implode('|', array_map(fn($f) => filesize($f) . filemtime($f), [__DIR__ . '/esquema.sql', fuente('places.json')])));
+    $esquema = md5(implode('|', array_map(fn($f) => filesize($f) . filemtime($f), [__DIR__ . '/esquema.sql', __DIR__ . '/catalogo.php', fuente('places.json')])));
     $hay = (bool)$db->query("SELECT 1 FROM sqlite_master WHERE name='ajustes'")->fetch();
     if (!$hay || $db->query("SELECT valor FROM ajustes WHERE clave='esquema'")->fetchColumn() !== $esquema) {
         $db->exec('PRAGMA journal_mode=WAL');

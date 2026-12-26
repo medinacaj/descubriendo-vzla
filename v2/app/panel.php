@@ -259,13 +259,14 @@ function panelReserva(string $id): void {
 function panelNoticias(): void {
     accion(function () {
         if (isset($_POST['borrar'])) { q('DELETE FROM noticias WHERE id=?', [(int)$_POST['borrar']]); return 'Noticia borrada.'; }
-        $d = ['titulo' => texto('titulo', 8, 160, 'Título'), 'resumen' => texto('resumen', 30, 500, 'Resumen'), 'fuente' => texto('fuente', 2, 80, 'Medio'), 'url' => enlaceHttps('url', 'Enlace') ?? throw new Aviso('Añade el enlace de la noticia.'), 'fecha' => diaValido('fecha', 'Fecha'), 'vence' => diaValido('vence', 'Visible hasta')];
+        $d = ['titulo' => texto('titulo', 8, 160, 'Título'), 'resumen' => texto('resumen', 30, 500, 'Resumen'), 'fuente' => texto('fuente', 2, 80, 'Medio'), 'url' => enlaceHttps('url', 'Enlace') ?? throw new Aviso('Añade el enlace de la noticia.'), 'fecha' => diaValido('fecha', 'Fecha'), 'vence' => diaValido('vence', 'Visible hasta'), 'categoria' => texto('categoria', 0, 40, 'Tema'), 'lugar' => (string)($_POST['lugar'] ?? '')];
+        if ($d['lugar'] !== '' && !valor('SELECT 1 FROM lugares WHERE id=? AND foto=1 AND publicado=1', [$d['lugar']])) throw new Aviso('Elige una foto de la lista.');
         if ($d['fecha'] > hoy()) throw new Aviso('La fecha de la noticia no puede estar en el futuro.');
         if ($d['vence'] < hoy()) throw new Aviso('Elige una fecha de vencimiento desde hoy.');
         if (valor('SELECT 1 FROM noticias WHERE url=?', [$d['url']])) throw new Aviso('Esa noticia ya está en la guía.');
         insertar('noticias', $d);
     }, 'Noticia publicada.', '/panel/noticias/');
-    vistaPanel('noticias', ['l' => filas('SELECT * FROM noticias ORDER BY vence>=? DESC, fecha DESC LIMIT 100', [hoy()])], 'Noticias');
+    vistaPanel('noticias', ['fotos' => q('SELECT id, nombre FROM lugares WHERE foto=1 AND publicado=1 ORDER BY nombre')->fetchAll(PDO::FETCH_KEY_PAIR), 'l' => filas('SELECT * FROM noticias ORDER BY vence>=? DESC, fecha DESC LIMIT 100', [hoy()])], 'Noticias');
 }
 function panelEquipo(): void {
     accion(function () {

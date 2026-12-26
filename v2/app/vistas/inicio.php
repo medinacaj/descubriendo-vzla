@@ -59,16 +59,19 @@
   <div class="rejilla"><?= implode('', array_map('tarjeta', $fotos)) ?></div>
 </section>
 
-<section class="franja">
+<section class="franja" id="creadores">
   <div class="titular"><div><span class="sobre">Viajes en video y fotografía</span><h2>Creadores que recorren Venezuela</h2></div><a class="mas" href="<?= u('/creadores/') ?>">Ver todos <?= svg('flecha') ?></a></div>
-  <ul class="creadores riel" tabindex="0" aria-label="Creadores"><?php foreach ($creadores as $c): ?><li><a href="<?= h($c['url']) ?>" rel="noopener"><?= retrato($c) ?><span><strong><?= h($c['name']) ?></strong><small><?= h($c['handle']) ?></small></span></a><p><?= h($c['focus']) ?></p></li><?php endforeach ?></ul>
+  <ul class="riel" tabindex="0" aria-label="Creadores"><?php foreach ($creadores as $c): ?><li><?= parte('creador', compact('c')) ?></li><?php endforeach ?></ul>
 </section>
 
-<section class="franja">
-  <div class="titular"><div><span class="sobre">Próximas fechas</span><h2>Fiestas</h2></div><a class="mas" href="<?= u('/calendario/#fiestas') ?>">Ver todas <?= svg('flecha') ?></a></div>
+<section class="franja" id="fiestas">
+  <div class="titular"><div><span class="sobre">Próximas fechas</span><h2>Fiestas de Venezuela</h2></div><a class="mas" href="<?= u('/calendario/#fiestas') ?>">Ver todas <?= svg('flecha') ?></a></div>
   <ol class="fiestas"><?php foreach ($fiestas as $f): ?><li><?= parte('fiesta', compact('f')) ?></li><?php endforeach ?></ol>
 </section>
 
-<?php if ($noticias): ?><section class="franja"><div class="titular"><h2>Noticias</h2><a class="mas" href="<?= u('/noticias/') ?>">Ver todas <?= svg('flecha') ?></a></div><div class="rejilla"><?php foreach ($noticias as $n) echo parte('noticia', compact('n')) ?></div></section><?php endif ?>
+<?php if ($noticias): ?><section class="franja" id="noticias">
+  <div class="titular"><div><span class="sobre">Turismo y cultura</span><h2>Noticias de nuestra Venezuela</h2></div><a class="mas" href="<?= u('/noticias/') ?>">Ver todas <?= svg('flecha') ?></a></div>
+  <ul class="riel" tabindex="0" aria-label="Noticias"><?php foreach ($noticias as $n): ?><li><?= parte('noticia', compact('n')) ?></li><?php endforeach ?></ul>
+</section><?php endif ?>
 
 <section class="llamada"><div><h2>¿Conoces un lugar que falta?</h2><p>Comparte los datos de una posada, un comercio o una experiencia local.</p></div><p class="acciones"><a class="boton noche" href="<?= u('/contribuir/?tipo=lugar') ?>">Proponer un lugar</a><a class="boton borde" href="<?= u('/anunciar/') ?>">Publicar mi negocio gratis</a></p></section>

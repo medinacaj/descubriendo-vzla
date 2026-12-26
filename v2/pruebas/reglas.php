@@ -90,6 +90,15 @@ ok(reservaDe($r4, $admin)['estado'] === 'vencida', 'la solicitud vence a las 24 
 ok(anuncio($viejo)['estado'] === 'vencido' && anuncio($viejo)['contacto'] === null, 'borra el contacto antiguo'); ok(anuncio($vigente)['contacto'] !== null, 'conserva el contacto de un anuncio visible');
 ok(valor("SELECT count(*) FROM bandeja WHERE contacto IS NULL AND estado='aprobado'") === 1, 'la opinión publicada queda sin contacto');
 
+// Noticias: base publicada antes de tener foto y tema
+q("DELETE FROM ajustes WHERE clave='noticias_importadas'"); q("DELETE FROM noticias WHERE fecha>'2026-12-01'");
+foreach (['categoria', 'lugar'] as $k) db()->exec("ALTER TABLE noticias DROP COLUMN $k");
+importarNoticias();
+ok(!valor("SELECT 1 FROM noticias WHERE lugar='' OR categoria=''"), 'las noticias anteriores recuperan su foto y su tema');
+foreach (filas('SELECT * FROM noticias') as $x) ok((bool)fotoDe(lugar($x['lugar'], true) ?? ['fotos' => []]), "foto de la noticia {$x['id']}");
+$t = (int)valor('SELECT count(*) FROM noticias'); q("DELETE FROM noticias WHERE fecha='2026-12-23'"); importarNoticias();
+ok((int)valor('SELECT count(*) FROM noticias') === $t - 1, 'una noticia borrada no vuelve');
+
 foreach (glob("$dir/*") as $f) unlink($f); rmdir($dir);
 echo $mal ? "$mal de $n comprobaciones fallaron\n" : "$n comprobaciones correctas\n";
 exit($mal ? 1 : 0);

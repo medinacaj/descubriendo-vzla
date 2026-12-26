@@ -1,7 +1,7 @@
 <?php $t = $p['titulo'] === 'Venezuela en el Mapa' ? $p['titulo'] . ' · Guía de viaje' : $p['titulo'] . ' · Venezuela en el Mapa';
 $indexar = ($p['indexar'] ?? true) && indexable();
 $aqui = $p['ruta'] ?? '';
-$menu = ['/explorar/' => 'Explorar', '/estados/' => 'Estados', '/hospedajes/' => 'Hospedajes', '/negocios/' => 'Negocios', '/creadores/' => 'Creadores', '/calendario/' => 'Calendario']; ?>
+$menu = ['/explorar/' => 'Explorar', '/estados/' => 'Estados', '/hospedajes/' => 'Hospedajes', '/negocios/' => 'Negocios', '/creadores/' => 'Creadores', '/calendario/' => 'Calendario', '/noticias/' => 'Noticias']; ?>
 <!doctype html>
 <html lang="es">
 <head>
